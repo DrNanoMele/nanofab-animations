@@ -63,6 +63,8 @@ header{position:relative}header .logo{position:absolute;right:max(4vw,16px);top:
 <svg id="top" viewBox="-170 -170 340 340" role="img" aria-label="Wafer seen from above"></svg>
 <svg id="side" viewBox="0 0 600 120" role="img" aria-label="Wafer seen from the side, vertical scale exaggerated"></svg>
 <p class="note" style="text-align:center">Side view: vertical scale exaggerated.</p>
+<div class="row" style="justify-content:center"><button id="cx" aria-pressed="false">Show the crystal</button></div>
+<div id="cry" style="max-width:420px;margin:auto"></div>
 </section>
 <section>
 <table id="sheet"><caption id="cap"></caption><tbody id="rows"></tbody></table>
@@ -83,6 +85,37 @@ header{position:relative}header .logo{position:absolute;right:max(4vw,16px);top:
 </div>
 </div>
 <p class="byline">Micro &amp; nanofabrication · D. Mele · david.mele@junia.com</p>
+<script>
+window.drawCrystal=function(host,hkl){
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,a,p)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p&&p.appendChild(n);return n};
+  const P={'100':{v:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],n:[1,0,0],t:'(100): the wafer surface is a cube face. 4-fold symmetry. CMOS standard (lowest interface-trap density). KOH opens pits with {111} walls at 54.7°; cleaves at 90° into square chips.'},
+           '110':{v:[[1,0,0],[0,1,0],[0,1,1],[1,0,1]],n:[1,1,0],t:'(110): the surface cuts the cube along a face diagonal. KOH etches vertical {111} walls: deep, narrow trenches. Highest hole mobility.'},
+           '111':{v:[[1,0,0],[0,1,0],[0,0,1]],n:[1,1,1],t:'(111): the surface cuts three corners. Densest, slowest-etching planes, 3-fold symmetry. KOH stops on them. Template for GaN-on-Si; cleaves into triangles. 54.7° from (100).'}}[hkl];
+  if(!P){host.innerHTML='';return}
+  if(!host._rot)host._rot={a:-0.6,b:0.45};
+  host.innerHTML=`<svg viewBox="-125 -110 260 215" style="width:100%;max-width:230px;display:block;margin:auto;touch-action:none;cursor:grab" aria-label="Cubic unit cell with the ${hkl} plane"></svg><p style="font-size:14px;margin:2px 0;color:var(--mute)">${P.t} <i>Drag to rotate.</i></p>`;
+  const s=host.querySelector('svg');
+  const draw=()=>{
+    s.textContent='';const {a,b}=host._rot;
+    const pr=([x,y,z])=>{x-=.5;y-=.5;z-=.5;const X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);const Zr=z*Math.cos(b)-Y*Math.sin(b);return[X*110,-Zr*110]};
+    const C=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    for(const [i,j] of E){const p=pr(C[i]),q=pr(C[j]);el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'var(--mute)','stroke-width':1.5},s)}
+    el('polygon',{points:P.v.map(v=>pr(v).join(',')).join(' '),fill:'#ff6140','fill-opacity':.45,stroke:'#ff6140','stroke-width':2},s);
+    const c=P.v.reduce((m,v)=>m.map((x,k)=>x+v[k]/P.v.length),[0,0,0]),L=Math.hypot(...P.n),tip=c.map((x,k)=>x+0.55*P.n[k]/L);
+    const p0=pr(c),p1=pr(tip);el('line',{x1:p0[0],y1:p0[1],x2:p1[0],y2:p1[1],stroke:'#3f2a56','stroke-width':3},s);
+    el('circle',{cx:p1[0],cy:p1[1],r:4,fill:'#3f2a56'},s);
+    el('text',{x:p1[0]+6,y:p1[1]-4,'font-size':14,'font-weight':700,fill:'var(--ink)'},s).textContent='['+hkl+']';
+    for(const [v,t] of [[[1.15,0,0],'x'],[[0,1.15,0],'y'],[[0,0,1.15],'z']]){const o=pr([0,0,0]),q=pr(v);el('line',{x1:o[0],y1:o[1],x2:q[0],y2:q[1],stroke:'var(--mute)','stroke-dasharray':'3 3'},s);el('text',{x:q[0]+3,y:q[1]+4,'font-size':13,fill:'var(--mute)'},s).textContent=t}
+    el('text',{x:-120,y:-95,'font-size':14,fill:'var(--ink)'},s).textContent=`(${hkl}) plane = wafer surface`;
+  };
+  let d=null;
+  s.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];s.setPointerCapture(e.pointerId)});
+  s.addEventListener('pointermove',e=>{if(!d)return;host._rot.a+= (e.clientX-d[0])*0.01;host._rot.b+=(e.clientY-d[1])*0.01;d=[e.clientX,e.clientY];draw()});
+  s.addEventListener('pointerup',()=>d=null);
+  draw();
+};
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -164,7 +197,8 @@ function rows(){
   document.querySelectorAll('#rows tr').forEach(r=>{const go=()=>{cur=r.dataset.l;all()};r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
   const l=L.find(x=>x.id===cur);$('card').innerHTML=`<h3>${l.k}: ${l.v}</h3><p>${l.h}</p>`;
 }
-function all(){sizes();types();document.querySelectorAll('[data-t]').forEach(b=>b.disabled=false);rows();top();side()}
+let CX=false;$('cx').addEventListener('click',()=>{CX=!CX;$('cx').setAttribute('aria-pressed',CX);$('cx').textContent=CX?'Hide the crystal':'Show the crystal';all()});
+function all(){sizes();types();document.querySelectorAll('[data-t]').forEach(b=>b.disabled=false);rows();top();side();if(CX)window.drawCrystal($('cry'),TY.o==='(100)'?'100':'111');else $('cry').innerHTML=''}
 all();
 }
 </script>

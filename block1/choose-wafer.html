@@ -76,6 +76,37 @@ header{position:relative}header .logo{position:absolute;right:max(4vw,16px);top:
 </div>
 <p class="byline">Micro &amp; nanofabrication · D. Mele · david.mele@junia.com</p>
 <script>
+window.drawCrystal=function(host,hkl){
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,a,p)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p&&p.appendChild(n);return n};
+  const P={'100':{v:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],n:[1,0,0],t:'(100): the wafer surface is a cube face. 4-fold symmetry. CMOS standard (lowest interface-trap density). KOH opens pits with {111} walls at 54.7°; cleaves at 90° into square chips.'},
+           '110':{v:[[1,0,0],[0,1,0],[0,1,1],[1,0,1]],n:[1,1,0],t:'(110): the surface cuts the cube along a face diagonal. KOH etches vertical {111} walls: deep, narrow trenches. Highest hole mobility.'},
+           '111':{v:[[1,0,0],[0,1,0],[0,0,1]],n:[1,1,1],t:'(111): the surface cuts three corners. Densest, slowest-etching planes, 3-fold symmetry. KOH stops on them. Template for GaN-on-Si; cleaves into triangles. 54.7° from (100).'}}[hkl];
+  if(!P){host.innerHTML='';return}
+  if(!host._rot)host._rot={a:-0.6,b:0.45};
+  host.innerHTML=`<svg viewBox="-125 -110 260 215" style="width:100%;max-width:230px;display:block;margin:auto;touch-action:none;cursor:grab" aria-label="Cubic unit cell with the ${hkl} plane"></svg><p style="font-size:14px;margin:2px 0;color:var(--mute)">${P.t} <i>Drag to rotate.</i></p>`;
+  const s=host.querySelector('svg');
+  const draw=()=>{
+    s.textContent='';const {a,b}=host._rot;
+    const pr=([x,y,z])=>{x-=.5;y-=.5;z-=.5;const X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);const Zr=z*Math.cos(b)-Y*Math.sin(b);return[X*110,-Zr*110]};
+    const C=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    for(const [i,j] of E){const p=pr(C[i]),q=pr(C[j]);el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'var(--mute)','stroke-width':1.5},s)}
+    el('polygon',{points:P.v.map(v=>pr(v).join(',')).join(' '),fill:'#ff6140','fill-opacity':.45,stroke:'#ff6140','stroke-width':2},s);
+    const c=P.v.reduce((m,v)=>m.map((x,k)=>x+v[k]/P.v.length),[0,0,0]),L=Math.hypot(...P.n),tip=c.map((x,k)=>x+0.55*P.n[k]/L);
+    const p0=pr(c),p1=pr(tip);el('line',{x1:p0[0],y1:p0[1],x2:p1[0],y2:p1[1],stroke:'#3f2a56','stroke-width':3},s);
+    el('circle',{cx:p1[0],cy:p1[1],r:4,fill:'#3f2a56'},s);
+    el('text',{x:p1[0]+6,y:p1[1]-4,'font-size':14,'font-weight':700,fill:'var(--ink)'},s).textContent='['+hkl+']';
+    for(const [v,t] of [[[1.15,0,0],'x'],[[0,1.15,0],'y'],[[0,0,1.15],'z']]){const o=pr([0,0,0]),q=pr(v);el('line',{x1:o[0],y1:o[1],x2:q[0],y2:q[1],stroke:'var(--mute)','stroke-dasharray':'3 3'},s);el('text',{x:q[0]+3,y:q[1]+4,'font-size':13,fill:'var(--mute)'},s).textContent=t}
+    el('text',{x:-120,y:-95,'font-size':14,fill:'var(--ink)'},s).textContent=`(${hkl}) plane = wafer surface`;
+  };
+  let d=null;
+  s.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];s.setPointerCapture(e.pointerId)});
+  s.addEventListener('pointermove',e=>{if(!d)return;host._rot.a+= (e.clientX-d[0])*0.01;host._rot.b+=(e.clientY-d[1])*0.01;d=[e.clientX,e.clientY];draw()});
+  s.addEventListener('pointerup',()=>d=null);
+  draw();
+};
+</script>
+<script>
 {
 const $=id=>document.getElementById(id);
 const SUB={
@@ -198,12 +229,15 @@ function pickSub(k){
   const b=B[bi],[g,t]=b.sub[k];st.sub=k;st.ori=st.res=null;if(st.first[0]==null)st.first[0]=g;
   mark('[data-s]','s',k,g);$('f1').innerHTML=fb(g,t);$('s3').innerHTML='';$('end').hidden=true;
   if(g===0){$('s2').innerHTML='<p class="note">Pick another substrate.</p>';return}
-  $('s2').innerHTML=`<h3><span>2</span>Orientation or type of ${SUB[k].n}</h3><div class="opts">${SUB[k].ori.map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}</div><div id="f2"></div>`;
+  const si=k==='siCZ'||k==='siFZ';
+  $('s2').innerHTML=`<h3><span>2</span>Orientation or type of ${SUB[k].n}</h3><div class="opts">${SUB[k].ori.map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}</div>${si?'<div class="row"><button id="cx" aria-pressed="false" style="font-size:15px;min-height:40px">Show the crystal planes</button></div><div id="cry" style="max-width:420px"></div>':''}<div id="f2"></div>`;
+  if(si){$('cx').addEventListener('click',()=>{st.cx=!st.cx;$('cx').setAttribute('aria-pressed',st.cx);$('cx').textContent=st.cx?'Hide the crystal planes':'Show the crystal planes';cry()});cry()}
   document.querySelectorAll('[data-o]').forEach(x=>x.addEventListener('click',()=>pickOri(+x.dataset.o)));
 }
+function cry(){const h=$('cry');if(!h)return;if(!st.cx){h.innerHTML='';return}window.drawCrystal(h,['100','111','110'][st.ori??0])}
 function pickOri(i){
   const b=B[bi],k=st.sub,[g,t]=(b.ori[k]&&b.ori[k][i])||[0,NO];st.ori=i;if(st.first[1]==null)st.first[1]=g;
-  mark('[data-o]','o',i,g);$('f2').innerHTML=fb(g,t);$('end').hidden=true;
+  mark('[data-o]','o',i,g);if($('cry'))cry();$('f2').innerHTML=fb(g,t);$('end').hidden=true;
   $('s3').innerHTML=`<h3><span>3</span>Resistivity</h3><div class="opts">${RES.map((r,j)=>`<button data-r="${j}">${r}</button>`).join('')}</div><div id="f3"></div>`;
   document.querySelectorAll('[data-r]').forEach(x=>x.addEventListener('click',()=>pickRes(+x.dataset.r)));
 }
