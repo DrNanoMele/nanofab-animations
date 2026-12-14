@@ -79,29 +79,49 @@ header{position:relative}header .logo{position:absolute;right:max(4vw,16px);top:
 window.drawCrystal=function(host,hkl){
   const NS='http://www.w3.org/2000/svg';
   const el=(t,a,p)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p&&p.appendChild(n);return n};
-  const P={'100':{v:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],n:[1,0,0],t:'(100): the wafer surface is a cube face. 4-fold symmetry. CMOS standard (lowest interface-trap density). KOH opens pits with {111} walls at 54.7°; cleaves at 90° into square chips.'},
-           '110':{v:[[1,0,0],[0,1,0],[0,1,1],[1,0,1]],n:[1,1,0],t:'(110): the surface cuts the cube along a face diagonal. KOH etches vertical {111} walls: deep, narrow trenches. Highest hole mobility.'},
-           '111':{v:[[1,0,0],[0,1,0],[0,0,1]],n:[1,1,1],t:'(111): the surface cuts three corners. Densest, slowest-etching planes, 3-fold symmetry. KOH stops on them. Template for GaN-on-Si; cleaves into triangles. 54.7° from (100).'}}[hkl];
+  const N=2;
+  const P={'100':{n:[1,0,0],c:1,t:'(100): the surface is a cube face; surface atoms form a square grid (4-fold symmetry). CMOS standard, lowest interface-trap density. KOH opens pits with {111} walls at 54.7°; cleaves at 90° into square chips.'},
+           '110':{n:[1,1,0],c:2,t:'(110): the surface cuts the cubes along a face diagonal; atoms form zig-zag rows. KOH etches vertical {111} walls: deep, narrow trenches. Highest hole mobility.'},
+           '111':{n:[1,1,1],c:2,t:'(111): the surface cuts the cube corners; atoms form a triangular (hexagonal) net, the densest planes. Slowest KOH etch, 3-fold symmetry, template for GaN-on-Si. 54.7° from (100).'}}[hkl];
   if(!P){host.innerHTML='';return}
-  if(!host._rot)host._rot={a:-0.6,b:0.45};
-  host.innerHTML=`<svg viewBox="-125 -110 260 215" style="width:100%;max-width:230px;display:block;margin:auto;touch-action:none;cursor:grab" aria-label="Cubic unit cell with the ${hkl} plane"></svg><p style="font-size:14px;margin:2px 0;color:var(--mute)">${P.t} <i>Drag to rotate.</i></p>`;
+  // diamond cubic atoms in N×N×N cells (lattice constant = 1)
+  const base=[[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]],A=[],key=new Set();
+  for(let i=0;i<=N;i++)for(let j=0;j<=N;j++)for(let k=0;k<=N;k++)for(const b of base)for(const s of [0,.25]){
+    const p=[i+b[0]+s,j+b[1]+s,k+b[2]+s];if(p.some(v=>v>N+1e-6))continue;const id=p.join();if(key.has(id))continue;key.add(id);A.push(p)}
+  const B=[];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const d=Math.hypot(A[i][0]-A[j][0],A[i][1]-A[j][1],A[i][2]-A[j][2]);if(Math.abs(d-0.433)<0.01)B.push([i,j])}
+  const nn=Math.hypot(...P.n),nh=P.n.map(v=>v/nn);
+  const onP=p=>Math.abs(p[0]*P.n[0]+p[1]*P.n[1]+p[2]*P.n[2]-P.c)<1e-6;
+  // plane ∩ box polygon
+  const C=[[0,0,0],[N,0,0],[N,N,0],[0,N,0],[0,0,N],[N,0,N],[N,N,N],[0,N,N]],E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  const f=p=>p[0]*P.n[0]+p[1]*P.n[1]+p[2]*P.n[2]-P.c;let poly=[];
+  for(const [i,j] of E){const a=f(C[i]),b=f(C[j]);if(Math.abs(a)<1e-9)poly.push(C[i]);if(a*b<0){const t=a/(a-b);poly.push(C[i].map((v,k)=>v+t*(C[j][k]-v)))}}
+  poly=poly.filter((p,i)=>poly.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])<1e-6)===i);
+  // rotation taking the plane normal to vertical (Rodrigues), so the wafer surface lies flat
+  const z=[0,0,1],v=[nh[1]*z[2]-nh[2]*z[1],nh[2]*z[0]-nh[0]*z[2],nh[0]*z[1]-nh[1]*z[0]],sn=Math.hypot(...v),cs=nh[2];
+  const R0=p=>{if(sn<1e-9)return p;const k=v.map(x=>x/sn),kxp=[k[1]*p[2]-k[2]*p[1],k[2]*p[0]-k[0]*p[2],k[0]*p[1]-k[1]*p[0]],kd=k[0]*p[0]+k[1]*p[1]+k[2]*p[2];return p.map((x,i)=>x*cs+kxp[i]*sn+k[i]*kd*(1-cs))};
+  const cen=[N/2,N/2,N/2];
+  if(!host._rot)host._rot={a:0.5,b:0.42};
+  host.innerHTML=`<svg viewBox="-150 -130 300 250" style="width:100%;max-width:300px;display:block;margin:auto;touch-action:none;cursor:grab" aria-label="Diamond-cubic Si, 2×2×2 cells, with the ${hkl} plane horizontal"></svg><p style="font-size:14px;margin:2px 0;color:var(--mute)">${P.t} <i>Drag to rotate.</i></p>`;
   const s=host.querySelector('svg');
   const draw=()=>{
     s.textContent='';const {a,b}=host._rot;
-    const pr=([x,y,z])=>{x-=.5;y-=.5;z-=.5;const X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);const Zr=z*Math.cos(b)-Y*Math.sin(b);return[X*110,-Zr*110]};
-    const C=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-    for(const [i,j] of E){const p=pr(C[i]),q=pr(C[j]);el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'var(--mute)','stroke-width':1.5},s)}
-    el('polygon',{points:P.v.map(v=>pr(v).join(',')).join(' '),fill:'#ff6140','fill-opacity':.45,stroke:'#ff6140','stroke-width':2},s);
-    const c=P.v.reduce((m,v)=>m.map((x,k)=>x+v[k]/P.v.length),[0,0,0]),L=Math.hypot(...P.n),tip=c.map((x,k)=>x+0.55*P.n[k]/L);
-    const p0=pr(c),p1=pr(tip);el('line',{x1:p0[0],y1:p0[1],x2:p1[0],y2:p1[1],stroke:'#3f2a56','stroke-width':3},s);
-    el('circle',{cx:p1[0],cy:p1[1],r:4,fill:'#3f2a56'},s);
-    el('text',{x:p1[0]+6,y:p1[1]-4,'font-size':14,'font-weight':700,fill:'var(--ink)'},s).textContent='['+hkl+']';
-    for(const [v,t] of [[[1.15,0,0],'x'],[[0,1.15,0],'y'],[[0,0,1.15],'z']]){const o=pr([0,0,0]),q=pr(v);el('line',{x1:o[0],y1:o[1],x2:q[0],y2:q[1],stroke:'var(--mute)','stroke-dasharray':'3 3'},s);el('text',{x:q[0]+3,y:q[1]+4,'font-size':13,fill:'var(--mute)'},s).textContent=t}
-    el('text',{x:-120,y:-95,'font-size':14,fill:'var(--ink)'},s).textContent=`(${hkl}) plane = wafer surface`;
+    const pr=p=>{let q=R0(p.map((x,i)=>x-cen[i]));const X=q[0]*Math.cos(a)-q[1]*Math.sin(a),Y=q[0]*Math.sin(a)+q[1]*Math.cos(a);const Zs=q[2]*Math.cos(b)-Y*Math.sin(b),D=q[2]*Math.sin(b)+Y*Math.cos(b);return[X*62,-Zs*62,D]};
+    for(const [i,j] of E){const p=pr(C[i]),q=pr(C[j]);el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'var(--mute)','stroke-width':1,'stroke-dasharray':'3 3'},s)}
+    if(poly.length>2){const c=poly.reduce((m,p)=>m.map((x,k)=>x+p[k]/poly.length),[0,0,0]),pp=poly.map(pr),pc=pr(c);
+      pp.sort((u,w)=>Math.atan2(u[1]-pc[1],u[0]-pc[0])-Math.atan2(w[1]-pc[1],w[0]-pc[0]));
+      el('polygon',{points:pp.map(p=>p[0]+','+p[1]).join(' '),fill:'#ff6140','fill-opacity':.22,stroke:'#ff6140','stroke-width':1.5},s)}
+    const PA=A.map(pr);
+    for(const [i,j] of B){const on=onP(A[i])&&onP(A[j]);el('line',{x1:PA[i][0],y1:PA[i][1],x2:PA[j][0],y2:PA[j][1],stroke:on?'#ff6140':'#8a94a0','stroke-width':on?2.5:1.2,'stroke-opacity':.8},s)}
+    A.map((p,i)=>i).sort((i,j)=>PA[i][2]-PA[j][2]).forEach(i=>{const on=onP(A[i]);
+      el('circle',{cx:PA[i][0],cy:PA[i][1],r:on?5.5:3.8,fill:on?'#ff6140':'#9fb3c2',stroke:on?'#c0392b':'#3f2a56','stroke-width':1},s)});
+    const top=pr(cen.map((x,i)=>x+1.25*nh[i])),mid=pr(cen);
+    el('line',{x1:mid[0],y1:mid[1]-6,x2:top[0],y2:top[1],stroke:'#3f2a56','stroke-width':2.5},s);
+    el('text',{x:top[0]+6,y:top[1]+4,'font-size':15,'font-weight':700,fill:'var(--ink)',stroke:'#fff','stroke-width':4,'paint-order':'stroke'},s).textContent='['+hkl+'] ⟂ wafer';
+    el('text',{x:-146,y:-116,'font-size':14,fill:'var(--ink)'},s).textContent=`Si, 2×2×2 cells · orange: (${hkl}) surface plane`;
   };
   let d=null;
   s.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];s.setPointerCapture(e.pointerId)});
-  s.addEventListener('pointermove',e=>{if(!d)return;host._rot.a+= (e.clientX-d[0])*0.01;host._rot.b+=(e.clientY-d[1])*0.01;d=[e.clientX,e.clientY];draw()});
+  s.addEventListener('pointermove',e=>{if(!d)return;host._rot.a+=(e.clientX-d[0])*0.01;host._rot.b=Math.max(-1.5,Math.min(1.5,host._rot.b+(e.clientY-d[1])*0.01));d=[e.clientX,e.clientY];draw()});
   s.addEventListener('pointerup',()=>d=null);
   draw();
 };
@@ -218,7 +238,7 @@ let bi=0,st={};
 const GR=['Will not work','Possible, with a catch','Best choice'];
 const fb=(g,t)=>`<div class="fb g${g}"><b>${GR[g]}</b>${t}</div>`;
 function brief(){
-  const b=B[bi];st={first:[null,null,null],sub:null,ori:null,res:null};
+  const b=B[bi];st={first:[null,null,null],sub:null,ori:null,res:null,cx:true};
   $('brief').innerHTML=`<div class="who">${b.who}</div><h2>${b.t}</h2><ul>${b.spec.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   $('subs').innerHTML=Object.entries(SUB).map(([k,s])=>`<button data-s="${k}">${s.n}<small>${s.d} · ${s.c}</small></button>`).join('');
   document.querySelectorAll('[data-s]').forEach(x=>x.addEventListener('click',()=>pickSub(x.dataset.s)));
@@ -230,7 +250,7 @@ function pickSub(k){
   mark('[data-s]','s',k,g);$('f1').innerHTML=fb(g,t);$('s3').innerHTML='';$('end').hidden=true;
   if(g===0){$('s2').innerHTML='<p class="note">Pick another substrate.</p>';return}
   const si=k==='siCZ'||k==='siFZ';
-  $('s2').innerHTML=`<h3><span>2</span>Orientation or type of ${SUB[k].n}</h3><div class="opts">${SUB[k].ori.map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}</div>${si?'<div class="row"><button id="cx" aria-pressed="false" style="font-size:15px;min-height:40px">Show the crystal planes</button></div><div id="cry" style="max-width:420px"></div>':''}<div id="f2"></div>`;
+  $('s2').innerHTML=`<h3><span>2</span>Orientation or type of ${SUB[k].n}</h3><div class="opts">${SUB[k].ori.map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}</div>${si?'<div class="row"><button id="cx" aria-pressed="true" style="font-size:15px;min-height:40px">Hide the crystal planes</button></div><div id="cry" style="max-width:420px"></div>':''}<div id="f2"></div>`;
   if(si){$('cx').addEventListener('click',()=>{st.cx=!st.cx;$('cx').setAttribute('aria-pressed',st.cx);$('cx').textContent=st.cx?'Hide the crystal planes':'Show the crystal planes';cry()});cry()}
   document.querySelectorAll('[data-o]').forEach(x=>x.addEventListener('click',()=>pickOri(+x.dataset.o)));
 }
