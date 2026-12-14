@@ -49,6 +49,9 @@ svg text{font-family:Carlito,Calibri,Arial,sans-serif}
 header{position:relative}header .logo{position:absolute;right:max(4vw,16px);top:18px;height:40px;width:auto}header h1,header p{padding-right:190px}@media(max-width:600px){header .logo{position:static;display:block;height:30px;margin-bottom:8px}header h1,header p{padding-right:0}}
 .byline{text-align:center;color:var(--mute);font-size:13px;margin:0;padding:10px 16px 18px}
 .pair{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}.pair #top{flex:1 1 260px;max-width:340px}.pair #cry{flex:1 1 220px;max-width:300px}.pair #cry:empty{display:none}
+
+/* header aligned with content column */
+header{padding-left:max(max(4vw,16px),calc((100% - 1360px)/2 + max(4vw,16px)));padding-right:max(max(4vw,16px),calc((100% - 1360px)/2 + max(4vw,16px)))}@media(min-width:721px){header .logo{right:max(max(4vw,16px),calc((100% - 1360px)/2 + max(4vw,16px)))}}
 </style>
 </head>
 <body>
