@@ -89,7 +89,7 @@ summary{cursor:pointer;font-weight:700}
 <div class="row" role="group" aria-label="Light source"><b>Source:</b>
 <button data-src="i">Hg lamp, i-line 365 nm</button><button data-src="krf">KrF laser 248 nm</button><button data-src="arf">ArF laser 193 nm</button><button data-src="arfi">ArF immersion</button><button data-src="euv">EUV 13.5 nm</button></div>
 <div class="row" role="group" aria-label="Mask mode"><b>Mask:</b>
-<button data-mode="contact">Contact</button><button data-mode="prox">Proximity</button><button data-mode="proj">Projection (4×)</button></div>
+<button data-mode="contact">Contact</button><button data-mode="prox">Proximity</button><button data-mode="proj">Projection (4×, stepper)</button><span class="note" id="modeNote" hidden></span></div>
 <div class="ctl" id="gapRow"><label for="gap">Mask–wafer gap</label><input id="gap" type="range" min="5" max="50" step="1" value="20"><output id="gapV"></output></div>
 </div>
 
@@ -312,7 +312,7 @@ function setTab(t){S.tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.
   $('try').innerHTML=TRY[t].map(([q,a],i)=>`<details><summary>${i+1}. ${q}</summary><p>${a}</p></details>`).join('');update()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function group(attr,key){const bs=document.querySelectorAll(`[data-${attr}]`);const set=v=>{S[key]=isNaN(+v)?v:+v;bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]==String(v)));
-  if(key==='src'){const lamp=SRC[S.src].lamp;document.querySelectorAll('[data-mode]').forEach(b=>{if(b.dataset.mode!=='proj')b.disabled=!lamp});if(!lamp&&S.mode!=='proj')setMode('proj')}update()};bs.forEach(b=>b.onclick=()=>set(b.dataset[attr]));return set}
+  if(key==='src'){const lamp=SRC[S.src].lamp;document.querySelectorAll('[data-mode]').forEach(b=>{if(b.dataset.mode!=='proj')b.hidden=!lamp});$('modeNote').hidden=lamp;$('modeNote').textContent=S.src==='euv'?'EUV: projection only, with mirrors and a reflective mask in vacuum (every material absorbs 13.5 nm).':'Excimer lasers are only used in steppers and scanners (projection): contact or proximity printing would waste a very expensive source and the mask.';if(!lamp&&S.mode!=='proj')setMode('proj')}update()};bs.forEach(b=>b.onclick=()=>set(b.dataset[attr]));return set}
 const setSrc=group('src','src'),setMode=group('mode','mode');group('head','head');const setKv=group('kv','kv');
 ['w','dose','gap'].forEach(id=>$(id).addEventListener('input',update));
 $('zoom').addEventListener('input',()=>{if(S.tab==='ebl')drawPear()});
