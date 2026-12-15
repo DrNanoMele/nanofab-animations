@@ -76,10 +76,11 @@ header{padding-left:max(max(4vw,16px),calc((100% - 1080px)/2 + max(4vw,16px)));p
 <section>
 <div><span id="num">1</span><span id="title"></span><span id="btag"></span></div>
 <p id="short"></p>
-<div class="stage"><svg id="v" viewBox="0 0 900 430" role="img" aria-label="Animated cross-section of the wafer"></svg><svg id="op" viewBox="0 0 760 330" role="img" aria-label="NMOS transistor in operation" hidden></svg><div class="bar"><i id="prog"></i></div></div>
+<div class="stage"><svg id="v" viewBox="0 0 900 430" role="img" aria-label="Animated cross-section of the wafer"></svg><div class="bar"><i id="prog"></i></div></div>
 <div class="nav"><button id="prev">← Previous</button><button id="play">▶ Play this step</button><button id="next">Next →</button><button id="all">▶▶ Play all</button></div>
 <div class="dots" id="dots" role="group" aria-label="Steps"></div>
 <div id="opCtl" hidden>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:8px 0"><svg id="ivd" viewBox="0 0 430 270" class="stage" aria-label="Output characteristic"></svg><svg id="ivg" viewBox="0 0 430 270" class="stage" aria-label="Transfer characteristic"></svg></div>
 <div class="ctl"><label for="vg">Gate voltage V<sub>G</sub></label><input id="vg" type="range" min="0" max="300" value="0"><output id="vgV"></output></div>
 <div class="ctl"><label for="vd">Drain voltage V<sub>DS</sub></label><input id="vd" type="range" min="0" max="200" value="50"><output id="vdV"></output></div>
 <p><b id="reg"></b> <span id="idv" class="note"></span></p>
@@ -116,6 +117,7 @@ const STEPS=[
  ['Spacers and anneal','nitride spacers, deeper implant, rapid anneal',3,'Nitride spacers are deposited and etched back on the gate sides; a deeper implant follows, then a rapid anneal (≈ 1000 °C, seconds) activates the dopants and repairs the crystal.',[['spc',1,.05,.45],['deep',1,.5,.95]],'anneal'],
  ['Contacts and metal','silicide, dielectric, W plugs, first metal',3,'A silicide lowers the contact resistance; a dielectric covers everything; contact holes are filled with tungsten, then metal lines connect source, gate and drain (block 3). Packaging: block 5.',[['ild',1,.0,.35],['cont',1,.4,.7],['met',1,.72,.97]],'metal'],
 ];
+const REC={"0": ["p-type (100), 1–10 Ω·cm", "Ø 200–300 mm, ≈ 750 µm thick"], "1": ["etch: Cl₂/HBr plasma, ≈ 300 nm deep", "fill: HDP-CVD SiO₂, then CMP"], "2": ["dry O₂, 900–1000 °C", "a few nm in ≈ 10–30 min", "x_Si = 0.44 x_ox"], "3": ["LPCVD SiH₄, ≈ 620 °C, ≈ 0.3 Torr", "≈ 100 nm at ≈ 5–10 nm/min"], "4": ["HMDS vapour prime", "positive resist, 3000 rpm, 30 s", "thickness ≈ 1 µm"], "5": ["hotplate 90–110 °C, 60 s"], "6": ["i-line 365 nm stepper (4×)", "dose ≈ 100–200 mJ/cm²", "aligned to the STI level"], "7": ["TMAH 2.38 %, ≈ 60 s", "DI-water rinse, spin dry"], "8": ["Cl₂/HBr/O₂ plasma (ICP-RIE)", "selectivity poly:SiO₂ > 100:1", "optical end-point"], "9": ["O₂ plasma ash", "+ wet clean (SPM)"], "10": ["As⁺, ≈ 10–50 keV", "dose ≈ 10¹⁵ cm⁻²", "R_p ≈ 10–35 nm (typical)"], "11": ["Si₃N₄ deposition + etch-back", "deep As⁺ implant", "RTA ≈ 1050 °C, a few s"], "12": ["NiSi silicide", "SiO₂ dielectric + CMP, CVD W plugs", "Al or Cu metal 1"]};
 const OP=['The transistor at work','teaser: the finished NMOS, play with the voltages',0,'Raise V_G: the gate field pushes holes away and leaves a depletion region of fixed negative ions. Above the threshold V_T ≈ 0.7 V an inversion layer of electrons links source and drain. Raise V_DS: electrons flow from source to drain; when V_DS > V_G − V_T the channel pinches off near the drain and the current saturates.'];
 const N=STEPS.length;
 // state at the start of each step
@@ -140,7 +142,7 @@ function draw(i,t){const s=stateAt(i,t),fx=STEPS[i][5];v.replaceChildren();const
     el('path',{d:`M${T1} ${siTop} V${siTop+ddp} H${GX0-sw} V${siTop+dsh} H${GX0} V${siTop} Z`,fill:C.np},g);
     el('path',{d:`M${T2} ${siTop} V${siTop+ddp} H${GX1+sw} V${siTop+dsh} H${GX1} V${siTop} Z`,fill:C.np},g)}
   // --- gate oxide
-  if(ox>0.2){el('rect',{x:T1,y:oxTop,width:T2-T1,height:ox,fill:C.ox},g);if(s.stiF>0){el('rect',{x:XL,y:oxTop,width:T1-XL,height:Y0-oxTop,fill:C.fox},g);el('rect',{x:T2,y:oxTop,width:XR-T2,height:Y0-oxTop,fill:C.fox},g)}}
+  if(ox>0.2){const w=16*s.spc,ho=ox*(1-s.spc);el('rect',{x:GX0-w,y:oxTop,width:GX1-GX0+2*w,height:ox,fill:C.ox},g);if(ho>0.2){el('rect',{x:T1,y:siTop-ho,width:GX0-w-T1,height:ho,fill:C.ox},g);el('rect',{x:GX1+w,y:siTop-ho,width:T2-GX1-w,height:ho,fill:C.ox},g)}if(s.stiF>0){el('rect',{x:XL,y:oxTop,width:T1-XL,height:Y0-oxTop,fill:C.fox},g);el('rect',{x:T2,y:oxTop,width:XR-T2,height:Y0-oxTop,fill:C.fox},g)}}
   if(i===2){el('line',{x1:T1,y1:Y0,x2:T2,y2:Y0,stroke:C.pur,'stroke-width':1.3,'stroke-dasharray':'6 4'},g);lab(g,T2-6,Y0-6,'original Si surface','end',C.pur)}
   const base=ox>0.2?oxTop:Y0;// top of the stack below poly
   // --- poly (full, then etched outside the gate)
@@ -155,17 +157,20 @@ function draw(i,t){const s=stateAt(i,t),fx=STEPS[i][5];v.replaceChildren();const
     if(s.resR<1){const hc=RT*(1+2.2*(1-s.resR));el('path',{d:`M${cx-half} ${pTop} Q${cx} ${pTop-hc*2} ${cx+half} ${pTop} Z`,fill:C.res},g)}
     else{const rg=Math.max(0,rt*(1-s.strip));if(rg>0.2)el('rect',{x:GX0,y:pTop-rg,width:GX1-GX0,height:rg,fill:C.res},g);
       if(out>0.01){const ro=rt*out;el('rect',{x:XL,y:pTop-ro,width:GX0-XL,height:ro,fill:col},g);el('rect',{x:GX1,y:pTop-ro,width:XR-GX1,height:ro,fill:col},g)}}}
-  // --- spacers
-  if(s.spc>0){const w=16*s.spc;[[GX0,-1],[GX1,1]].forEach(([x,sg])=>el('path',{d:`M${x} ${base} H${x+sg*w} Q${x+sg*w} ${pTop+4} ${x} ${pTop} Z`,fill:C.nit,stroke:'#99a','stroke-width':0.8},g))}
   // --- ILD, silicide, plugs, metal
   if(s.ild>0){const top=pTop-60*s.ild;
+    const yS=siTop-ox*(1-s.spc);el('path',{d:`M${XL} ${top} H${XR} V${Y0} H${T2} V${yS} H${GX1} V${pTop} H${GX0} V${yS} H${T1} V${Y0} H${XL} Z`,fill:C.fox,opacity:0.75},g);
     if(s.cont>0){el('rect',{x:T1,y:siTop-3,width:GX0-16-T1,height:3,fill:C.sil},g);el('rect',{x:GX1+16,y:siTop-3,width:T2-GX1-16,height:3,fill:C.sil},g);el('rect',{x:GX0,y:pTop-3,width:GX1-GX0,height:3,fill:C.sil},g)}
-    el('path',{d:`M${XL} ${top} H${XR} V${Y0} H${T2} V${base} H${GX1+16*s.spc} V${pTop} H${GX0-16*s.spc} V${base} H${T1} V${Y0} H${XL} Z`,fill:C.fox,opacity:0.75},g);
     const plugs=[[280,siTop-3],[450,pTop-3],[620,siTop-3]];
     plugs.forEach(([x,bot])=>{if(s.cont>0){const full=bot-top,h=full*s.cont;el('rect',{x:x-14,y:bot-h,width:28,height:h,fill:C.met},g)}});
     if(s.met>0)plugs.forEach(([x],k)=>{el('rect',{x:x-50*s.met,y:top-16,width:100*s.met,height:16,fill:C.met},g);if(s.met>0.9)lab(g,x,top-24,['Source','Gate','Drain'][k],'middle',C.pur,16,true)});}
+  // --- spacers
+  if(s.spc>0){const w=16*s.spc;[[GX0,-1],[GX1,1]].forEach(([x,sg])=>el('path',{d:`M${x} ${base} H${x+sg*w} Q${x+sg*w} ${pTop+4} ${x} ${pTop} Z`,fill:C.nit,stroke:'#99a','stroke-width':0.8},g))}
   // --- effects
   fxDraw(g,fx,t,s,{oxTop,base,pTop,rt,siTop});
+  // recipe card (typical values)
+  if(i<N&&REC[i]){const L=REC[i],w=290,h=24+L.length*21,x0=XR-w-8,y0=430-h-8;el('rect',{x:x0,y:y0,width:w,height:h,fill:'#fff',stroke:'#ff6140','stroke-width':1.5,opacity:0.95},g);
+    lab(g,x0+10,y0+17,'Typical recipe','start','#ff6140',13,true);L.forEach((t,k)=>lab(g,x0+10,y0+38+k*21,t,'start','#1b1b1f',15))}
   // body label
   lab(g,XL+8,420,'p-type Si','start','#3f2a56',15);
   if(s.stiF>0.6)lab(g,(XL+T1)/2,Y0+44,'STI','middle','#8a7a3a',14,true);
@@ -211,75 +216,71 @@ function header(i){const st=i<N?STEPS[i]:OP;$('num').textContent=i<N?i+1:'★';$
   const bt=$('btag');if(st[2]){bt.textContent=(typeof st[2]==='string'?'Blocks ':'Block ')+st[2];bt.style.background=BC[st[2]];bt.style.color=st[2]===2?'#fff':'#3f2a56'}else{bt.textContent='Teaser';bt.style.background='#ff6140';bt.style.color='#fff'}
   [...dots.children].forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);b.classList.toggle('done',j<i)});
   $('prev').disabled=i===0;$('next').disabled=i===N;$('play').disabled=i===N;
-  const isOp=i===N;v.style.display=isOp?'none':'block';$('op').toggleAttribute('hidden',!isOp);$('opCtl').hidden=!isOp;$('legend').style.display=isOp?'none':'flex';if(isOp)OPM.startOp();else OPM.stopOp()}
+  const isOp=i===N;$('opCtl').hidden=!isOp;$('legend').style.display=isOp?'none':'flex';if(isOp)OPM.startOp();else OPM.stopOp()}
 function go(i,play=true){cancelAnimationFrame(anim);cur=Math.max(0,Math.min(N,i));header(cur);
-  if(cur===N){$('prog').style.width='100%';return}
+  if(cur===N){$('prog').style.width='100%';drawOp();return}
   if(!play){tt=1;draw(cur,1);$('prog').style.width='100%';return}
   const t0=performance.now();const step=now=>{tt=Math.min(1,(now-t0)/DUR);draw(cur,tt);$('prog').style.width=(tt*100)+'%';
     if(tt<1)anim=requestAnimationFrame(step);else if(auto&&cur<N)setTimeout(()=>{if(auto)go(cur+1)},700)};anim=requestAnimationFrame(step)}
 $('prev').onclick=()=>{auto=false;go(cur-1,false)};$('next').onclick=()=>{auto=false;go(cur+1)};$('play').onclick=()=>{auto=false;go(cur)};
 $('all').onclick=()=>{auto=true;go(0)};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){auto=false;go(cur+1)}if(e.key==='ArrowLeft'){auto=false;go(cur-1,false)}});
-const OPM=(()=>{
-// ---------- operating NMOS ----------
-const op=$('op'),VT=0.7;
-const tx=(p,x,y,t,o={})=>{const e=el('text',Object.assign({x,y,'font-size':15,fill:'#1b1b1f','font-family':'Carlito, Calibri, sans-serif'},o),p);e.textContent=t;return e};
-const Y0=200,GX0=300,GX1=460;let raf=0,parts=[],last=0;
-function geom(){const vg=+$('vg').value/100,vd=+$('vd').value/100,ov=Math.max(0,vg-VT);
-  const dep=8+62*Math.sqrt(Math.min(vg,VT)/VT);// depletion depth (px), pinned above V_T
-  const ts=ov>0?4+10*ov/2.3:0,sat=ov>0&&vd>=ov;
-  const xp=sat?GX1-4-55*Math.min(1,(vd-ov)/1.2):GX1-4;
-  const td=ov>0?(sat?0:ts*Math.sqrt(Math.max(0,1-vd/ov))):0;
-  const id=ov<=0?0:(sat?0.5*ov*ov:(ov*vd-vd*vd/2));
-  return{vg,vd,ov,dep,ts,td,xp,sat,id}}
-function drawOp(){const g=geom();op.replaceChildren();
-  // substrate + depletion + junctions
-  el('rect',{x:20,y:Y0,width:720,height:120,fill:'#bfcdd6',stroke:'#3f2a56'},op);
-  const ddep=12+18*Math.sqrt((g.vd+0.7)/2.7);
-  el('path',{d:`M110 ${Y0} V${Y0+52} Q110 ${Y0+62} 122 ${Y0+62} H${GX0} V${Y0+g.dep} H${GX1} V${Y0+52+ddep} H648 Q${650+ddep} ${Y0+52+ddep} ${650+ddep} ${Y0+40} V${Y0} Z`,fill:'#e9eef2',stroke:'#7a8a96','stroke-dasharray':'4 3'},op);
-  for(let x=GX0+12;x<GX1;x+=24)for(let y=Y0+14;y<Y0+g.dep-4;y+=16)tx(op,x,y+5,'−',{fill:'#7a8a96','font-size':16,'text-anchor':'middle'});
-  // n+ source / drain
-  el('path',{d:`M110 ${Y0} V${Y0+40} Q110 ${Y0+50} 120 ${Y0+50} H${GX0+6} V${Y0} Z`,fill:'#9fc3e8',stroke:'#2a6fb4'},op);
-  el('path',{d:`M${GX1-6} ${Y0} V${Y0+50} H640 Q650 ${Y0+50} 650 ${Y0+40} V${Y0} Z`,fill:'#9fc3e8',stroke:'#2a6fb4'},op);
-  tx(op,200,Y0+32,'n⁺ source',{'text-anchor':'middle',fill:'#1d4f86'});tx(op,555,Y0+32,'n⁺ drain',{'text-anchor':'middle',fill:'#1d4f86'});
-  tx(op,30,Y0+110,'p-type Si (body, 0 V)',{fill:'#3f2a56'});
-  if(g.dep>12)tx(op,GX1+8+ddep,Y0+g.dep-2,'',{});
-  tx(op,GX0+4,Y0+g.dep+16,'depletion: fixed − ions',{fill:'#5d6b76','font-size':13});
-  // inversion channel
-  if(g.ov>0){const pts=[];for(let i=0;i<=20;i++){const x=GX0+(g.xp-GX0)*i/20,f=i/20,t=g.sat?g.ts*Math.sqrt(Math.max(0,1-f)):g.ts+(g.td-g.ts)*f;pts.push([x,Y0+t])}
-    el('path',{d:`M${GX0} ${Y0} `+pts.map(([x,y])=>`L${x} ${y}`).join(' ')+` L${g.xp} ${Y0} Z`,fill:'#2a7fd4',opacity:0.75},op);
-    tx(op,(GX0+GX1)/2,Y0+Math.max(g.dep,14)+34,g.sat?'channel pinched off near the drain':'inversion channel (electrons)',{'text-anchor':'middle',fill:'#1d4f86','font-size':13})}
-  // gate stack, spacers, contacts
-  el('rect',{x:GX0,y:Y0-7,width:GX1-GX0,height:7,fill:'#f3d36b'},op);
-  el('rect',{x:GX0,y:Y0-55,width:GX1-GX0,height:48,fill:'#c9a0dc',stroke:'#7a5a8c'},op);
-  el('path',{d:`M${GX0} ${Y0} H${GX0-18} Q${GX0-18} ${Y0-50} ${GX0} ${Y0-55} Z`,fill:'#d7dde2',stroke:'#99a'},op);
-  el('path',{d:`M${GX1} ${Y0} H${GX1+18} Q${GX1+18} ${Y0-50} ${GX1} ${Y0-55} Z`,fill:'#d7dde2',stroke:'#99a'},op);
-  [[170,230,'S','0 V'],[525,585,'D',g.vd.toFixed(1)+' V']].forEach(([a,b,n,v])=>{el('rect',{x:a,y:Y0-60,width:b-a,height:60,fill:'#b8860b',opacity:0.85},op);tx(op,(a+b)/2,Y0-70,n+' = '+v,{'text-anchor':'middle','font-weight':700})});
-  el('rect',{x:350,y:Y0-85,width:60,height:30,fill:'#b8860b',opacity:0.85},op);tx(op,380,Y0-93,'G = '+g.vg.toFixed(1)+' V',{'text-anchor':'middle','font-weight':700});
-  // gate field lines
-  if(g.vg>0.05){const a=Math.min(1,g.vg/1.5);for(let x=GX0+15;x<GX1;x+=26){const y2=Y0+Math.max(10,g.dep-6);
-    el('line',{x1:x,y1:Y0-50,x2:x,y2:y2-6,stroke:'#c00000','stroke-width':1.6,opacity:a,'stroke-dasharray':'5 3'},op);
-    el('path',{d:`M${x-4} ${y2-8} L${x+4} ${y2-8} L${x} ${y2} Z`,fill:'#c00000',opacity:a},op)}
-    tx(op,GX0+6,Y0-40,'gate field E',{fill:'#c00000','font-size':13})}
-  // electrons
-  const eg=el('g',{fill:'#0b3d91'},op);
-  for(let x=125;x<GX0;x+=18)for(let y=Y0+8;y<Y0+44;y+=12)el('circle',{cx:x+((y/12)%2)*9,cy:y,r:2.2,opacity:0.5},eg);
-  for(let x=GX1+6;x<640;x+=18)for(let y=Y0+8;y<Y0+44;y+=12)el('circle',{cx:x+((y/12)%2)*9,cy:y,r:2.2,opacity:0.5},eg);
-  parts.forEach(p=>el('circle',{cx:p.x,cy:p.y,r:3.2},eg));
-  $('vgV').textContent=g.vg.toFixed(2)+' V';$('vdV').textContent=g.vd.toFixed(2)+' V';
-  $('reg').textContent=g.ov<=0?(g.vg<0.05?'Off: no field, no channel.':'Off (V_G < V_T): depletion only, no free electrons under the gate.'):g.sat?'Saturation (V_DS > V_G − V_T): the channel pinches off, the current stops rising.':'Linear regime: the channel acts as a resistor controlled by V_G.';
-  $('idv').textContent=g.ov>0?'I_D ≈ '+(g.id/1.27*100).toFixed(0)+' % of the maximum (square-law model, V_T = 0.7 V)':'I_D ≈ 0';
-}
-function stepOp(t){const dt=Math.min(50,t-(last||t));last=t;const g=geom();
-  if(g.ov>0&&g.vd>0.01){const rate=g.ov*Math.min(g.vd,g.ov)*0.02;if(Math.random()<rate*dt)parts.push({x:GX0,y:Y0+1+Math.random()*Math.max(1,g.ts-1)})}
-  parts.forEach(p=>{const v=(0.04+0.06*g.vd)*(p.x>g.xp?2.5:1);p.x+=v*dt;if(g.sat&&p.x>g.xp)p.y+=0.03*dt;else{const f=(p.x-GX0)/(g.xp-GX0),t=g.sat?g.ts*Math.sqrt(Math.max(0,1-f)):g.ts+(g.td-g.ts)*f;p.y=Math.min(p.y,Y0+Math.max(1.5,t))}});
-  parts=parts.filter(p=>p.x<GX1+30&&p.y<Y0+45);if(g.ov<=0)parts=[];
-  drawOp();raf=requestAnimationFrame(stepOp)}
-function startOp(){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(stepOp)}
-function stopOp(){cancelAnimationFrame(raf)}
-['vg','vd'].forEach(id=>$(id).addEventListener('input',drawOp));
 
-return{startOp,stopOp}})();
+// ---------- teaser: transistor at work, drawn on the final cross-section ----------
+const VT=0.7,KN=1;// mA/V² (arbitrary scale)
+let raf=0,parts=[],last=0;
+const vg=()=>+$('vg').value/100,vd=()=>+$('vd').value/100;
+const idf=(g,d)=>{const ov=g-VT;if(ov<=0)return 0;return d<ov?KN*(ov*d-d*d/2):KN*ov*ov/2};
+function opGeom(){const g=vg(),d=vd(),ov=Math.max(0,g-VT),sat=ov>0&&d>=ov;
+  const siTop=Y0+0.44*14,oxTop=Y0-0.56*14;
+  return{g,d,ov,sat,siTop,oxTop,dep:6+46*Math.sqrt(Math.min(g,VT)/VT),ts:ov>0?4+8*ov/2.3:0,xp:sat?GX1-26*Math.min(1,(d-ov)/1.2):GX1}}
+function drawOp(){draw(N-1,1);const o=opGeom(),g=el('g',{},v);
+  // hide the recipe card, show voltages
+  [...v.querySelectorAll('rect')].filter(r=>r.getAttribute('stroke')==='#ff6140').forEach(r=>r.remove());
+  [...v.querySelectorAll('text')].filter(t=>/Typical recipe/.test(t.textContent)||(REC[N-1]||[]).includes(t.textContent)).forEach(t=>t.remove());
+  [[280,'0 V'],[450,o.g.toFixed(1)+' V'],[620,o.d.toFixed(1)+' V']].forEach(([x,t])=>lab(g,x,104,t,'middle','#c00000',17,true));
+  // depletion (fixed − ions) under the gate and around the drain
+  const band=(x0,sg,w)=>{const a=x0,b=x0+sg*16,c=sg>0?T2:T1,y1=o.siTop+22,y2=o.siTop+48;
+    return `M${a} ${y1} H${b} V${y2} H${c} V${y2+w} H${b-sg*w*0.6} V${y1+w} H${a} Z`};
+  const wS=8,wD=8+14*Math.sqrt(o.d/2);
+  [[GX0,-1,wS],[GX1,1,wD]].forEach(([x,sg,w])=>el('path',{d:band(x,sg,w),fill:'#ffffff',opacity:0.6},g));
+  el('rect',{x:GX0,y:o.siTop,width:GX1-GX0,height:o.dep,fill:'#ffffff',opacity:0.6},g);
+  for(let x=GX0+9;x<GX1;x+=16)for(let y=o.siTop+12;y<o.siTop+o.dep-2;y+=13)lab(g,x,y+4,'−','middle','#5d6b76',15);
+  for(let x=GX1+40;x<T2-10;x+=40)lab(g,x,o.siTop+48+wD/2+5,'−','middle','#5d6b76',15);
+  lab(g,450,o.siTop+48+Math.max(wD,o.dep-48)+20,'depletion: fixed − ions (white)','middle','#5d6b76',13);
+  // gate field
+  if(o.g>0.05){const a=Math.min(1,o.g/1.5);for(let x=GX0+12;x<GX1;x+=19){el('line',{x1:x,y1:o.oxTop-28,x2:x,y2:o.siTop+o.dep-8,stroke:'#c00000','stroke-width':1.6,opacity:a,'stroke-dasharray':'5 3'},g);el('path',{d:`M${x-4} ${o.siTop+o.dep-10} L${x+4} ${o.siTop+o.dep-10} L${x} ${o.siTop+o.dep-2} Z`,fill:'#c00000',opacity:a},g)}}
+  // inversion channel
+  if(o.ov>0){const pts=[];for(let k=0;k<=20;k++){const f=k/20,x=GX0-8+(o.xp-GX0+8)*f,t=o.sat?o.ts*Math.sqrt(Math.max(0,1-f)):o.ts*(1-f*(1-Math.sqrt(Math.max(0,1-o.d/o.ov))));pts.push(`L${x} ${o.siTop+t}`)}
+    el('path',{d:`M${GX0-8} ${o.siTop} ${pts.join(' ')} L${o.xp} ${o.siTop} Z`,fill:'#1d5fbf',opacity:0.85},g)}
+  // electrons
+  parts.forEach(p=>el('circle',{cx:p.x,cy:p.y,r:2.4,fill:'#0b3d91'},g));
+  // readouts + charts
+  $('vgV').textContent=o.g.toFixed(2)+' V';$('vdV').textContent=o.d.toFixed(2)+' V';
+  $('reg').textContent=o.ov<=0?(o.g<0.05?'Off: no field, no channel.':'Off (V_G < V_T): depletion only, no free electrons under the gate.'):o.sat?'Saturation (V_DS > V_G − V_T): the channel pinches off near the drain, I_D stops rising.':'Linear regime: the channel behaves like a resistor controlled by V_G.';
+  $('idv').textContent='I_D ≈ '+idf(o.g,o.d).toFixed(2)+' mA (square-law model, V_T = 0.7 V, k = 1 mA/V²)';
+  charts(o)}
+function axes(svg,W,H,xl,yl,xmax,ymax,xt,yt){const g=el('g',{},svg),X=x=>50+x/xmax*(W-70),Y=y=>H-40-y/ymax*(H-60);
+  el('line',{x1:50,y1:H-40,x2:W-15,y2:H-40,stroke:'#595959'},g);el('line',{x1:50,y1:H-40,x2:50,y2:15,stroke:'#595959'},g);
+  xt.forEach(t=>{el('line',{x1:X(t),y1:H-40,x2:X(t),y2:H-35,stroke:'#595959'},g);lab(g,X(t),H-22,String(t),'middle','#595959',13)});
+  yt.forEach(t=>{el('line',{x1:45,y1:Y(t),x2:50,y2:Y(t),stroke:'#595959'},g);lab(g,42,Y(t)+4,String(t),'end','#595959',13)});
+  lab(g,(W+35)/2,H-4,xl,'middle','#1b1b1f',14,true);const yl_=lab(g,14,(H-40)/2+10,yl,'middle','#1b1b1f',14,true);yl_.setAttribute('transform',`rotate(-90 14 ${(H-40)/2+10})`);return{X,Y,g}}
+function charts(o){const W=430,H=270,ymax=2.8;
+  const A=$('ivd');A.replaceChildren();let ax=axes(A,W,H,'V_DS (V)','I_D (mA)',2,ymax,[0,0.5,1,1.5,2],[0,1,2]);
+  [1.5,2,2.5,3].forEach(gv=>{let d='';for(let k=0;k<=60;k++){const x=2*k/60;d+=(k?'L':'M')+ax.X(x)+' '+ax.Y(idf(gv,x))}el('path',{d,fill:'none',stroke:'#c7c0d0','stroke-width':1.5},ax.g);lab(ax.g,W-14,ax.Y(idf(gv,2))-4,'V_G = '+gv,'end','#9a92a6',12)});
+  {let d='';for(let k=0;k<=60;k++){const x=2*k/60;d+=(k?'L':'M')+ax.X(x)+' '+ax.Y(idf(o.g,x))}el('path',{d,fill:'none',stroke:'#ff6140','stroke-width':2.5},ax.g)}
+  if(o.ov>0){let d='';for(let k=0;k<=40;k++){const x=Math.min(2,(o.g+0.8-VT)*k/40);d+=(k?'L':'M')+ax.X(x)+' '+ax.Y(KN*x*x/2)}el('path',{d,fill:'none',stroke:'#595959','stroke-dasharray':'4 4'},ax.g);}
+  el('circle',{cx:ax.X(o.d),cy:ax.Y(idf(o.g,o.d)),r:6,fill:'#3f2a56'},ax.g);lab(ax.g,60,26,'output: I_D(V_DS)','start','#3f2a56',14,true);lab(ax.g,60,44,'dashed: V_DS = V_G − V_T (saturation limit)','start','#595959',12);
+  const B=$('ivg');B.replaceChildren();ax=axes(B,W,H,'V_G (V)','I_D (mA)',3,ymax,[0,0.7,1,2,3],[0,1,2]);
+  let d='';for(let k=0;k<=90;k++){const x=3*k/90;d+=(k?'L':'M')+ax.X(x)+' '+ax.Y(idf(x,o.d))}el('path',{d,fill:'none',stroke:'#ff6140','stroke-width':2.5},ax.g);
+  el('line',{x1:ax.X(VT),y1:ax.Y(0),x2:ax.X(VT),y2:ax.Y(ymax),stroke:'#2a7fd4','stroke-dasharray':'4 4'},ax.g);lab(ax.g,ax.X(VT)-5,ax.Y(1.2),'V_T','end','#2a7fd4',13,true);
+  el('circle',{cx:ax.X(o.g),cy:ax.Y(idf(o.g,o.d)),r:6,fill:'#3f2a56'},ax.g);lab(ax.g,60,26,'transfer: I_D(V_G) at V_DS = '+o.d.toFixed(1)+' V','start','#3f2a56',14,true)}
+function stepOp(t){const dt=Math.min(50,t-(last||t));last=t;const o=opGeom();
+  if(o.ov>0&&o.d>0.01){const rate=idf(o.g,o.d)*0.012;if(Math.random()<rate*dt)parts.push({x:GX0-14,y:o.siTop+1+Math.random()*Math.max(1,o.ts-1)})}
+  parts.forEach(p=>{p.x+=(0.03+0.05*o.d)*(p.x>o.xp?2.5:1)*dt;if(o.sat&&p.x>o.xp)p.y+=0.02*dt});
+  parts=parts.filter(p=>p.x<GX1+24);if(o.ov<=0)parts=[];drawOp();raf=requestAnimationFrame(stepOp)}
+const OPM={startOp(){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(stepOp)},stopOp(){cancelAnimationFrame(raf)}};
+['vg','vd'].forEach(id=>$(id).addEventListener('input',()=>{if(cur===N)drawOp()}));
 go(0,false);
 }
 </script>
