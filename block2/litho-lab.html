@@ -233,7 +233,7 @@ function drawSideLas(){side.replaceChildren();const g=el('g',{},side),c=beamCol(
 const mc=$('mc'),mx=mc.getContext('2d');
 function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
 function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r())}
-function drawPear(){const kv=S.kv,R=ebRange(kv),W=600,H=430,top0=70,depth=300,sc=depth/(1.15*R);// px per µm
+function drawPear(){const kv=S.kv,R=ebRange(kv),W=600,H=430,top0=70,sc=160;// px per µm, same scale for every voltage (resist always 300 nm thick)
   mx.clearRect(0,0,W,H);mx.fillStyle=getComputedStyle(mc).backgroundColor;
   const tr=0.3;// resist thickness µm
   const rt=Math.max(2,tr*sc);
@@ -241,15 +241,20 @@ function drawPear(){const kv=S.kv,R=ebRange(kv),W=600,H=430,top0=70,depth=300,sc
   // gun
   mx.fillStyle='#2a7fd4';mx.beginPath();mx.moveTo(285,8);mx.lineTo(315,8);mx.lineTo(302,top0);mx.lineTo(298,top0);mx.closePath();mx.globalAlpha=0.5;mx.fill();mx.globalAlpha=1;
   const r=rnd(7+kv);mx.lineWidth=0.7;let back=0;
-  for(let n=0;n<160;n++){let x=0,z=0,th=0,E=1;const pts=[[x,z]];const st=R/45;
-    for(let k=0;k<70&&E>0.04;k++){const sp=0.05+1.0*Math.pow(1-E,1.6);th+=gauss(r)*sp;if(r()<0.035)th+=(r()<0.5?-1:1)*(0.8+1.6*r());x+=st*Math.sin(th);z+=st*Math.cos(th);E-=1/50;pts.push([x,z]);if(z<0){back++;break}}
+  const st0=R/45,st=Math.min(st0,0.02),q=st/st0;// finer steps at high voltage, same statistics per unit length
+  for(let n=0;n<160;n++){let x=0,z=0,th=0,E=1;const pts=[[x,z]];
+    for(let k=0;k<4000&&E>0.04;k++){const sp=(0.05+1.0*Math.pow(1-E,1.6))*Math.sqrt(q);th+=gauss(r)*sp;if(r()<0.035*q)th+=(r()<0.5?-1:1)*(0.8+1.6*r());x+=st*Math.sin(th);z+=st*Math.cos(th);E-=q/50;if(k%2===0||q===1)pts.push([x,z]);if(z<0){pts.push([x,z]);back++;break}}
     mx.strokeStyle=pts[pts.length-1][1]<0?'rgba(192,0,0,.55)':'rgba(42,127,212,.45)';mx.beginPath();pts.forEach(([a,b],i)=>{const X=300+a*sc,Y=top0+b*sc;i?mx.lineTo(X,Y):mx.moveTo(X,Y)});mx.stroke()}
   mx.fillStyle='#1b1b1f';mx.font='15px Carlito, Calibri, sans-serif';
-  mx.fillText(kv+' kV electrons',320,30);mx.fillText('resist '+(tr*1000)+' nm',12,top0-8);
-  mx.fillStyle='#c00000';mx.fillText('red: backscattered, they come back up far away',12,H-34);
-  mx.fillStyle='#2a6fb4';mx.fillText('blue: stopped in the wafer (interaction "pear")',12,H-14);
-  // scale bar
-  let L=[0.1,0.2,0.5,1,2,5,10,20,50].find(v=>v*sc>60)||50;mx.fillStyle='#1b1b1f';mx.fillRect(440,H-60,L*sc,3);mx.fillText(L+' µm',440,H-66);
+  mx.fillText(kv+' kV electrons',320,26);mx.fillText('resist '+(tr*1000)+' nm',12,top0-8);
+  // truncated pear: say how far it really goes
+  const view=(H-top0)/sc;
+  if(1.0*R>view){mx.fillStyle='rgba(255,255,255,.85)';mx.fillRect(0,H-96,W,96);mx.fillStyle='#1b1b1f';mx.font='bold 15px Carlito, Calibri, sans-serif';
+    mx.fillText('▼ cut here: the electrons go on down to ≈ '+(R<10?R.toFixed(1):Math.round(R))+' µm, and come back up as far sideways',12,H-70);mx.font='15px Carlito, Calibri, sans-serif'}
+  mx.fillStyle='#c00000';mx.fillText('red: backscattered, they come back up and expose the resist again',12,H-34);
+  mx.fillStyle='#2a6fb4';mx.fillText('blue: electrons stopped in the wafer (interaction volume, the "pear")',12,H-14);
+  // scale bar (fixed)
+  mx.fillStyle='#1b1b1f';mx.fillRect(470,top0-30,0.5*sc,3);mx.fillText('0.5 µm',470,top0-36);
   $('sideCap').textContent=kv<=10?'At low voltage the electrons spread inside the resist (wide forward scattering) but stay close: the "pear" is small and shallow.':kv>=100?'At high voltage the electrons cross the resist almost straight (sharp lines), but go deep and come back up tens of µm away: a faint dose everywhere around dense areas.':'Electrons spread a little in the resist, then scatter in the wafer; some come back up several µm away and expose the resist again: the proximity effect.'}
 // ---------- main update ----------
 let pending=0;
