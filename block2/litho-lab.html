@@ -102,7 +102,6 @@ summary{cursor:pointer;font-weight:700}
 <button data-kv="10">10 kV</button><button data-kv="30">30 kV</button><button data-kv="100">100 kV</button></div>
 </div>
 
-<div class="ctl"><label for="w">Smallest feature</label><input id="w" type="range" min="0" max="1000" value="500"><output id="wV"></output></div>
 <div class="ctl"><label for="dose">Exposure dose</label><input id="dose" type="range" min="40" max="250" value="100"><output id="doseV"></output></div>
 <label class="chk"><input type="checkbox" id="corr"> <span id="corrL">Apply OPC (optical proximity correction)</span></label>
 </section>
@@ -113,6 +112,7 @@ summary{cursor:pointer;font-weight:700}
 <div><canvas id="top" class="view" width="320" height="320" aria-label="Printed pattern compared with the design"></canvas><p class="cap">What prints in the resist (after develop)</p></div>
 <div><canvas id="inp" class="view" width="320" height="320" aria-label="What the tool sends"></canvas><p class="cap" id="inpCap">Mask</p></div>
 </div>
+<div class="ctl"><label for="w">Smallest detail in the design</label><input id="w" type="range" min="0" max="1000" value="500"><output id="wV"></output></div>
 <div class="legend"><span><i style="background:#ff6140"></i>printed (resist removed)</span><span><i style="background:none;border:2px dashed #3f2a56"></i>design</span><span id="legInp"><i style="background:#3f2a56"></i>chrome openings</span></div>
 <div class="verdict" id="verdict"></div>
 <p id="detail"></p>
