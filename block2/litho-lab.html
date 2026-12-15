@@ -82,6 +82,7 @@ summary{cursor:pointer;font-weight:700}
 <h2 id="sideT">How the light reaches the resist</h2>
 <svg id="side" class="view" viewBox="0 0 600 430" role="img" aria-label="Side view of the exposure tool"></svg>
 <canvas id="mc" class="view" width="600" height="430" hidden aria-label="Simulated electron trajectories in the resist and the substrate"></canvas>
+<div class="ctl" id="zoomRow" hidden><label for="zoom">Zoom (scroll on the picture)</label><input id="zoom" type="range" min="0" max="1000" value="0"><output id="zoomV"></output></div>
 <p class="cap" id="sideCap"></p>
 
 <div id="cOpt">
@@ -233,28 +234,30 @@ function drawSideLas(){side.replaceChildren();const g=el('g',{},side),c=beamCol(
 const mc=$('mc'),mx=mc.getContext('2d');
 function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
 function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r())}
-function drawPear(){const kv=S.kv,R=ebRange(kv),W=600,H=430,top0=70,sc=160;// px per µm, same scale for every voltage (resist always 300 nm thick)
-  mx.clearRect(0,0,W,H);mx.fillStyle=getComputedStyle(mc).backgroundColor;
-  const tr=0.3;// resist thickness µm
-  const rt=Math.max(2,tr*sc);
-  mx.fillStyle=SI;mx.fillRect(0,top0,W,H-top0);mx.fillStyle=RES;mx.fillRect(0,top0,W,Math.min(rt,H-top0));
-  // gun
+const TRAJ={};
+function trajectories(kv){if(TRAJ[kv])return TRAJ[kv];const R=ebRange(kv),r=rnd(7+kv),st0=R/45,st=Math.min(st0,0.02),q=st/st0,out=[];
+  for(let n=0;n<160;n++){let x=0,z=0,th=0,E=1;const pts=[[x,z]];let back=false;
+    for(let k=0;k<4000&&E>0.04;k++){const sp=(0.05+1.0*Math.pow(1-E,1.6))*Math.sqrt(q);th+=gauss(r)*sp;if(r()<0.035*q)th+=(r()<0.5?-1:1)*(0.8+1.6*r());x+=st*Math.sin(th);z+=st*Math.cos(th);E-=q/50;if(k%2===0||q===1)pts.push([x,z]);if(z<0){pts.push([x,z]);back=true;break}}
+    out.push({pts,back})}
+  return TRAJ[kv]=out}
+// zoom: px per µm, from 160 (resist well visible) down to ≈ 3 (whole 100 kV pear)
+const zoomSc=()=>160*Math.pow(3/160,+$('zoom').value/1000);
+function drawPear(){const kv=S.kv,R=ebRange(kv),W=600,H=430,top0=70,sc=zoomSc();
+  mx.clearRect(0,0,W,H);
+  const tr=0.3,rt=Math.max(2,tr*sc);
+  mx.fillStyle=SI;mx.fillRect(0,top0,W,H-top0);mx.fillStyle=RES;mx.fillRect(0,top0,W,rt);
   mx.fillStyle='#2a7fd4';mx.beginPath();mx.moveTo(285,8);mx.lineTo(315,8);mx.lineTo(302,top0);mx.lineTo(298,top0);mx.closePath();mx.globalAlpha=0.5;mx.fill();mx.globalAlpha=1;
-  const r=rnd(7+kv);mx.lineWidth=0.7;let back=0;
-  const st0=R/45,st=Math.min(st0,0.02),q=st/st0;// finer steps at high voltage, same statistics per unit length
-  for(let n=0;n<160;n++){let x=0,z=0,th=0,E=1;const pts=[[x,z]];
-    for(let k=0;k<4000&&E>0.04;k++){const sp=(0.05+1.0*Math.pow(1-E,1.6))*Math.sqrt(q);th+=gauss(r)*sp;if(r()<0.035*q)th+=(r()<0.5?-1:1)*(0.8+1.6*r());x+=st*Math.sin(th);z+=st*Math.cos(th);E-=q/50;if(k%2===0||q===1)pts.push([x,z]);if(z<0){pts.push([x,z]);back++;break}}
-    mx.strokeStyle=pts[pts.length-1][1]<0?'rgba(192,0,0,.55)':'rgba(42,127,212,.45)';mx.beginPath();pts.forEach(([a,b],i)=>{const X=300+a*sc,Y=top0+b*sc;i?mx.lineTo(X,Y):mx.moveTo(X,Y)});mx.stroke()}
+  mx.lineWidth=0.7;
+  trajectories(kv).forEach(({pts,back})=>{mx.strokeStyle=back?'rgba(192,0,0,.55)':'rgba(42,127,212,.45)';mx.beginPath();pts.forEach(([a,b],i)=>{const X=300+a*sc,Y=top0+b*sc;i?mx.lineTo(X,Y):mx.moveTo(X,Y)});mx.stroke()});
   mx.fillStyle='#1b1b1f';mx.font='15px Carlito, Calibri, sans-serif';
   mx.fillText(kv+' kV electrons',320,26);mx.fillText('resist '+(tr*1000)+' nm',12,top0-8);
-  // truncated pear: say how far it really goes
   const view=(H-top0)/sc;
-  if(1.0*R>view){mx.fillStyle='rgba(255,255,255,.85)';mx.fillRect(0,H-96,W,96);mx.fillStyle='#1b1b1f';mx.font='bold 15px Carlito, Calibri, sans-serif';
-    mx.fillText('▼ cut here: the electrons go on down to ≈ '+(R<10?R.toFixed(1):Math.round(R))+' µm, and come back up as far sideways',12,H-70);mx.font='15px Carlito, Calibri, sans-serif'}
+  if(R>view){mx.fillStyle='rgba(255,255,255,.85)';mx.fillRect(0,H-96,W,96);mx.fillStyle='#1b1b1f';mx.font='bold 15px Carlito, Calibri, sans-serif';
+    mx.fillText('▼ cut here: the electrons go on down to ≈ '+(R<10?R.toFixed(1):Math.round(R))+' µm. Zoom out to see the whole pear.',12,H-70);mx.font='15px Carlito, Calibri, sans-serif'}
   mx.fillStyle='#c00000';mx.fillText('red: backscattered, they come back up and expose the resist again',12,H-34);
   mx.fillStyle='#2a6fb4';mx.fillText('blue: electrons stopped in the wafer (interaction volume, the "pear")',12,H-14);
-  // scale bar (fixed)
-  mx.fillStyle='#1b1b1f';mx.fillRect(470,top0-30,0.5*sc,3);mx.fillText('0.5 µm',470,top0-36);
+  const L=[0.1,0.2,0.5,1,2,5,10,20,50].find(v=>v*sc>=50)||50;mx.fillStyle='#1b1b1f';mx.fillRect(470,top0-30,L*sc,3);mx.fillText(L+' µm',470,top0-36);
+  $('zoomV').textContent=L+' µm = '+Math.round(L*sc)+' px';
   $('sideCap').textContent=kv<=10?'At low voltage the electrons spread inside the resist (wide forward scattering) but stay close: the "pear" is small and shallow.':kv>=100?'At high voltage the electrons cross the resist almost straight (sharp lines), but go deep and come back up tens of µm away: a faint dose everywhere around dense areas.':'Electrons spread a little in the resist, then scatter in the wafer; some come back up several µm away and expose the resist again: the proximity effect.'}
 // ---------- main update ----------
 let pending=0;
@@ -263,7 +266,7 @@ function run(){const tab=S.tab,w=wPhys(),dose=+$('dose').value/100,p=params(),us
   $('wV').textContent=fmt(w);$('doseV').textContent=tab==='ebl'?Math.round(300*dose)+' µC/cm²':Math.round(dose*100)+' %';
   $('gapRow').hidden=!(tab==='opt'&&S.mode==='prox');$('gapV').textContent=$('gap').value+' µm';
   // side view
-  $('side').style.display=tab==='ebl'?'none':'block';$('mc').hidden=tab!=='ebl';
+  $('side').style.display=tab==='ebl'?'none':'block';$('mc').hidden=tab!=='ebl';$('zoomRow').hidden=tab!=='ebl';
   if(tab==='opt'){$('sideT').textContent='How the light reaches the resist';drawSideOpt()}else if(tab==='las'){$('sideT').textContent='How the laser writes';drawSideLas()}else{$('sideT').textContent='Where the electrons go';drawPear()}
   // input and image
   const kind=tab==='opt'?'opc':tab==='las'?'las':'dose';
@@ -311,7 +314,9 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.datase
 function group(attr,key){const bs=document.querySelectorAll(`[data-${attr}]`);const set=v=>{S[key]=isNaN(+v)?v:+v;bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]==String(v)));
   if(key==='src'){const lamp=SRC[S.src].lamp;document.querySelectorAll('[data-mode]').forEach(b=>{if(b.dataset.mode!=='proj')b.disabled=!lamp});if(!lamp&&S.mode!=='proj')setMode('proj')}update()};bs.forEach(b=>b.onclick=()=>set(b.dataset[attr]));return set}
 const setSrc=group('src','src'),setMode=group('mode','mode');group('head','head');const setKv=group('kv','kv');
-['w','dose','gap'].forEach(id=>$(id).addEventListener('input',update));$('corr').addEventListener('change',update);
+['w','dose','gap'].forEach(id=>$(id).addEventListener('input',update));
+$('zoom').addEventListener('input',()=>{if(S.tab==='ebl')drawPear()});
+$('mc').addEventListener('wheel',e=>{e.preventDefault();const z=$('zoom');z.value=Math.max(0,Math.min(1000,+z.value+(e.deltaY>0?40:-40)));drawPear()},{passive:false});$('corr').addEventListener('change',update);
 document.querySelectorAll('[data-head="mid"],[data-kv="10"],[data-src="i"],[data-mode="contact"]').forEach(b=>b.setAttribute('aria-pressed','true'));
 setTab('opt');
 }
