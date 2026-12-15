@@ -146,7 +146,7 @@ function trenchProfile(k,g){const xl=g.cx-g.w/2,xr=g.cx+g.w/2,N=40,wall=[],bot=[
   for(let i=0;i<=N;i++){const y=g.y0+g.d*i/N;wall.push({y,t:rel(k,xl,y,1,0,xl,xr,g.y0,g.w)})}
   for(let i=0;i<=N;i++){const x=xl+g.w*i/N;bot.push({x,t:rel(k,x,g.y0+g.d,0,-1,xl,xr,g.y0,g.w)})}
   return{xl,xr,wall,bot}}
-const tMax=()=>mode==='trench'?geomTrench().w*0.72:60;
+const tMax=()=>mode==='trench'?geomTrench().w*0.72:44;
 function draw(){
   const k=tech,t=T[k];svg.replaceChildren();
   $('tName').textContent=t.n;$('tPrin').textContent=t.prin;
@@ -217,7 +217,6 @@ function drawLift(k,Tt){
     [[20,xa],[xb,580]].forEach(([a,b],i)=>{const inner=i===0?b:a;const lA=i===0?a:a+u,lB=i===0?b-u:b;
       el('rect',{x:lA,y:y0-hL,width:lB-lA,height:hL,fill:LOR,stroke:'#b07a3c','stroke-width':1},svg);
       el('rect',{x:a,y:y0-hL-hT,width:b-a,height:hT,fill:RES,stroke:'#a44','stroke-width':1},svg)});
-    lab(30,y0-hL-hT-10,'resist (top layer)');lab(30,y0-12,'undercut layer, height h');
   }
   const F=el('g',{fill:fc},svg);
   if(Tt>0){
@@ -227,9 +226,11 @@ function drawLift(k,Tt){
     if(t.f!=='dir'){[[xa-u,xa],[xb,xb+u]].forEach(([a,b])=>el('rect',{x:a,y:y0-Tt*underRel,width:b-a,height:Tt*underRel},F))}
     if(!stripped){
       el('rect',{x:20,y:y0-hL-hT-Tt,width:xa-20,height:Tt},F);el('rect',{x:xb,y:y0-hL-hT-Tt,width:580-xb,height:Tt},F);
-      const st=Tt*sideRel;if(st>0.3){el('rect',{x:xa-st,y:y0-hL-hT,width:st,height:hT},F);el('rect',{x:xb,y:y0-hL-hT,width:st,height:hT},F);
-        const su=Tt*underRel;el('rect',{x:xa-u,y:y0-hL,width:su,height:hL},F);el('rect',{x:xb+u-su,y:y0-hL,width:su,height:hL},F)}
-      if(evapConnect){el('rect',{x:xa-2,y:y0-hL-hT,width:4,height:hL+hT},F);el('rect',{x:xb-2,y:y0-hL-hT,width:4,height:hL+hT},F)}
+      const st=Tt*sideRel;if(st>0.3){// film grows OUTWARD from the resist faces, never into the resist
+        el('rect',{x:xa,y:y0-hL-hT,width:st,height:hT},F);el('rect',{x:xb-st,y:y0-hL-hT,width:st,height:hT},F);
+        const su=Tt*underRel;el('rect',{x:xa-u,y:y0-hL,width:su,height:hL},F);el('rect',{x:xb+u-su,y:y0-hL,width:su,height:hL},F);
+        el('rect',{x:xa-u,y:y0-hL,width:u+st,height:Math.min(su,hL/2)},F);el('rect',{x:xb-st,y:y0-hL,width:u+st,height:Math.min(su,hL/2)},F)}
+      if(evapConnect){el('rect',{x:xa,y:y0-hL-hT,width:3,height:hL+hT},F);el('rect',{x:xb-3,y:y0-hL-hT,width:3,height:hL+hT},F)}
     } else {
       const torn=(t.f!=='dir'&&Tt*sideRel>0.3)||evapConnect;
       if(torn){const fh=hL*0.8+10;el('rect',{x:xa-u,y:y0-fh,width:Math.max(3,Tt*underRel),height:fh},F);el('rect',{x:xb+u-Math.max(3,Tt*underRel),y:y0-fh,width:Math.max(3,Tt*underRel),height:fh},F);
@@ -237,6 +238,8 @@ function drawLift(k,Tt){
     }
   }
   el('line',{x1:20,y1:y0,x2:580,y2:y0,stroke:SIS,'stroke-width':1.5},svg);
+  if(!stripped){lab(30,y0-hL-hT/2+5,'resist (top layer)');lab(30,y0-hL/2+5,'undercut layer (h)');
+    if(Tt>0)lab(30,y0-hL-hT-Tt-8,'deposited film (on top of the resist)')}
   lab(30,y0+30,'substrate');
   $('tV').textContent=(Tt/hL).toFixed(2)+' h';
   meters([['Top',1],['Resist sidewall',Tt>0?sideRel:0],['Under the lip',Tt>0?underRel:0]]);
