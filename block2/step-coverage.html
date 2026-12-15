@@ -165,6 +165,8 @@ function draw(){
   if(mode==='trench')drawTrench(k,Tt);else if(mode==='pill')drawPill(k,Tt);else if(resist==='single')drawSingle(k,Tt);else drawLift(k,Tt);
 }
 function film(){return T[tech].col}
+// convex corner: quarter disc of the film, centred on the edge (conformal growth rounds the outer corner)
+function quarter(F,cx,cy,r,dir){if(r<0.3)return;const sx=dir==='ur'?1:-1;el('path',{d:`M${cx} ${cy} L${cx} ${cy-r} A${r} ${r} 0 0 ${sx>0?1:0} ${cx+sx*r} ${cy} Z`},F)}
 function drawTrench(k,Tt){
   const g=geomTrench(),{xl,xr,wall,bot}=trenchProfile(k,g),cf=T[k].cf,fc=film();
   $('arV').textContent=g.ar.toFixed(1);
@@ -179,6 +181,7 @@ function drawTrench(k,Tt){
   const F=el('g',{fill:fc,stroke:'none'},svg);
   if(Tt>0){
     el('rect',{x:20,y:g.y0-Tt,width:xl-20,height:Tt},F);el('rect',{x:xr,y:g.y0-Tt,width:580-xr,height:Tt},F);
+    {const rc=Math.min(Tt,wall[0].t*Ti,g.w/2);quarter(F,xl,g.y0,rc,'ur');quarter(F,xr,g.y0,rc,'ul')}
     if(filled&&!(closes&&voidW>0.12*g.w)){el('rect',{x:xl-0.5,y:g.y0-Tt,width:g.w+1,height:g.d+Tt},F)}
     else{
       let dl=`M${xl} ${g.y0}`,dr=`M${xr} ${g.y0}`;
@@ -255,6 +258,9 @@ function drawPill(k,Tt){
     dl+=` L${xL} ${yb} Z`;dr+=` L${xR} ${yb} Z`;el('path',{d:dl},F);el('path',{d:dr},F);
     px.forEach(x=>el('rect',{x,y:y0-Tt,width:pw,height:Tt},F));
     gaps=[0,1].map(i=>gapFill(k,F,px[i]+pw,px[i+1],y0,d,Tt));
+    {const tl0=rel(k,xL,y0,-1,0,-1e5,xL,y0,1e5)*Tt,tr0=rel(k,xR,y0,1,0,xR,1e5,y0,1e5)*Tt,gw=q=>Math.min(q.wall[0].t*Math.min(Tt,q.pinchT),g/2);
+     quarter(F,px[0],y0,Math.min(Tt,tl0),'ul');quarter(F,px[2]+pw,y0,Math.min(Tt,tr0),'ur');
+     [0,1].forEach(i=>{const r=Math.min(Tt,gw(gaps[i]));quarter(F,px[i]+pw,y0,r,'ur');quarter(F,px[i+1],y0,r,'ul')})}
     if(cf>1.001&&T[k].f!=='dir'){const R=cf*Tt,cid='cp'+Math.random().toString(36).slice(2),cp=el('clipPath',{id:cid},svg);
       el('rect',{x:0,y:y0-Tt,width:600,height:Tt},cp);gaps.forEach((q,i)=>{if(!q.filled)el('rect',{x:px[i]+pw,y:y0-1,width:g,height:d+1},cp)});
       el('rect',{x:0,y:y0-1,width:xL,height:d},cp);el('rect',{x:xR,y:y0-1,width:600-xR,height:d},cp);
@@ -285,7 +291,7 @@ function drawSingle(k,Tt){
   if(Tt>0){
     el('rect',{x:xa,y:y0-Tt,width:xb-xa,height:Tt},F);
     if(!stripped){el('rect',{x:20,y:y0-hR-Tt,width:xa-20,height:Tt},F);el('rect',{x:xb,y:y0-hR-Tt,width:580-xb,height:Tt},F);
-      if(st>0.3){el('rect',{x:xa,y:y0-hR,width:st,height:hR},F);el('rect',{x:xb-st,y:y0-hR,width:st,height:hR},F)}}
+      if(st>0.3){el('rect',{x:xa,y:y0-hR,width:st,height:hR},F);el('rect',{x:xb-st,y:y0-hR,width:st,height:hR},F);quarter(F,xa,y0-hR,Math.min(Tt,st),'ur');quarter(F,xb,y0-hR,Math.min(Tt,st),'ul')}}
     else{const fh=t.f==='dir'?Math.min(hR*0.5,Tt*1.2+6):hR*0.85;const fw=Math.max(3,st);
       el('rect',{x:xa,y:y0-fh,width:fw,height:fh},F);el('rect',{x:xb-fw,y:y0-fh,width:fw,height:fh},F);lab(xb+8,y0-fh+6,t.f==='dir'?'ragged edges':'fences','start','#c00000')}
   }
@@ -321,6 +327,7 @@ function drawLift(k,Tt){
       el('rect',{x:20,y:y0-hL-hT-Tt,width:xa-20,height:Tt},F);el('rect',{x:xb,y:y0-hL-hT-Tt,width:580-xb,height:Tt},F);
       const st=Tt*sideRel;if(st>0.3){// film grows OUTWARD from the resist faces, never into the resist
         el('rect',{x:xa,y:y0-hL-hT,width:st,height:hT},F);el('rect',{x:xb-st,y:y0-hL-hT,width:st,height:hT},F);
+        quarter(F,xa,y0-hL-hT,Math.min(Tt,st),'ur');quarter(F,xb,y0-hL-hT,Math.min(Tt,st),'ul');
         const su=Tt*underRel;el('rect',{x:xa-u,y:y0-hL,width:su,height:hL},F);el('rect',{x:xb+u-su,y:y0-hL,width:su,height:hL},F);
         el('rect',{x:xa-u,y:y0-hL,width:u+st,height:Math.min(su,hL/2)},F);el('rect',{x:xb-st,y:y0-hL,width:u+st,height:Math.min(su,hL/2)},F)}
       if(evapConnect){el('rect',{x:xa,y:y0-hL-hT,width:3,height:hL+hT},F);el('rect',{x:xb-3,y:y0-hL-hT,width:3,height:hL+hT},F)}
