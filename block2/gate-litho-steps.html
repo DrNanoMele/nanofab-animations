@@ -145,10 +145,15 @@ main{grid-template-columns:minmax(0,1fr);max-width:980px}
 <rect x="0.0" y="0.0" width="760.0" height="330.0" fill="none" stroke="#d9d9d9"/></svg><svg viewBox="-2 -2 764 334" class="step" data-i="6" role="img" aria-label="Step 7: Strip the resist" hidden><rect x="0.0" y="217.8" width="760.0" height="112.2" fill="#bfcdd6" stroke="#3f2a56" stroke-width="1"/>
 <rect x="0.0" y="206.2" width="760.0" height="11.6" fill="#f3d36b" />
 <rect x="304.0" y="176.6" width="152.0" height="29.7" fill="#c9a0dc" />
-<rect x="0.0" y="0.0" width="760.0" height="330.0" fill="none" stroke="#d9d9d9"/></svg></div>
+<rect x="0.0" y="0.0" width="760.0" height="330.0" fill="none" stroke="#d9d9d9"/></svg><svg viewBox="0 0 760 330" class="step" data-i="7" id="op" role="img" aria-label="NMOS transistor in operation" hidden></svg></div>
+<div id="opCtl" hidden>
+<div class="ctl"><label for="vg">Gate voltage V<sub>G</sub></label><input id="vg" type="range" min="0" max="300" value="0"><output id="vgV"></output></div>
+<div class="ctl"><label for="vd">Drain voltage V<sub>DS</sub></label><input id="vd" type="range" min="0" max="200" value="50"><output id="vdV"></output></div>
+<p><b id="reg"></b> <span id="idv" class="note"></span></p>
+</div>
 <div class="nav"><button id="prev">← Previous</button><div class="dots" id="dots"></div><button id="next">Next →</button></div>
 <p id="why"></p>
-<svg viewBox="0 0 760 60" aria-label="Legend"><rect x="10.0" y="10.0" width="15.0" height="15.0" fill="#bfcdd6" stroke="#0003"/>
+<svg viewBox="0 0 760 60" aria-label="Legend" id="legend"><rect x="10.0" y="10.0" width="15.0" height="15.0" fill="#bfcdd6" stroke="#0003"/>
 <text x="31.0" y="22.0" font-size="12.8" fill="#1b1b1f">Si substrate</text>
 <rect x="175.0" y="10.0" width="15.0" height="15.0" fill="#f3d36b" stroke="#0003"/>
 <text x="196.0" y="22.0" font-size="12.8" fill="#1b1b1f">gate oxide</text>
@@ -166,14 +171,72 @@ main{grid-template-columns:minmax(0,1fr);max-width:980px}
 <p class="byline">Micro &amp; nanofabrication · D. Mele</p>
 <script>
 {
-const S=[['Poly-Si on gate oxide', 'LPCVD poly-Si (≈ 100 nm) on the thin gate oxide'], ['Prime + spin coat', 'HMDS for adhesion, then ≈ 1 µm resist by spin coating'], ['Soft bake', 'hotplate ≈ 100 °C, 1 min: removes the solvent'], ['Align + expose', 'UV through the mask; chrome protects the gate area'], ['Develop', 'positive resist: exposed areas dissolve'], ['Etch the poly-Si', 'anisotropic plasma etch; the resist is the mask'], ['Strip the resist', 'the gate is defined, ready for the implants (block 3)']],W=['The gate stack is a blanket film: the whole wafer is covered. Lithography will decide where the gate stays. Here, the gate length is the smallest feature of the chip.', 'HMDS makes the surface water-repellent so the resist sticks. The wafer spins at a few thousand rpm: the faster it spins, the thinner and more uniform the resist.', 'The bake drives out most of the solvent. Without it the resist stays soft, sticks to the mask and develops unevenly.', 'The mask is aligned to the marks of the previous level (overlay), then UV light goes through the openings in the chrome. In a positive resist the light makes the exposed areas soluble.', 'The developer (an alkaline solution, e.g. TMAH 2.38 %) removes the exposed resist. What is left is a copy of the chrome pattern: a resist line over the future gate. Check it under the microscope before going on.', 'An anisotropic plasma etch (e.g. Cl₂/HBr) removes the poly-Si where it is not protected, with vertical sidewalls, and stops on the thin gate oxide (selectivity).', 'The resist is removed (oxygen plasma or solvent). The poly-Si gate is in place; it will also serve as a self-aligned mask for the source/drain implants of block 3.'];
+const S=[['Poly-Si on gate oxide', 'LPCVD poly-Si (≈ 100 nm) on the thin gate oxide'], ['Prime + spin coat', 'HMDS for adhesion, then ≈ 1 µm resist by spin coating'], ['Soft bake', 'hotplate ≈ 100 °C, 1 min: removes the solvent'], ['Align + expose', 'UV through the mask; chrome protects the gate area'], ['Develop', 'positive resist: exposed areas dissolve'], ['Etch the poly-Si', 'anisotropic plasma etch; the resist is the mask'], ['Strip the resist', 'the gate is defined, ready for the implants (block 3)'], ['Fast-forward: the transistor at work', 'after blocks 3–5 (implants, spacers, contacts): NMOS, play with the voltages']],W=['The gate stack is a blanket film: the whole wafer is covered. Lithography will decide where the gate stays. Here, the gate length is the smallest feature of the chip.', 'HMDS makes the surface water-repellent so the resist sticks. The wafer spins at a few thousand rpm: the faster it spins, the thinner and more uniform the resist.', 'The bake drives out most of the solvent. Without it the resist stays soft, sticks to the mask and develops unevenly.', 'The mask is aligned to the marks of the previous level (overlay), then UV light goes through the openings in the chrome. In a positive resist the light makes the exposed areas soluble.', 'The developer (an alkaline solution, e.g. TMAH 2.38 %) removes the exposed resist. What is left is a copy of the chrome pattern: a resist line over the future gate. Check it under the microscope before going on.', 'An anisotropic plasma etch (e.g. Cl₂/HBr) removes the poly-Si where it is not protected, with vertical sidewalls, and stops on the thin gate oxide (selectivity).', 'The resist is removed (oxygen plasma or solvent). The poly-Si gate is in place; it will also serve as a self-aligned mask for the source/drain implants of block 3.', 'Not made yet at this stage: source/drain implants, spacers and contacts come in block 3. Raise V_G: the gate field pushes holes away and leaves a depletion region of fixed negative ions; above the threshold V_T ≈ 0.7 V an inversion layer of electrons links source and drain. Raise V_DS: electrons flow from source to drain; when V_DS > V_G − V_T the channel pinches off near the drain and the current saturates.'];
 const $=id=>document.getElementById(id),steps=[...document.querySelectorAll('.step')];let k=0;
 const dots=$('dots');S.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>go(i);dots.appendChild(b)});
 function go(i){k=Math.max(0,Math.min(S.length-1,i));steps.forEach((s,j)=>s.toggleAttribute('hidden',j!==k));
   $('num').textContent=k+1;$('title').textContent=S[k][0];$('short').textContent=S[k][1];$('why').textContent=W[k];
-  [...dots.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===k));$('prev').disabled=k===0;$('next').disabled=k===S.length-1}
+  [...dots.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===k));$('opCtl').hidden=k!==7;$('legend').style.display=k===7?'none':'block';if(k===7)startOp();else stopOp();$('prev').disabled=k===0;$('next').disabled=k===S.length-1}
 $('prev').onclick=()=>go(k-1);$('next').onclick=()=>go(k+1);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(k+1);if(e.key==='ArrowLeft')go(k-1)});
+// ---------- operating NMOS ----------
+const NS='http://www.w3.org/2000/svg',op=$('op'),VT=0.7;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);if(p)p.appendChild(e);return e};
+const tx=(p,x,y,t,o={})=>{const e=el('text',Object.assign({x,y,'font-size':15,fill:'#1b1b1f','font-family':'Carlito, Calibri, sans-serif'},o),p);e.textContent=t;return e};
+const Y0=200,GX0=300,GX1=460;let raf=0,parts=[],last=0;
+function geom(){const vg=+$('vg').value/100,vd=+$('vd').value/100,ov=Math.max(0,vg-VT);
+  const dep=8+62*Math.sqrt(Math.min(vg,VT)/VT);// depletion depth (px), pinned above V_T
+  const ts=ov>0?4+10*ov/2.3:0,sat=ov>0&&vd>=ov;
+  const xp=sat?GX1-4-55*Math.min(1,(vd-ov)/1.2):GX1-4;
+  const td=ov>0?(sat?0:ts*Math.sqrt(Math.max(0,1-vd/ov))):0;
+  const id=ov<=0?0:(sat?0.5*ov*ov:(ov*vd-vd*vd/2));
+  return{vg,vd,ov,dep,ts,td,xp,sat,id}}
+function drawOp(){const g=geom();op.replaceChildren();
+  // substrate + depletion + junctions
+  el('rect',{x:20,y:Y0,width:720,height:120,fill:'#bfcdd6',stroke:'#3f2a56'},op);
+  const ddep=12+18*Math.sqrt((g.vd+0.7)/2.7);
+  el('path',{d:`M110 ${Y0} V${Y0+52} Q110 ${Y0+62} 122 ${Y0+62} H${GX0} V${Y0+g.dep} H${GX1} V${Y0+52+ddep} H648 Q${650+ddep} ${Y0+52+ddep} ${650+ddep} ${Y0+40} V${Y0} Z`,fill:'#e9eef2',stroke:'#7a8a96','stroke-dasharray':'4 3'},op);
+  for(let x=GX0+12;x<GX1;x+=24)for(let y=Y0+14;y<Y0+g.dep-4;y+=16)tx(op,x,y+5,'−',{fill:'#7a8a96','font-size':16,'text-anchor':'middle'});
+  // n+ source / drain
+  el('path',{d:`M110 ${Y0} V${Y0+40} Q110 ${Y0+50} 120 ${Y0+50} H${GX0+6} V${Y0} Z`,fill:'#9fc3e8',stroke:'#2a6fb4'},op);
+  el('path',{d:`M${GX1-6} ${Y0} V${Y0+50} H640 Q650 ${Y0+50} 650 ${Y0+40} V${Y0} Z`,fill:'#9fc3e8',stroke:'#2a6fb4'},op);
+  tx(op,200,Y0+32,'n⁺ source',{'text-anchor':'middle',fill:'#1d4f86'});tx(op,555,Y0+32,'n⁺ drain',{'text-anchor':'middle',fill:'#1d4f86'});
+  tx(op,30,Y0+110,'p-type Si (body, 0 V)',{fill:'#3f2a56'});
+  if(g.dep>12)tx(op,GX1+8+ddep,Y0+g.dep-2,'',{});
+  tx(op,GX0+4,Y0+g.dep+16,'depletion: fixed − ions',{fill:'#5d6b76','font-size':13});
+  // inversion channel
+  if(g.ov>0){const pts=[];for(let i=0;i<=20;i++){const x=GX0+(g.xp-GX0)*i/20,f=i/20,t=g.sat?g.ts*Math.sqrt(Math.max(0,1-f)):g.ts+(g.td-g.ts)*f;pts.push([x,Y0+t])}
+    el('path',{d:`M${GX0} ${Y0} `+pts.map(([x,y])=>`L${x} ${y}`).join(' ')+` L${g.xp} ${Y0} Z`,fill:'#2a7fd4',opacity:0.75},op);
+    tx(op,(GX0+GX1)/2,Y0+Math.max(g.dep,14)+34,g.sat?'channel pinched off near the drain':'inversion channel (electrons)',{'text-anchor':'middle',fill:'#1d4f86','font-size':13})}
+  // gate stack, spacers, contacts
+  el('rect',{x:GX0,y:Y0-7,width:GX1-GX0,height:7,fill:'#f3d36b'},op);
+  el('rect',{x:GX0,y:Y0-55,width:GX1-GX0,height:48,fill:'#c9a0dc',stroke:'#7a5a8c'},op);
+  el('path',{d:`M${GX0} ${Y0} H${GX0-18} Q${GX0-18} ${Y0-50} ${GX0} ${Y0-55} Z`,fill:'#d7dde2',stroke:'#99a'},op);
+  el('path',{d:`M${GX1} ${Y0} H${GX1+18} Q${GX1+18} ${Y0-50} ${GX1} ${Y0-55} Z`,fill:'#d7dde2',stroke:'#99a'},op);
+  [[170,230,'S','0 V'],[525,585,'D',g.vd.toFixed(1)+' V']].forEach(([a,b,n,v])=>{el('rect',{x:a,y:Y0-60,width:b-a,height:60,fill:'#b8860b',opacity:0.85},op);tx(op,(a+b)/2,Y0-70,n+' = '+v,{'text-anchor':'middle','font-weight':700})});
+  el('rect',{x:350,y:Y0-85,width:60,height:30,fill:'#b8860b',opacity:0.85},op);tx(op,380,Y0-93,'G = '+g.vg.toFixed(1)+' V',{'text-anchor':'middle','font-weight':700});
+  // gate field lines
+  if(g.vg>0.05){const a=Math.min(1,g.vg/1.5);for(let x=GX0+15;x<GX1;x+=26){const y2=Y0+Math.max(10,g.dep-6);
+    el('line',{x1:x,y1:Y0-50,x2:x,y2:y2-6,stroke:'#c00000','stroke-width':1.6,opacity:a,'stroke-dasharray':'5 3'},op);
+    el('path',{d:`M${x-4} ${y2-8} L${x+4} ${y2-8} L${x} ${y2} Z`,fill:'#c00000',opacity:a},op)}
+    tx(op,GX0+6,Y0-40,'gate field E',{fill:'#c00000','font-size':13})}
+  // electrons
+  const eg=el('g',{fill:'#0b3d91'},op);
+  for(let x=125;x<GX0;x+=18)for(let y=Y0+8;y<Y0+44;y+=12)el('circle',{cx:x+((y/12)%2)*9,cy:y,r:2.2,opacity:0.5},eg);
+  for(let x=GX1+6;x<640;x+=18)for(let y=Y0+8;y<Y0+44;y+=12)el('circle',{cx:x+((y/12)%2)*9,cy:y,r:2.2,opacity:0.5},eg);
+  parts.forEach(p=>el('circle',{cx:p.x,cy:p.y,r:3.2},eg));
+  $('vgV').textContent=g.vg.toFixed(2)+' V';$('vdV').textContent=g.vd.toFixed(2)+' V';
+  $('reg').textContent=g.ov<=0?(g.vg<0.05?'Off: no field, no channel.':'Off (V_G < V_T): depletion only, no free electrons under the gate.'):g.sat?'Saturation (V_DS > V_G − V_T): the channel pinches off, the current stops rising.':'Linear regime: the channel acts as a resistor controlled by V_G.';
+  $('idv').textContent=g.ov>0?'I_D ≈ '+(g.id/1.27*100).toFixed(0)+' % of the maximum (square-law model, V_T = 0.7 V)':'I_D ≈ 0';
+}
+function stepOp(t){const dt=Math.min(50,t-(last||t));last=t;const g=geom();
+  if(g.ov>0&&g.vd>0.01){const rate=g.ov*Math.min(g.vd,g.ov)*0.02;if(Math.random()<rate*dt)parts.push({x:GX0,y:Y0+1+Math.random()*Math.max(1,g.ts-1)})}
+  parts.forEach(p=>{const v=(0.04+0.06*g.vd)*(p.x>g.xp?2.5:1);p.x+=v*dt;if(g.sat&&p.x>g.xp)p.y+=0.03*dt;else{const f=(p.x-GX0)/(g.xp-GX0),t=g.sat?g.ts*Math.sqrt(Math.max(0,1-f)):g.ts+(g.td-g.ts)*f;p.y=Math.min(p.y,Y0+Math.max(1.5,t))}});
+  parts=parts.filter(p=>p.x<GX1+30&&p.y<Y0+45);if(g.ov<=0)parts=[];
+  drawOp();raf=requestAnimationFrame(stepOp)}
+function startOp(){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(stepOp)}
+function stopOp(){cancelAnimationFrame(raf)}
+['vg','vd'].forEach(id=>$(id).addEventListener('input',drawOp));
 go(0);
 }
 </script>
