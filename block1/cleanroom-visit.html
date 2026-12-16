@@ -382,20 +382,32 @@ d(c,s,t,p){const cx=170,cy=130,r=110;c.save();c.beginPath();c.arc(cx,cy,r,0,7);c
  tx(c,"Defect sizes from 0.03 to 10 µm",330,146,{s:12,c:C.mute})}};
 
 let semCache={};
-function semImg(kv,ft){const key=kv+"|"+ft;if(semCache.key==key)return semCache.img;const w=96,h=64,cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d"),im=g.createImageData(w,h);
- const Rk=.0319*Math.pow(kv,1.67),edge=cl(1.2-Math.log10(Rk+.1)*.5,.3,1.5),bl=cl(Rk*2,1,6),noise=.35/Math.sqrt(ft);const pil=[[22,20,9],[52,22,7],[78,30,10],[30,48,8],[62,48,6]];
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=.25;for(const [px,py,pr] of pil){const d=Math.hypot(x-px,y-py);if(d<pr)v=.45+.1*(Rk>1?1:0);const e=Math.abs(d-pr);if(e<bl)v+=edge*.5*(1-e/bl)}
-  v+=(R(x*131+y*977+kv*7+ft*3)-.5)*noise*2;const k=4*(y*w+x),b=cl(v,0,1)*255;im.data[k]=im.data[k+1]=im.data[k+2]=b;im.data[k+3]=255}
+function semImg(kv,mode){const key=kv+"|"+mode;if(semCache.key==key)return semCache.img;const w=96,h=64,cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d"),im=g.createImageData(w,h);
+ const Rk=.0319*Math.pow(kv,1.67),bl=cl(Rk*2,1,6);const pil=[[22,20,9,1],[52,22,7,0],[78,30,10,1],[30,48,8,0],[62,48,6,1]];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v;
+  if(mode==0){v=.25;for(const [px,py,pr] of pil){const d=Math.hypot(x-px,y-py);if(d<pr)v=.42;const e=Math.abs(d-pr);if(e<bl)v+=cl(1.2-Math.log10(Rk+.1)*.5,.3,1.5)*.5*(1-e/bl)}}
+  else{v=.3;for(const [px,py,pr,hz] of pil){const d=Math.hypot(x-px,y-py);if(d<pr)v=hz?.9:.18}}
+  v+=(R(x*131+y*977+kv*7+mode*3)-.5)*.18;const k=4*(y*w+x),b=cl(v,0,1)*255;im.data[k]=im.data[k+1]=im.data[k+2]=b;im.data[k+3]=255}
  g.putImageData(im,0,0);semCache={key,img:cv};return cv}
-SIMS.sem={p:[{k:"kv",l:"Accelerating voltage",t:"r",min:1,max:30,step:1,v:5,u:"kV"},{k:"ft",l:"Frame time",t:"r",min:.1,max:30,v:2,u:"s",log:1}],
-n:()=>"A focused electron beam scans the sample line by line. A detector counts the secondary electrons from each point and builds the image. Edges emit more, so they look bright.",
-o(p){const Rk=.0319*Math.pow(p.kv,1.67);return `Electrons penetrate ≈ <b>${Rk<1?fmt(Rk*1000,0)+" nm":fmt(Rk)+" µm"}</b> into Si (Kanaya–Okayama range). Low kV shows the surface, high kV looks deeper and charges insulators more. Faster scans are noisier (noise ∝ 1/√time).`},
-dur:p=>cl(1.5+Math.log10(p.ft)*1.5,1,5),
-d(c,s,t,p){poly(c,[[60,10],[140,10],[118,120],[82,120]],C.gl,C.pur);for(let i=0;i<3;i++){c.strokeStyle=C.pur;c.lineWidth=1.5;c.beginPath();c.ellipse(100,35+i*28,28-i*6,5,0,0,7);c.stroke()}
- tx(c,"electron column",100,6+130,{s:11,a:"center",c:C.mute});const ys=180;bx(c,20,ys,180,H-ys,C.si);const Rk=.0319*Math.pow(p.kv,1.67),rp=cl(Rk*30,3,70),bx0=60+((t*60)%80);
- ln(c,100,120,bx0,ys,"rgba(255,97,64,.8)",1.5);c.fillStyle="rgba(255,97,64,.3)";c.beginPath();c.ellipse(bx0,ys+rp*.55,rp*.45,rp*.55,0,0,7);c.fill();
- bx(c,160,120,30,20,"#bbb",C.pur,1);tx(c,"SE detector",175,155,{s:10,a:"center",c:C.mute});for(let k=0;k<4;k++){const u=(t*2+k/4)%1;dot(c,lerp(bx0,170,u),lerp(ys,140,u),2,C.blu)}
- const img=semImg(p.kv,Math.round(p.ft*10)/10),X=250,Y=20,Wd=360,Hd=240,rows=Math.floor(64*s);bx(c,X,Y,Wd,Hd,"#111");c.imageSmoothingEnabled=false;if(rows>0)c.drawImage(img,0,0,96,rows,X,Y,Wd,Hd*rows/64);if(s<1)ln(c,X,Y+Hd*rows/64,X+Wd,Y+Hd*rows/64,C.org,1.5)}};
+function lamE(kv){const V=kv*1e3,m=9.109e-31,e=1.602e-19,c=2.998e8,h=6.626e-34;return h/Math.sqrt(2*m*e*V*(1+e*V/(2*m*c*c)))*1e12}
+SIMS.sem={p:[{k:"kv",l:"Accelerating voltage",t:"r",min:1,max:30,step:1,v:10,u:"kV"},{k:"d",l:"Detector",t:"c",o:["Secondary electrons (SE): topography","Backscattered electrons (BSE): material"],v:0}],
+n:()=>"The gun emits electrons, the anode accelerates them. Magnetic lenses (condenser then objective) focus them into a spot of a few nm. Scan coils sweep the spot line by line. At each point a detector counts the electrons coming back and the screen shows that number as a grey level.",
+o(p){const Rk=.0319*Math.pow(p.kv,1.67);return `Electron wavelength λ = h/√(2meV) (relativistic) ≈ <b>${fmt(lamE(p.kv))} pm</b>, far below the resolution (≈ 1 nm, set by lens aberrations and spot size). Penetration in Si ≈ <b>${Rk<1?fmt(Rk*1000,0)+" nm":fmt(Rk)+" µm"}</b> (Kanaya–Okayama). ${p.d==0?"SE (< 50 eV) escape only from the top few nm: edges look bright.":"BSE come back from deeper and more from heavy atoms: high Z looks bright."} For working distance, spot size, focus and astigmatism, try the <a href="https://myscope.training/SEM_simulator.html" target="_blank" rel="noopener">MyScope SEM simulator</a>.`},
+dur:()=>4,
+d(c,s,t,p){const X0=130;/* gun */poly(c,[[X0-14,8],[X0+14,8],[X0,30]],"#bbb",C.pur);tx(c,"electron gun",X0+22,20,{s:11,c:C.mute});
+ bx(c,X0-60,40,48,5,"#777");bx(c,X0+12,40,48,5,"#777");tx(c,"anode  +"+p.kv+" kV",X0+64,46,{s:11,c:C.red,b:1});
+ const lens=(y,lab)=>{bx(c,X0-60,y,40,14,"#c9c3d8",C.pur,1);bx(c,X0+20,y,40,14,"#c9c3d8",C.pur,1);tx(c,lab,X0+64,y+11,{s:11,c:C.pur})};lens(75,"condenser lens");lens(140,"objective lens");
+ bx(c,X0-30,118,8,10,C.blu);bx(c,X0+22,118,8,10,C.blu);tx(c,"scan coils",X0+64,127,{s:11,c:C.blu});
+ const ys=215,sx=X0+Math.sin(t*2.2)*35;
+ c.fillStyle="rgba(255,97,64,.22)";poly(c,[[X0-3,30],[X0+3,30],[X0+14,82],[X0-14,82]],"rgba(255,97,64,.22)");poly(c,[[X0-14,82],[X0+14,82],[X0+3,105],[X0-3,105]],"rgba(255,97,64,.22)");
+ poly(c,[[X0-3,105],[X0+3,105],[X0+14,147],[X0-14,147]],"rgba(255,97,64,.22)");poly(c,[[X0-14,147],[X0+14,147],[sx+1,ys],[sx-1,ys]],"rgba(255,97,64,.3)");
+ for(let k=0;k<6;k++){const u=(t*1.5+k/6)%1,y=30+u*(ys-30),x=y<147?X0:lerp(X0,sx,(y-147)/(ys-147));dot(c,x,y,2.2,C.org)}
+ const lam=lamE(p.kv),wl=4+lam/2;c.strokeStyle=C.org;c.lineWidth=1.2;c.beginPath();for(let y=48;y<70;y+=.5){const x=X0+22+3*Math.sin((y-t*40)/wl*2*Math.PI);y==48?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();tx(c,"λ ≈ "+fmt(lam)+" pm",X0+30,66,{s:11,c:C.org});
+ bx(c,10,ys,250,H-ys,C.si);const Rk=.0319*Math.pow(p.kv,1.67),rp=cl(Rk*12,3,38);c.fillStyle="rgba(255,97,64,.28)";c.beginPath();c.ellipse(sx,ys+rp*.6,rp*.5,rp*.6,0,0,7);c.fill();ln(c,sx-rp*.5,ys+2,sx+rp*.5,ys+2,C.blu,3);
+ bx(c,12,160,26,26,"#bbb",C.pur,1);tx(c,"SE",25,178,{s:11,a:"center",c:C.blu,b:1});bx(c,X0-45,156,90,6,p.d?"#f4b183":"#ddd",C.pur,1);tx(c,"BSE detector",X0+50,166,{s:10,c:"#b05a00"});
+ for(let k=0;k<5;k++){const u=(t*2+k/5)%1;if(p.d==0)dot(c,lerp(sx,30,u),lerp(ys,180,u)-Math.sin(u*Math.PI)*20,2,C.blu);else dot(c,lerp(sx,sx+(k-2)*12,u),lerp(ys,163,u),2,"#b05a00")}
+ const img=semImg(p.kv,p.d),X=290,Y=20,Wd=330,Hd=220,rows=Math.floor(64*s);bx(c,X,Y,Wd,Hd,"#111");c.imageSmoothingEnabled=false;if(rows>0)c.drawImage(img,0,0,96,rows,X,Y,Wd,Hd*rows/64);if(s<1)ln(c,X,Y+Hd*rows/64,X+Wd,Y+Hd*rows/64,C.org,1.5);
+ tx(c,"image = detector signal, point by point",X+Wd/2,H-4,{s:11,a:"center",c:C.mute})}};
 
 SIMS.fib={p:[{k:"I",l:"Ion beam current",t:"r",min:.001,max:20,v:1,u:"nA",log:1},{k:"z",l:"Depth of the box (10 × 5 µm)",t:"r",min:1,max:20,step:1,v:5,u:"µm"}],
 n:()=>"A focused gallium (or xenon) ion beam sputters material away, like a nano-sandblaster. The electron column, tilted at 52°, images the freshly cut cross-section without damaging it.",
@@ -492,8 +504,8 @@ d(c,s,t,p){bx(c,30,40,180,20,"#6b8f5e",C.pur,1);tx(c,"probe card",120,34,{s:11,a
  bx(c,cx-r,cy-r,0,0);c.fillStyle="#e8e8ee";c.beginPath();c.arc(cx,cy,r,0,7);c.fill();const k=Math.floor(s*dies.length);dies.forEach(([x,y],i)=>{const col=i<k?(R(i+7)<Y?C.grn:C.red):"#d0d0da";bx(c,x+.5,y+.5,sz-1,sz-1,col)});
  if(k<dies.length&&dies[k])bx(c,dies[k][0],dies[k][1],sz,sz,null,C.org,2);c.strokeStyle=C.pur;c.lineWidth=2;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();tx(c,"wafer map: green pass, red fail",cx,256,{s:11,a:"center",c:C.mute})}};
 
-const SIMMAP={A1:"gown",A2:"wet",A3:"align",A4:"ebeam",A5:"furnace",A6:"cvd",A7:"pvd",A8:"epi",A9:"etch",A10:"implant",A11:"rta",A12:"inspect",A13:"sem",A14:"fib",A15:"dice",A16:"bond",A17:"liftoff",
- I1:"gown",I2:"foup",I3:"spinclean",I4:"euv",I5:"furnace",I6:"cvd",I7:"pvd",I8:"etch",I9:"implant",I10:"rta",I11:"epi",I12:"cmp",I13:"plate",I14:"inspect",I15:"test"};
+const SIMMAP={A2:"wet",A3:"align",A4:"ebeam",A5:"furnace",A6:"cvd",A7:"pvd",A8:"epi",A9:"etch",A10:"implant",A11:"rta",A12:"inspect",A13:"sem",A14:"fib",A15:"dice",A16:"bond",A17:"liftoff",
+ I2:"foup",I3:"spinclean",I4:"euv",I5:"furnace",I6:"cvd",I7:"pvd",I8:"etch",I9:"implant",I10:"rta",I11:"epi",I12:"cmp",I13:"plate",I14:"inspect",I15:"test"};
 const SIMDEF={I6:{m:2,tm:30},I7:{m:1},I11:{m:1},A12:{px:2},I14:{px:.1},I10:{tt:1},A11:{tt:30},I5:{m:0,T:900,tm:30},A5:{m:1,T:1050,tm:90}};
 const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹",RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function fv(v,q){if(q.t=="c")return"";const a=Math.abs(v);let s;if(a>=1e4||(a>0&&a<.01)){const e=Math.floor(Math.log10(a)),m=v/10**e;s=(Math.abs(m-1)<.05?"":m.toFixed(1)+"×")+"10"+(e<0?"⁻":"")+String(Math.abs(e)).split("").map(d=>SUP[d]).join("")}else s=a>=100?Math.round(v).toString():a>=10?v.toFixed(q.step&&q.step>=1?0:1).replace(/\.0$/,""):v.toPrecision(2).replace(/\.0+$/,"");return s+(q.u?" "+q.u:"")}
