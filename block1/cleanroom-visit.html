@@ -246,14 +246,14 @@ SIMS.ebeam={p:[{k:"D",l:"Dose",t:"r",min:100,max:1500,step:50,v:400,u:"µC/cm²"
 n:()=>"A focused electron beam (a few nm wide) writes the pattern pixel by pixel in an e-beam resist. No mask is needed, but it is a serial process: the time grows with the area.",
 o(p){const sec=p.D*1e-6*p.A*1e-2/(p.I*1e-9);return `Writing time = dose × area / current ≈ <b>${tm(sec)}</b>. A full 300 mm wafer (≈ 70 000 mm²) at these settings would take ${tm(sec/p.A*7e4)}. Small currents give small spots (fine lines) but long writes. Typical values.`},
 dur:p=>cl(2+1.5*Math.log10(p.D*1e-6*p.A*1e-2/(p.I*1e-9)/10),1.5,12),
-d(c,s,t,p){poly(c,[[90,10],[170,10],[150,120],[110,120]],C.gl,C.pur);for(let i=0;i<3;i++){c.strokeStyle=C.pur;c.lineWidth=1.5;c.beginPath();c.ellipse(130,35+i*28,30-i*6,5,0,0,7);c.stroke()}
- tx(c,"e-beam column",130,140,{s:12,a:"center",c:C.mute});
- const n=24,cells=n*n,pat=(i,j)=>((i>3&&i<20&&(j%6==2||j%6==3))||(j>3&&j<20&&i>9&&i<12)),list=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(pat(i,j))list.push([i,j]);
- const k=Math.floor(list.length*s);
- const X=300,Y=20,Z=9;bx(c,X,Y,n*Z,n*Z,"#fbe2ef",C.pur);for(let q=0;q<k;q++){const [i,j]=list[q];bx(c,X+i*Z,Y+j*Z,Z,Z,C.resX)}
- tx(c,"top view of the field: exposed pixels",X+n*Z/2,Y+n*Z+16,{s:11,a:"center",c:C.mute});
- const cur=list[Math.min(k,list.length-1)];if(k<list.length){const bxp=X+cur[0]*Z+Z/2,byp=Y+cur[1]*Z+Z/2;dot(c,bxp,byp,4,C.org)}
- bx(c,40,190,180,10,C.res);bx(c,40,200,180,40,C.si);tx(c,"resist on wafer",130,252,{s:11,a:"center",c:C.mute});if(k<list.length)ln(c,130,120,130,190,"rgba(255,97,64,.5)",1,[3,3])}};
+d(c,s,t,p){const n=20,Z=9,pat=(i,j)=>((i>2&&i<17&&(j%5==2||j%5==3))||(j>2&&j<17&&i>8&&i<11)),list=[];
+ for(let j=0;j<n;j++){const row=[];for(let i=0;i<n;i++)if(pat(i,j))row.push([i,j]);if(j%2)row.reverse();list.push(...row)}
+ const GX=30,GY=52;bx(c,GX,GY,n*Z,n*Z,"#fff",C.pur);c.save();c.beginPath();for(const [i,j] of list)c.rect(GX+i*Z,GY+j*Z,Z,Z);c.clip();c.strokeStyle="#c0392b";c.lineWidth=1;for(let k=-n*Z;k<n*Z;k+=6){c.beginPath();c.moveTo(GX+k,GY+n*Z);c.lineTo(GX+k+n*Z,GY);c.stroke()}c.restore();
+ tx(c,"GDS layout (drawn in KLayout)",GX+n*Z/2,GY-10,{s:12,a:"center",c:C.pur,b:1});ar(c,GX+n*Z+15,GY+n*Z/2,GX+n*Z+75,GY+n*Z/2,C.org,2.5);tx(c,"pattern file",GX+n*Z+45,GY+n*Z/2-8,{s:11,a:"center",c:C.mute});
+ const X=330,Y=52,u=Math.min(1,(t%8)/6.5),k=Math.floor(list.length*u);bx(c,X,Y,n*Z,n*Z,"#fbe2ef",C.pur);for(let q=0;q<k;q++){const [i,j]=list[q];bx(c,X+i*Z,Y+j*Z,Z,Z,C.resX)}
+ poly(c,[[X+n*Z/2-26,0],[X+n*Z/2+26,0],[X+n*Z/2+10,34],[X+n*Z/2-10,34]],C.gl,C.pur);tx(c,"e-beam column",X+n*Z/2+32,20,{s:11,c:C.mute});
+ const cur=list[Math.min(k,list.length-1)],bxp=X+cur[0]*Z+Z/2,byp=Y+cur[1]*Z+Z/2;if(u<1){poly(c,[[X+n*Z/2-3,34],[X+n*Z/2+3,34],[bxp+1,byp],[bxp-1,byp]],"rgba(255,97,64,.55)");glow(c,bxp,byp,9,"rgba(255,97,64,.9)")}
+ tx(c,"resist on the wafer: the beam follows the layout",X+n*Z/2,Y+n*Z+16,{s:11,a:"center",c:C.mute})}};
 
 const kB=8.617e-5;
 function dealGrove(m,T,tmin){const kT=kB*(T+273.15),h=tmin/60;let B,BA;if(m==0){B=772*Math.exp(-1.23/kT);BA=6.23e6/1.68*Math.exp(-2.0/kT)}else{B=386*Math.exp(-.78/kT);BA=1.63e8/1.68*Math.exp(-2.05/kT)}
