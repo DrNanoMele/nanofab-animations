@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step coverage: trenches, pillars and lift-off with five deposition techniques</title>
-<meta name="claude:search" content="Interactive cross-section showing how evaporation, sputtering, PECVD, LPCVD and ALD cover a trench, an array of nanopillars, or a single-layer or bilayer (undercut) resist for lift-off. Choose the technique and the aspect ratio, grow the film, see overhang, voids, seams and lift-off success or failure, with typical process data for each technique.">
+<meta name="claude:search" content="Interactive cross-section showing how PVD (evaporation, sputtering), CVD (PECVD, LPCVD) and ALD cover a trench, an array of nanopillars, or a single-layer or bilayer (undercut) resist for lift-off. Choose the technique and the aspect ratio, grow the film, see overhang, voids, seams and lift-off success or failure, with typical process data for each technique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -60,6 +60,8 @@ details{margin:6px 0;border-left:3px solid var(--org);padding:2px 10px}
 summary{cursor:pointer;font-weight:700}
 .meter{display:grid;grid-template-columns:10em minmax(0,1fr) 4.2em;gap:4px 10px;align-items:center;font-size:16px}
 .bar{height:14px;background:var(--rule);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:#00919b}
+.fam{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 6px 6px 0;padding:4px 6px;border:1px solid var(--rule);border-radius:4px}.fam span{width:100%;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.tech .fam button{min-width:0;padding-left:12px;padding-right:12px}
 </style>
 </head>
 <body>
@@ -112,23 +114,23 @@ const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const T={
- evap:{n:'Evaporation',f:'dir',s:1,cf:1.08,col:'#e0b43c',
+ evap:{n:'Evaporation',fam:'PVD',f:'dir',s:1,cf:1.08,col:'#e0b43c',
   prin:'A crucible is heated (e-beam or resistive) in high vacuum. Atoms fly in straight lines to the wafer: the mean free path (metres) is longer than the source-to-wafer distance.',
   d:[['Wafer temperature','near room temperature'],['Pressure','< 10⁻⁶ mbar'],['Coverage','line of sight: no sidewalls'],['Typical rate','0.1–1 nm/s'],['Typical films','Au, Ti, Cr, Al, Ni (metals)']],
   ch:'<b>Choose it</b> for lift-off and metal contacts in a research cleanroom. <b>Avoid it</b> when a step or a sidewall must be covered.'},
- sput:{n:'Sputtering',f:'cos',s:0.8,cf:1.45,col:'#6d7680',
+ sput:{n:'Sputtering',fam:'PVD',f:'cos',s:0.8,cf:1.45,col:'#6d7680',
   prin:'Ar⁺ ions from a magnetron plasma knock atoms out of a target. Atoms arrive from many angles, and alloys keep their composition; reactive gas (N₂) gives nitrides such as TiN.',
   d:[['Wafer temperature','RT to ≈ 300 °C'],['Pressure','1–10 mTorr (Ar)'],['Coverage','moderate, overhang on top corners'],['Typical rate','≈ 1–10 nm/s'],['Typical films','Al, Ti/TiN, W, Ta/TaN, Cu seed']],
   ch:'<b>Choose it</b> for metals, alloys and barriers on a production wafer. <b>Avoid it</b> for lift-off and for filling deep, narrow gaps.'},
- pecvd:{n:'PECVD',f:'cos',s:0.45,cf:1.35,col:'#7fc8d0',
+ pecvd:{n:'PECVD',fam:'CVD',f:'cos',s:0.45,cf:1.35,col:'#7fc8d0',
   prin:'Precursor gases (SiH₄ + N₂O or NH₃) are cracked by an RF plasma instead of heat. The film grows at low temperature, but it contains hydrogen and is less dense.',
   d:[['Wafer temperature','200–400 °C'],['Pressure','0.1–5 Torr'],['Coverage','moderate, "bread-loafing"'],['Typical rate','≈ 10–100 nm/min'],['Typical films','SiO₂, SiNₓ, a-Si']],
   ch:'<b>Choose it</b> when metal is already on the wafer: passivation, dielectrics between interconnects. <b>Avoid it</b> for gate dielectrics.'},
- lpcvd:{n:'LPCVD',f:'cos',s:0.05,cf:1.03,col:'#c9a0dc',
+ lpcvd:{n:'LPCVD',fam:'CVD',f:'cos',s:0.05,cf:1.03,col:'#c9a0dc',
   prin:'Gases react on hot surfaces in a low-pressure furnace. The surface reaction limits the rate, so 100+ wafers stacked in a vertical tube all get the same film.',
   d:[['Wafer temperature','550–800 °C'],['Pressure','0.1–1 Torr, hot-wall batch'],['Coverage','good'],['Typical rate','≈ 1–10 nm/min'],['Typical films','poly-Si, Si₃N₄, TEOS SiO₂']],
   ch:'<b>Choose it</b> for dense, uniform films before metallisation (poly-Si gate, nitride hard mask). <b>Avoid it</b> after aluminium or copper: too hot.'},
- ald:{n:'ALD',f:'ald',s:0,cf:1,col:'#2fad66',
+ ald:{n:'ALD',fam:'ALD',f:'ald',s:0,cf:1,col:'#2fad66',
   prin:'Two precursors are pulsed one after the other, with a purge in between. Each half-reaction stops by itself once the surface is saturated, so each cycle adds the same sub-nanometre layer everywhere.',
   d:[['Wafer temperature','100–350 °C'],['Pressure','≈ 1 Torr, pulses + purges'],['Coverage','perfect (self-limiting)'],['Typical rate','≈ 0.1 nm/cycle, ≈ 1 nm/min'],['Typical films','HfO₂, Al₂O₃, TiN, SiO₂ spacers']],
   ch:'<b>Choose it</b> for a few nm that must be identical everywhere: high-k gate, barriers, spacers for double patterning. <b>Avoid it</b> for thick films: too slow.'}
@@ -136,7 +138,8 @@ const T={
 const ORDER=['evap','sput','pecvd','lpcvd','ald'];
 let tech='sput',mode='trench',resist='bi',stripped=false,anim=null;
 const tb=$('techs');
-ORDER.forEach(k=>{const b=document.createElement('button');b.textContent=T[k].n;b.dataset.k=k;b.setAttribute('aria-pressed',k===tech);b.onclick=()=>{tech=k;stripped=false;tb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));draw()};tb.appendChild(b)});
+const FAM={PVD:'PVD · physical',CVD:'CVD · chemical',ALD:'atomic layers'};let grp=null,gFam='';
+ORDER.forEach(k=>{if(T[k].fam!==gFam){gFam=T[k].fam;grp=document.createElement('div');grp.className='fam';const l=document.createElement('span');l.textContent=FAM[gFam];grp.appendChild(l);tb.appendChild(grp)}const b=document.createElement('button');b.textContent=T[k].fam==='ALD'?'ALD':T[k].n;b.dataset.k=k;b.setAttribute('aria-pressed',k===tech);b.onclick=()=>{tech=k;stripped=false;tb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));draw()};grp.appendChild(b)});
 const svg=$('view');
 const SI='#bfcdd6',SIS='#3f2a56',RES='#f2a6a0',LOR='#f7cfa8';
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -157,7 +160,7 @@ function trenchProfile(k,g){const xl=g.cx-g.w/2,xr=g.cx+g.w/2,N=40,wall=[],bot=[
 const tMax=()=>mode==='trench'?geomTrench().w*0.72:mode==='pill'?geomPill().g*0.72:44;
 function draw(){
   const k=tech,t=T[k];svg.replaceChildren();
-  $('tName').textContent=t.n;$('tPrin').textContent=t.prin;
+  $('tName').textContent=t.fam==='ALD'?'ALD (atomic layer deposition)':t.fam+' – '+t.n;$('tPrin').textContent=t.prin;
   $('data').innerHTML=t.d.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   $('choose').innerHTML=t.ch;
   $('arRow').hidden=mode==='lift';$('resRow').hidden=mode!=='lift';$('strip').hidden=mode!=='lift';$('arL').textContent=mode==='pill'?'Aspect ratio of the gaps (height/gap)':'Aspect ratio (depth/width)';
