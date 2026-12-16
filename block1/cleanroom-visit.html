@@ -177,7 +177,7 @@ d(c,s,t,p){chamber(c,20,20,270,215,"Air shower");const f=1-Math.exp(-p.T*s/8),on
 tx(c,"ISO 5 bay: laminar downflow ≈ 0.45 m/s",470,58,{s:12,a:"center",c:C.pur,b:1});
  dot(c,470,190,10,"#fff");poly(c,[[458,200],[482,200],[486,226],[454,226]],"#fff",C.pur);}};
 
-SIMS.foup={p:[{k:"N",l:"Process steps",t:"r",min:300,max:1500,step:50,v:1000,u:""},{k:"h",l:"Average time per step (wait + process)",t:"r",min:.5,max:4,step:.1,v:2,u:"h"}],
+SIMS.foup={dur:p=>3+p.N/300,p:[{k:"N",l:"Process steps",t:"r",min:300,max:1500,step:50,v:1000,u:""},{k:"h",l:"Average time per step (wait + process)",t:"r",min:.5,max:4,step:.1,v:2,u:"h"}],
 n:()=>"A vehicle on the ceiling rail picks up the FOUP, carries it and lowers it onto the load port of the next tool. A robot then takes the wafers in. No human hand touches them.",
 o:p=>`Cycle time ≈ ${p.N} × ${p.h} h = <b>${fmt(p.N*p.h/24,0)} days</b> from bare wafer to finished chip (typically 2–4 months for an advanced node). Most of it is waiting in queues, which is why fabs automate transport.`,
 d(c,s,t,p){ln(c,0,40,W,40,C.pur,4);const P=9,u=(t%P);
@@ -189,7 +189,7 @@ d(c,s,t,p){ln(c,0,40,W,40,C.pur,4);const P=9,u=(t%P);
  if(u<5){fx=vx;fy=62+hy}else{fx=300;fy=104}
  bx(c,fx-22,fy,44,36,"#e98a2b",C.ink,1);for(let i=0;i<5;i++)ln(c,fx-16,fy+7+i*6,fx+16,fy+7+i*6,"#fff",1.5);
  if(u>6.5){const k=Math.min(1,(u-6.5)/2);ln(c,300,150+k*30,300+k*30,150+k*30,"#555",2);tx(c,"robot",300+k*30,145+k*30,{s:10,c:C.mute})}
- tx(c,"FOUP: 25 wafers in a sealed, N₂-purged box",360,100,{s:12,c:C.mute});}};
+ tx(c,"FOUP: 25 wafers in a sealed, N₂-purged box",360,100,{s:12,c:C.mute});const k=Math.floor(s*p.N),dd=s*p.N*p.h/24;bx(c,20,248,600,8,"#eee");bx(c,20,248,600*s,8,C.org);tx(c,`step ${k} / ${p.N}   ·   day ${fmt(dd,0)}`,20,244,{s:13,c:C.pur,b:1});}};
 
 const BATH=[{n:"SC1 (NH₄OH + H₂O₂ + H₂O, 75 °C)",col:"rgba(140,200,240,.45)",tp:1.5,to:6,tx:1e9,si:.4},
  {n:"Piranha (H₂SO₄ + H₂O₂, 120 °C)",col:"rgba(240,200,120,.45)",tp:40,to:1,tx:1e9,si:0},
@@ -226,31 +226,33 @@ d(c,s,t,p){const cx=230,cy=150,rx=170,ry=45,om=p.w/60*2*Math.PI*.05;bx(c,cx-20,c
 
 function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
 SIMS.align={p:[{k:"g",l:"Mask–resist gap",t:"r",min:0,max:50,step:1,v:10,u:"µm"},{k:"D",l:"UV dose (i-line, 365 nm)",t:"r",min:20,max:250,step:5,v:100,u:"mJ/cm²"}],
-n:()=>"The UV lamp shines through the mask. The resist under the clear areas is exposed, then the developer dissolves it (positive resist). A gap between mask and wafer blurs the edges by diffraction.",
+n:()=>"Exposure only: the UV lamp shines through the mask and the resist under the clear areas changes chemically (latent image, nothing is removed yet). A gap between mask and resist blurs the edges by diffraction. Development comes later, in the developer bath.",dur:()=>5,
 o(p){const E0=60;let r=p.g==0?"Contact printing: lines down to ≈ <b>0.5–1 µm</b>, but the mask touches the resist (defects, mask wear).":`Proximity printing: smallest line ≈ √(λg) = <b>${fmt(Math.sqrt(.365*p.g))} µm</b>.`;
- r+=p.D<E0?` <span style="color:#c00000">Under-exposed</span>: resist stays at the bottom of the openings (clearing dose ≈ ${E0} mJ/cm² here).`:p.D>2.5*E0?` <span style="color:#c00000">Over-exposed</span>: openings get wider than on the mask.`:" Dose OK: openings clear with straight edges.";return r+" Typical values."},
-d(c,s,t,p){const gp=p.g*1.2,ym=80,yr=100+gp,th=30,E0=60,op=[[110,170],[290,350],[470,530]],w=1.5+gp*.55,se=Math.min(1,s/.5),sd=s<.5?0:ease((s-.5)/.5);
- bx(c,270,6,100,22,C.gl,C.pur);tx(c,"UV lamp",320,21,{s:12,a:"center",c:C.pur,b:1});
- if(s<.5)for(let x=60;x<=580;x+=14)ln(c,x,32,x,ym,"rgba(138,77,255,.55)",2,[6,4]);
+ r+=p.D<E0?` <span style="color:#c00000">Under-exposed</span>: the resist will not clear down to the bottom of the openings (clearing dose ≈ ${E0} mJ/cm² here).`:p.D>2.5*E0?` <span style="color:#c00000">Over-exposed</span>: openings will come out wider than on the mask.`:" Dose OK: the openings will clear with straight edges at development.";return r+" Typical values."},
+d(c,s,t,p){const gp=p.g*1.2,ym=80,yr=100+gp,th=30,E0=60,op=[[110,170],[290,350],[470,530]],w=1.5+gp*.55,on=s<1;
+ bx(c,270,6,100,22,on?"#e9dcff":C.gl,C.pur);tx(c,"UV lamp",320,21,{s:12,a:"center",c:C.pur,b:1});
+ if(on)for(let x=60;x<=580;x+=14)ln(c,x,32,x,ym,"rgba(138,77,255,.55)",2,[6,4]);
  bx(c,40,ym,560,10,"rgba(180,220,240,.6)",C.pur,1);c.fillStyle="#333";let last=40;op.forEach(([a,b])=>{c.fillRect(last,ym+10,a-last,4);last=b});c.fillRect(last,ym+10,600-last,4);
  tx(c,"mask (glass + chrome)",600,ym-4,{s:11,a:"right",c:C.mute});
- if(s<.5)op.forEach(([a,b])=>{poly(c,[[a,ym+14],[b,ym+14],[b+gp*.5,yr],[a-gp*.5,yr]],"rgba(138,77,255,.25)")});
+ if(on)op.forEach(([a,b])=>{poly(c,[[a,ym+14],[b,ym+14],[b+gp*.5,yr],[a-gp*.5,yr]],"rgba(138,77,255,.25)")});
  const I=x=>op.reduce((S,[a,b])=>S+.5*(erf((x-a)/w)-erf((x-b)/w)),0);
  bx(c,0,yr+th,W,H-yr-th,C.si);tx(c,"Si wafer",10,H-10,{s:12,c:C.mute});
- for(let x=0;x<W;x+=2){const e=p.D*I(x),cl0=Math.min(1,e/E0)*sd*(e>=E0*.35?1:0);const dep=th*cl0,mix=Math.min(1,e/E0*se);
-  c.fillStyle=mix>.15?C.resX:C.res;c.fillRect(x,yr+dep,2,th-dep)}
- tx(c,"resist",10,yr+20,{s:12,c:"#7a2b58"});tx(c,s<.5?"Exposure":"Development",620,yr+th+22,{s:13,a:"right",c:C.pur,b:1});
+ for(let x=0;x<W;x+=2){const e=p.D*s*I(x)/E0;let col;if(e<.05)col=C.res;else{const u=Math.min(1,e);col=`rgb(${Math.round(lerp(244,120,u))},${Math.round(lerp(169,60,u))},${Math.round(lerp(207,140,u))})`}c.fillStyle=col;c.fillRect(x,yr,2,th);
+  if(e>=1){c.fillStyle="rgba(255,255,255,.35)";for(let y=yr+3;y<yr+th;y+=6)c.fillRect(x,y,1,1)}}
+ tx(c,"resist",10,yr+20,{s:12,c:"#7a2b58"});tx(c,`Exposure: ${fmt(p.D*s,0)} / ${p.D} mJ/cm²`,620,yr+th+22,{s:13,a:"right",c:C.pur,b:1});
+ tx(c,"dark = dose above the clearing dose (will dissolve at development)",620,yr+th+40,{s:11,a:"right",c:C.mute});
  if(p.g>0){ln(c,30,ym+14,30,yr,C.org,1.5);tx(c,"gap",34,(ym+yr)/2+8,{s:11,c:C.org})}}};
 
+function ebSpot(I){return 4*Math.pow(I/.1,.45)}
 SIMS.ebeam={p:[{k:"D",l:"Dose",t:"r",min:100,max:1500,step:50,v:400,u:"µC/cm²"},{k:"I",l:"Beam current",t:"r",min:.1,max:100,v:2,u:"nA",log:1},{k:"A",l:"Area to write (exposed)",t:"r",min:.001,max:100,v:1,u:"mm²",log:1}],
 n:()=>"A focused electron beam (a few nm wide) writes the pattern pixel by pixel in an e-beam resist. No mask is needed, but it is a serial process: the time grows with the area.",
-o(p){const sec=p.D*1e-6*p.A*1e-2/(p.I*1e-9);return `Writing time = dose × area / current ≈ <b>${tm(sec)}</b>. A full 300 mm wafer (≈ 70 000 mm²) at these settings would take ${tm(sec/p.A*7e4)}. Small currents give small spots (fine lines) but long writes. Typical values.`},
+o(p){const sec=p.D*1e-6*p.A*1e-2/(p.I*1e-9);return `Writing time = dose × area / current ≈ <b>${tm(sec)}</b>. A full 300 mm wafer (≈ 70 000 mm²) at these settings would take ${tm(sec/p.A*7e4)}. Spot ≈ <b>${fmt(ebSpot(p.I),0)} nm</b>: small currents give small spots (fine lines) but long writes, big currents blur and round the pattern. Typical values.`},
 dur:p=>cl(2+1.5*Math.log10(p.D*1e-6*p.A*1e-2/(p.I*1e-9)/10),1.5,12),
 d(c,s,t,p){const n=20,Z=9,pat=(i,j)=>((i>2&&i<17&&(j%5==2||j%5==3))||(j>2&&j<17&&i>8&&i<11)),list=[];
  for(let j=0;j<n;j++){const row=[];for(let i=0;i<n;i++)if(pat(i,j))row.push([i,j]);if(j%2)row.reverse();list.push(...row)}
  const GX=30,GY=52;bx(c,GX,GY,n*Z,n*Z,"#fff",C.pur);c.save();c.beginPath();for(const [i,j] of list)c.rect(GX+i*Z,GY+j*Z,Z,Z);c.clip();c.strokeStyle="#c0392b";c.lineWidth=1;for(let k=-n*Z;k<n*Z;k+=6){c.beginPath();c.moveTo(GX+k,GY+n*Z);c.lineTo(GX+k+n*Z,GY);c.stroke()}c.restore();
  tx(c,"GDS layout (drawn in KLayout)",GX+n*Z/2,GY-10,{s:12,a:"center",c:C.pur,b:1});ar(c,GX+n*Z+15,GY+n*Z/2,GX+n*Z+75,GY+n*Z/2,C.org,2.5);tx(c,"pattern file",GX+n*Z+45,GY+n*Z/2-8,{s:11,a:"center",c:C.mute});
- const X=330,Y=52,u=Math.min(1,(t%8)/6.5),k=Math.floor(list.length*u);bx(c,X,Y,n*Z,n*Z,"#fbe2ef",C.pur);for(let q=0;q<k;q++){const [i,j]=list[q];bx(c,X+i*Z,Y+j*Z,Z,Z,C.resX)}
+ const X=330,Y=52,u=s,k=Math.floor(list.length*u),sp=ebSpot(p.I)/25*Z;bx(c,X,Y,n*Z,n*Z,"#fbe2ef",C.pur);c.save();c.beginPath();c.rect(X,Y,n*Z,n*Z);c.clip();c.fillStyle=C.resX;for(let q=0;q<k;q++){const [i,j]=list[q];c.beginPath();c.arc(X+i*Z+Z/2,Y+j*Z+Z/2,Math.max(Z*.72,sp/2),0,7);c.fill()}c.restore();tx(c,"spot ≈ "+fmt(ebSpot(p.I),0)+" nm (1 pixel = 25 nm)",X+n*Z/2,Y-6,{s:11,a:"center",c:C.org,b:1})
  poly(c,[[X+n*Z/2-26,0],[X+n*Z/2+26,0],[X+n*Z/2+10,34],[X+n*Z/2-10,34]],C.gl,C.pur);tx(c,"e-beam column",X+n*Z/2+32,20,{s:11,c:C.mute});
  const cur=list[Math.min(k,list.length-1)],bxp=X+cur[0]*Z+Z/2,byp=Y+cur[1]*Z+Z/2;if(u<1){poly(c,[[X+n*Z/2-3,34],[X+n*Z/2+3,34],[bxp+1,byp],[bxp-1,byp]],"rgba(255,97,64,.55)");glow(c,bxp,byp,9,"rgba(255,97,64,.9)")}
  tx(c,"resist on the wafer: the beam follows the layout",X+n*Z/2,Y+n*Z+16,{s:11,a:"center",c:C.mute})}};
@@ -382,17 +384,19 @@ d(c,s,t,p){const cx=170,cy=130,r=110;c.save();c.beginPath();c.arc(cx,cy,r,0,7);c
  tx(c,"Defect sizes from 0.03 to 10 µm",330,146,{s:12,c:C.mute})}};
 
 let semCache={};
-function semImg(kv,mode){const key=kv+"|"+mode;if(semCache.key==key)return semCache.img;const w=96,h=64,cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d"),im=g.createImageData(w,h);
- const Rk=.0319*Math.pow(kv,1.67),bl=cl(Rk*2,1,6);const pil=[[22,20,9,1],[52,22,7,0],[78,30,10,1],[30,48,8,0],[62,48,6,1]];
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v;
-  if(mode==0){v=.25;for(const [px,py,pr] of pil){const d=Math.hypot(x-px,y-py);if(d<pr)v=.42;const e=Math.abs(d-pr);if(e<bl)v+=cl(1.2-Math.log10(Rk+.1)*.5,.3,1.5)*.5*(1-e/bl)}}
-  else{v=.3;for(const [px,py,pr,hz] of pil){const d=Math.hypot(x-px,y-py);if(d<pr)v=hz?.9:.18}}
-  v+=(R(x*131+y*977+kv*7+mode*3)-.5)*.18;const k=4*(y*w+x),b=cl(v,0,1)*255;im.data[k]=im.data[k+1]=im.data[k+2]=b;im.data[k+3]=255}
+function semSpot(kv){return 3*Math.pow(kv,-.4)}
+function semImg(kv,mode){const key=kv+"|"+mode;if(semCache.key==key)return semCache.img;const w=128,h=86,cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d"),im=g.createImageData(w,h);
+ const Rk=.0319*Math.pow(kv,1.67),sp=semSpot(kv)/1.0,halo=1+Math.min(10,Rk*3),G=Math.exp(-Rk/1.5),pil=[[28,26,12,1],[70,28,9,0],[104,40,13,1],[40,64,10,0],[84,66,8,1]];const A=new Float32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v;const gr=(R(Math.floor(x/3)*57+Math.floor(y/3)*911)-.5)*.45*G;
+  if(mode==0){v=.25+gr;for(const [px,py,pr] of pil){const d=Math.hypot(x-px,y-py);if(d<pr)v=.42+gr;const e=d-pr;if(e>-1.5&&e<halo)v+=.55*Math.exp(-Math.max(0,e)/halo*2)*(1-.4*Math.min(1,Rk))}}
+  else{v=.3+gr*.5;for(const [px,py,pr,hz] of pil){const d=Math.hypot(x-px,y-py);if(d<pr+Math.min(4,Rk))v=hz?.85:.15}}A[y*w+x]=v}
+ const r=kv<1.5?2:kv<3.5?1:0,wash=1-Math.exp(-Rk/3);let M=0;for(let i=0;i<w*h;i++)M+=A[i];M/=w*h;for(let i=0;i<w*h;i++)A[i]=lerp(A[i],M+.08,wash*.8);let B=A;for(let pass=0;pass<2&&r>0;pass++){const T=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let S=0,n=0;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h){S+=B[yy*w+xx];n++}}T[y*w+x]=S/n}B=T}
+ for(let i=0;i<w*h;i++){const v=B[i]+(R(i*7+kv)-.5)*.12,k=4*i,bb=cl(v,0,1)*255;im.data[k]=im.data[k+1]=im.data[k+2]=bb;im.data[k+3]=255}
  g.putImageData(im,0,0);semCache={key,img:cv};return cv}
 function lamE(kv){const V=kv*1e3,m=9.109e-31,e=1.602e-19,c=2.998e8,h=6.626e-34;return h/Math.sqrt(2*m*e*V*(1+e*V/(2*m*c*c)))*1e12}
-SIMS.sem={p:[{k:"kv",l:"Accelerating voltage",t:"r",min:1,max:30,step:1,v:10,u:"kV"},{k:"d",l:"Detector",t:"c",o:["Secondary electrons (SE): topography","Backscattered electrons (BSE): material"],v:0}],
+SIMS.sem={p:[{k:"kv",l:"Accelerating voltage",t:"r",min:.5,max:30,v:10,u:"kV",log:1},{k:"d",l:"Detector",t:"c",o:["Secondary electrons (SE): topography","Backscattered electrons (BSE): material"],v:0}],
 n:()=>"The gun emits electrons, the anode accelerates them. Magnetic lenses (condenser then objective) focus them into a spot of a few nm. Scan coils sweep the spot line by line. At each point a detector counts the electrons coming back and the screen shows that number as a grey level.",
-o(p){const Rk=.0319*Math.pow(p.kv,1.67);return `Electron wavelength λ = h/√(2meV) (relativistic) ≈ <b>${fmt(lamE(p.kv))} pm</b>, far below the resolution (≈ 1 nm, set by lens aberrations and spot size). Penetration in Si ≈ <b>${Rk<1?fmt(Rk*1000,0)+" nm":fmt(Rk)+" µm"}</b> (Kanaya–Okayama). ${p.d==0?"SE (< 50 eV) escape only from the top few nm: edges look bright.":"BSE come back from deeper and more from heavy atoms: high Z looks bright."} For working distance, spot size, focus and astigmatism, try the <a href="https://myscope.training/SEM_simulator.html" target="_blank" rel="noopener">MyScope SEM simulator</a>.`},
+o(p){const Rk=.0319*Math.pow(p.kv,1.67);return `Wavelength λ ≈ <b>${fmt(lamE(p.kv))} pm</b> (relativistic), never the limit. Spot size ≈ <b>${fmt(semSpot(p.kv))} nm</b> (lens aberrations, chromatic ones grow at low kV) · penetration in Si ≈ <b>${Rk<1?fmt(Rk*1000,0)+" nm":fmt(Rk)+" µm"}</b> (Kanaya–Okayama). Trade-off: low kV blurs the spot, high kV washes out the surface detail (fine grains) and blooms the edges. Best surface image here around 3–5 kV. ${p.d==0?"SE (< 50 eV) escape only from the top few nm: edges look bright.":"BSE come back from deeper and more from heavy atoms: high Z looks bright."} For working distance, spot size, focus and astigmatism, try the <a href="https://myscope.training/SEM_simulator.html" target="_blank" rel="noopener">MyScope SEM simulator</a>.`},
 dur:()=>4,
 d(c,s,t,p){const X0=130;/* gun */poly(c,[[X0-14,8],[X0+14,8],[X0,30]],"#bbb",C.pur);tx(c,"electron gun",X0+22,20,{s:11,c:C.mute});
  bx(c,X0-60,40,48,5,"#777");bx(c,X0+12,40,48,5,"#777");tx(c,"anode  +"+p.kv+" kV",X0+64,46,{s:11,c:C.red,b:1});
@@ -406,7 +410,7 @@ d(c,s,t,p){const X0=130;/* gun */poly(c,[[X0-14,8],[X0+14,8],[X0,30]],"#bbb",C.p
  bx(c,10,ys,250,H-ys,C.si);const Rk=.0319*Math.pow(p.kv,1.67),rp=cl(Rk*12,3,38);c.fillStyle="rgba(255,97,64,.28)";c.beginPath();c.ellipse(sx,ys+rp*.6,rp*.5,rp*.6,0,0,7);c.fill();ln(c,sx-rp*.5,ys+2,sx+rp*.5,ys+2,C.blu,3);
  bx(c,12,160,26,26,"#bbb",C.pur,1);tx(c,"SE",25,178,{s:11,a:"center",c:C.blu,b:1});bx(c,X0-45,156,90,6,p.d?"#f4b183":"#ddd",C.pur,1);tx(c,"BSE detector",X0+50,166,{s:10,c:"#b05a00"});
  for(let k=0;k<5;k++){const u=(t*2+k/5)%1;if(p.d==0)dot(c,lerp(sx,30,u),lerp(ys,180,u)-Math.sin(u*Math.PI)*20,2,C.blu);else dot(c,lerp(sx,sx+(k-2)*12,u),lerp(ys,163,u),2,"#b05a00")}
- const img=semImg(p.kv,p.d),X=290,Y=20,Wd=330,Hd=220,rows=Math.floor(64*s);bx(c,X,Y,Wd,Hd,"#111");c.imageSmoothingEnabled=false;if(rows>0)c.drawImage(img,0,0,96,rows,X,Y,Wd,Hd*rows/64);if(s<1)ln(c,X,Y+Hd*rows/64,X+Wd,Y+Hd*rows/64,C.org,1.5);
+ const img=semImg(p.kv,p.d),X=290,Y=20,Wd=330,Hd=222,rows=Math.floor(86*s);bx(c,X,Y,Wd,Hd,"#111");c.imageSmoothingEnabled=false;if(rows>0)c.drawImage(img,0,0,128,rows,X,Y,Wd,Hd*rows/86);if(s<1)ln(c,X,Y+Hd*rows/86,X+Wd,Y+Hd*rows/86,C.org,1.5);
  tx(c,"image = detector signal, point by point",X+Wd/2,H-4,{s:11,a:"center",c:C.mute})}};
 
 SIMS.fib={p:[{k:"I",l:"Ion beam current",t:"r",min:.001,max:20,v:1,u:"nA",log:1},{k:"z",l:"Depth of the box (10 × 5 µm)",t:"r",min:1,max:20,step:1,v:5,u:"µm"}],
@@ -461,7 +465,7 @@ d(c,s,t,p){const sc=50,y0=215,rp=p.r*sc,mp=Math.max(2,p.m*sc),ok=p.u?p.m<.7*p.r:
 
 SIMS.euv={p:[{k:"na",l:"Numerical aperture",t:"c",o:["0.33 (NXE, today's EUV)","0.55 (High-NA EXE)"],v:0},{k:"k1",l:"Process factor k₁",t:"r",min:.25,max:.6,step:.01,v:.35,u:""},{k:"D",l:"Dose",t:"r",min:20,max:100,step:5,v:50,u:"mJ/cm²"}],
 n:()=>"Tin droplets (≈ 25 µm) fall 50 000 times per second. A CO₂ laser hits each one and makes a plasma that emits 13.5 nm light. Mirrors (no lenses, everything absorbs EUV) bring it to a reflective mask, then shrink the image 4× onto the wafer, which scans field by field. All in vacuum.",
-o(p){const NA=p.na?.55:.33,cd=p.k1*13.5/NA,wph=3600/(8+.28*p.D*(p.na?1.4:1));return `Resolution (Rayleigh) CD = k₁ λ / NA ≈ <b>${fmt(cd)} nm</b> · throughput ≈ <b>${fmt(wph,0)} wafers/h</b> (rough model: more dose = sharper resist image, fewer wafers). Price ≈ €${p.na?"350":"180"} M per tool (press figures, may have changed).`},
+o(p){const NA=p.na?.55:.33,cd=p.k1*13.5/NA,wph=3600/(8+.28*p.D*(p.na?1.4:1));return `Resolution (Rayleigh) CD = k₁ λ / NA ≈ <b>${fmt(cd)} nm</b> · throughput ≈ <b>${fmt(wph,0)} wafers/h</b> (rough model)</b>. Low dose = few photons per pixel: rough edges and random bridges (stochastic defects). More dose = cleaner lines but fewer wafers.<b>. Price ≈ €${p.na?"350":"180"} M per tool (press figures, may have changed).`},
 dur:()=>4,
 d(c,s,t,p){const fl=(t*6)%1<.25;for(let i=0;i<4;i++)dot(c,60,30+((t*120+i*50)%200),3,"#888");if(fl){glow(c,60,140,30,"rgba(170,90,255,.9)");ln(c,0,140,55,140,C.red,3)}tx(c,"Sn droplets",60,20,{s:11,a:"center",c:C.mute});tx(c,"CO₂ laser",4,132,{s:10,c:C.red});
  c.strokeStyle=C.pur;c.lineWidth=3;c.beginPath();c.arc(60,140,45,-1,1);c.stroke();tx(c,"collector",100,190,{s:10,c:C.mute});
@@ -469,9 +473,13 @@ d(c,s,t,p){const fl=(t*6)%1<.25;for(let i=0;i<4;i++)dot(c,60,30+((t*120+i*50)%20
  const u=(t*.7)%1,seg=Math.floor(u*(path.length-1)),f=u*(path.length-1)-seg,pp=[lerp(path[seg][0],path[seg+1][0],f),lerp(path[seg][1],path[seg+1][1],f)];dot(c,pp[0],pp[1],4,C.uv);
  [[160,60],[260,60],[340,60],[300,110],[250,150],[320,200]].forEach(([x,y])=>bx(c,x-10,y-3,20,6,"#9aa"));bx(c,270,8,60,8,"#333");tx(c,"reflective mask",340,16,{s:11,c:C.mute});tx(c,"mirrors",370,110,{s:11,c:C.mute});
  bx(c,250,238,120,8,"#999");tx(c,"wafer stage",310,256,{s:11,a:"center",c:C.mute});
- const cx=520,cy=130,r=95,wph=3600/(8+.28*p.D*(p.na?1.4:1)),nf=Math.floor(((t*wph/150)%1)*80);c.save();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();bx(c,cx-r,cy-r,2*r,2*r,"#d8d8e2");
- const fw=26,fh=p.na?16:33;let k=0;for(let j=-6;j<6;j++)for(let i=-4;i<4;i++){const ii=j%2?i:-i-1,x=cx+ii*fw,y=cy+j*fh;if(Math.hypot(x+fw/2-cx,y+fh/2-cy)>r+10)continue;bx(c,x,y,fw-1,fh-1,k<nf?"#b38fe0":"#e4e4ee");if(k==nf)bx(c,x,y,fw-1,fh-1,null,C.org,2);k++}
- c.restore();c.strokeStyle=C.pur;c.lineWidth=2;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();tx(c,"exposure fields "+(p.na?"(half field at High-NA)":"(26 × 33 mm)"),cx,250,{s:11,a:"center",c:C.mute})}};
+ const NA=p.na?.55:.33,cd=p.k1*13.5/NA,cx=525,cy=62,r=55,wph=3600/(8+.28*p.D*(p.na?1.4:1)),nf=Math.floor(s*80);c.save();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();bx(c,cx-r,cy-r,2*r,2*r,"#d8d8e2");
+ const fw=15,fh=p.na?10:19;let k=0;for(let j=-4;j<4;j++)for(let i=-4;i<4;i++){const ii=j%2?i:-i-1,x=cx+ii*fw,y=cy+j*fh;if(Math.hypot(x+fw/2-cx,y+fh/2-cy)>r+6)continue;bx(c,x,y,fw-1,fh-1,k<nf?"#b38fe0":"#e4e4ee");k++}
+ c.restore();c.strokeStyle=C.pur;c.lineWidth=2;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();tx(c,fmt(wph,0)+" wafers/h",cx,132,{s:12,a:"center",c:C.pur,b:1});
+ const X=420,Y=145,Wz=210,Hz=95,sc=3.2,pitch=2*cd*sc,ler=1.0*Math.sqrt(30/p.D)*sc,rows=Math.floor(Hz*Math.min(1,s*1.3));bx(c,X,Y,Wz,Hz,"#f4d9e8",C.pur);c.save();c.beginPath();c.rect(X,Y,Wz,rows);c.clip();
+ for(let L=0,x=X+pitch/4;x<X+Wz;x+=pitch,L++){const pts=[],q=[];for(let y=0;y<=Hz;y+=3){pts.push([x+(R(L*97+y*13+p.D)-.5)*2*ler,Y+y]);q.push([x+cd*sc+(R(L*53+y*29+p.D)-.5)*2*ler,Y+y])}poly(c,[...pts,...q.reverse()],C.resX)
+  if(p.D<35&&R(L+p.D)<.5){const yb=Y+20+R(L*3)*50;bx(c,x+cd*sc,yb,pitch-cd*sc,4+ler,C.resX)}}
+ c.restore();tx(c,`zoom on the resist: lines ${fmt(cd)} nm wide`,X+Wz/2,Y+Hz+14,{s:11,a:"center",c:C.mute});}};
 
 SIMS.cmp={p:[{k:"P",l:"Down pressure",t:"r",min:1,max:6,step:.5,v:3,u:"psi"},{k:"v",l:"Pad speed",t:"r",min:.3,max:2,step:.1,v:1,u:"m/s"},{k:"tm",l:"Polish time",t:"r",min:0,max:180,step:5,v:120,u:"s"}],
 n:()=>"The wafer is pressed face down on a rotating pad soaked with slurry (abrasive particles + chemistry). High points are removed faster, so the surface becomes flat. Here: removing the excess copper after plating to leave Cu only in the trenches (damascene).",
@@ -523,7 +531,7 @@ function mountSim(el,id){if(simStop)simStop();const key=SIMMAP[id];if(!key||!SIM
    const inp=row.querySelector("input"),o=row.querySelector("output");inp.oninput=()=>{p[q.k]=fromX(+inp.value);o.textContent=fv(p[q.k],q);restart()}}
   ctl.appendChild(row)});
  el.querySelector(".replay").onclick=restart;
- function frame(now){const dur=S.dur?S.dur(p,id):4,s=RM?1:Math.min(1,(now-run0)/1000/dur),t=RM?1.3:(now-t0)/1000;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);c.fillStyle="#fff";c.fillRect(0,0,W,H);
+ function frame(now){const dur=S.dur?S.dur(p,id):4,s=RM?1:Math.min(1,(((now-run0)/1000)%(dur+2.5))/dur),t=RM?1.3:(now-t0)/1000;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);c.fillStyle="#fff";c.fillRect(0,0,W,H);
   try{S.d(c,s,t,p,id)}catch(e){console.error(e)}}
  const loop=now=>{if(!alive)return;frame(now);raf=requestAnimationFrame(loop)};upd();if(!RM)raf=requestAnimationFrame(loop);
  simStop=()=>{alive=false;cancelAnimationFrame(raf)}}
