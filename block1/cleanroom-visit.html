@@ -227,7 +227,7 @@ function show(id,push=true){
   $("#prev").onclick=()=>show(list[k-1]);$("#next").onclick=()=>show(list[k+1]);
   document.querySelectorAll(".thumbs button").forEach(bt=>bt.onclick=()=>{const x=P[+bt.dataset.ph];$("#mainph").src=x.src;$("#credit").textContent=x.credit;document.querySelectorAll(".thumbs button").forEach(o=>o.setAttribute("aria-current",o==bt))});
   const go=$("#card [data-go]");if(go)go.onclick=()=>show(go.dataset.go);
-  if(push)history.replaceState(null,"","#"+id);
+  if(push){try{history.replaceState(null,"","#"+id)}catch(e){}}
 }
 $("#tA").onclick=()=>show("A1");$("#tI").onclick=()=>show("I1");
 document.addEventListener("keydown",e=>{
