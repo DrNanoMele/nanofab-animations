@@ -129,6 +129,14 @@ const rnd=Math.random;
 // ---- materials: k, barrier Φ (eV, conduction-band offset to Si or TiN / CoFeB), tunnelling mass m*, colour ----
 const TWOK=(m,phi)=>2*5.123*Math.sqrt(m*phi);// 2κ in nm⁻¹ for direct tunnelling
 const THERM=phi=>1.08e7*Math.exp(-phi/0.02585);// thermionic emission over a low barrier, A/cm² (A*T² e^(−Φ/kT))
+// failure visuals
+const bolt=(g,x,y0,y1,T)=>{if(Math.floor(T/90)%4===3)return;let d=`M${x} ${y0}`;const n=5;for(let i=1;i<=n;i++)d+=` L${x+(i%2?9:-9)} ${y0+(y1-y0)*i/n}`;el('path',{d,fill:'none',stroke:'#ffd400','stroke-width':4,'stroke-linejoin':'round'},g);el('path',{d,fill:'none',stroke:'#fff','stroke-width':1.5},g)};
+const burn=(g,x,y,rx,ry)=>{const id='b'+Math.round(x)+Math.round(y);const gr=el('radialGradient',{id},g);el('stop',{offset:'0','stop-color':'#1a120c'},gr);el('stop',{offset:'0.6','stop-color':'#3a2414','stop-opacity':0.8},gr);el('stop',{offset:'1','stop-color':'#3a2414','stop-opacity':0},gr);el('ellipse',{cx:x,cy:y,rx,ry,fill:`url(#${id})`},g)};
+const smoke=(g,x,y,T)=>{for(let k=0;k<5;k++){const ph=(T/2500+k/5)%1;el('circle',{cx:x+Math.sin(ph*6+k)*8,cy:y-ph*70,r:4+ph*9,fill:'#888',opacity:0.45*(1-ph)},g)}};
+const banner=(g,y,t1,t2,col)=>{el('rect',{x:110,y,width:380,height:46,fill:'#fff',stroke:col,'stroke-width':2.5},g);tx(g,300,y+20,t1,{anchor:'middle',bold:true,size:17,fill:col});tx(g,300,y+38,t2,{anchor:'middle',size:12,fill:'#595959'})};
+const gauge=(g,x,y,w,val,lo,label,unit)=>{// val and lo in 0..1 of full scale
+  tx(g,x,y-6,label,{size:12,bold:true});el('rect',{x,y,width:w,height:12,fill:'#eee',stroke:'#ccc'},g);el('rect',{x,y,width:w*Math.min(1,val),height:12,fill:val>=lo?'#2fad66':'#c00000'},g);
+  el('line',{x1:x+w*lo,y1:y-3,x2:x+w*lo,y2:y+15,stroke:'#3f2a56','stroke-width':2},g);tx(g,x+w*lo,y+27,unit,{anchor:'middle',size:11,fill:'#3f2a56'})};
 const matBtn=(m)=>m.n+' <small>k ≈ '+m.k+'</small>';
 
 // ================= 1. MOSFET gate =================
@@ -158,6 +166,11 @@ const G={id:'gate',tab:'MOSFET gate',sub:'high-k',title:'MOSFET gate dielectric'
   for(let k=0;k<nd;k++){const x=150+((k*300/nd+ph*300)%300),y=yS+3+((k*7)%9);el('circle',{cx:x,cy:y,r:2.6,fill:C.e},g)}
   if(nd>0)tx(g,300,yS+60,'inversion channel: '+fmt(r.ns,1)+' e⁻/cm²',{anchor:'middle',fill:C.e,size:13});
   const rate=0.5*Math.min(1,Math.max(0,(Math.log10(r.J)+2)/5));if(rnd()<rate)parts.push({x:160+rnd()*280,y:yS+2,vy:-1.6,stop:yG+4,col:C.red});
+  const ion=r.ns/2.5e13;gauge(g,20,40,130,ion,0.6,'drive current I_on','needed');
+  if(r.cls==='thin'){const bd=!r.therm&&r.j1>1e3;el('rect',{x:150,y:yG,width:300,height:yS-yG,fill:'#ff3b1f',opacity:0.15+0.1*Math.sin(T/150)},g);
+    if(bd){bolt(g,250,yG+50,yS+2,T);burn(g,250,yI,24,14);smoke(g,250,yG,T);banner(g,90,'Dielectric breakdown','the gate is shorted to the channel: transistor destroyed',C.red)}
+    else banner(g,90,'Leaking gate','current flows through the "insulator": the chip heats up even when idle',C.red)}
+  if(r.cls==='thick'){el('rect',{x:150,y:yS,width:300,height:18,fill:'#bfcdd6',opacity:0.6},g);banner(g,90,'Weak gate control','too few electrons in the channel: the transistor is too slow','#b36b00')}
   if(r.J>1)tx(g,300,yS+80,r.therm?'electrons hop over the low barrier':'gate leakage: electrons tunnel through the oxide',{anchor:'middle',fill:C.red,size:13})}
 };
 
@@ -187,7 +200,7 @@ const D={id:'dram',tab:'DRAM capacitor',sub:'high-k',title:'DRAM capacitor diele
   if(w>0){const a=(T-w)/1000;time=a<0.6?0:1e-6*Math.pow(10,(a-0.6)*1.4);time=Math.min(time,10);V=Math.max(0,1-0.3*time/r.tau)}
   const q=Math.round(14*V*Math.min(2,r.C/12.5));for(let k=0;k<q;k++){const y=top+30+(k%14)*((bot-top-40)/14);el('text',{x:cx+(k>=14?10:0)-(k>=14?5:0),y:y+5,'font-size':14,'text-anchor':'middle',fill:'#fff','font-weight':700},g).textContent='+'}
   if(w>0&&V>0.02&&rnd()<0.3*Math.min(1,Math.max(0.03,1-Math.log10(r.tau*1e3+1)/5)))parts.push({x:cx-wIn/2-2,y:top+40+rnd()*(bot-top-60),vx:-1.2,stopx:cx-wIn/2-t-8,col:C.red});
-  const X0=340,X1=585,Y0=305,Y1=195,lx=t_=>X0+(Math.log10(t_)+6)/7*(X1-X0);
+  const X0=340,X1=585,Y0=305,Y1=215,lx=t_=>X0+(Math.log10(t_)+6)/7*(X1-X0);
   el('rect',{x:X0,y:Y1,width:X1-X0,height:Y0-Y1,fill:'#fafafa',stroke:'#d9d9d9'},g);tx(g,X0,Y1-8,'stored "1" vs time (log)',{size:13,bold:true});
   [1e-6,1e-3,1].forEach(t_=>tx(g,lx(t_),Y0+16,t_===1e-6?'1 µs':t_===1e-3?'1 ms':'1 s',{anchor:'middle',size:11,fill:'#595959'}));
   el('line',{x1:lx(0.064),y1:Y1,x2:lx(0.064),y2:Y0,stroke:C.org,'stroke-width':2},g);tx(g,lx(0.064)-3,Y0-6,'refresh 64 ms',{anchor:'end',size:11,fill:C.org,bold:true});
@@ -195,7 +208,12 @@ const D={id:'dram',tab:'DRAM capacitor',sub:'high-k',title:'DRAM capacitor diele
   let d='';for(let k=0;k<=70;k++){const tt=1e-6*10**(k/10);d+=(k?'L':'M')+lx(tt).toFixed(1)+' '+yv(Math.max(0,1-0.3*tt/r.tau)).toFixed(1)}el('path',{d,fill:'none',stroke:'#2fad66','stroke-width':2.5},g);
   if(w>0&&time>0)el('circle',{cx:lx(Math.max(1e-6,time)),cy:yv(V),r:5,fill:C.pur},g);
   const msg=w<0?'Press "Write 1" to charge the cell':time<=0?'writing…':'t = '+fmtT(time)+(time>=0.064?(1-0.3*0.064/r.tau>=0.7?' · read at refresh: 1 ✓':' · read at refresh: lost ✗'):'');
-  tx(g,X0,Y0+38,msg,{size:13,fill:C.pur,bold:true})}
+  tx(g,X0,Y0+38,msg,{size:13,fill:C.pur,bold:true});
+  const dV=0.5*r.C/(r.C+70);gauge(g,X0,150,X1-X0,dV/0.15,0.0625/0.15,'signal on the bit line ΔV = '+(dV*1e3).toFixed(0)+' mV','sense amp ≈ 60 mV');
+  const E=1/s.t*10;// MV/cm at 1 V
+  if(E>8){bolt(g,cx-wIn/2-t/2,top+40,bot-20,T);burn(g,cx-wIn/2-t/2,top+150,16+t,30);smoke(g,cx,top+10,T);banner(g,50,'Dielectric breakdown','≈ '+E.toFixed(0)+' MV/cm across the film at 1 V: the capacitor is shorted',C.red)}
+  else if(r.cls==='thin')banner(g,50,'Data lost before refresh','the charge leaks out in '+fmtT(r.tau)+' < 64 ms',C.red);
+  else if(r.cls==='thick')banner(g,50,'Signal too small','C = '+r.C.toFixed(1)+' fF: the sense amplifier reads noise','#b36b00')}
 };
 
 // ================= 3. 3D NAND charge-trap cell =================
@@ -222,10 +240,13 @@ const N={id:'nand',tab:'3D NAND cell',sub:'SiO₂ / Si₃N₄ / …',title:'3D N
   el('rect',{x:0,y:yC,width:600,height:380-yC,fill:C.si},g);tx(g,12,372,'poly-Si channel (vertical in 3D NAND, drawn flat)',{fill:'#5d6b76',size:12});
   el('rect',{x:150,y:yN,width:300,height:tt,fill:C.sio2},g);el('rect',{x:150,y:yB,width:300,height:tn,fill:C.sin},g);el('rect',{x:150,y:yG,width:300,height:tb,fill:r.M.col},g);
   el('rect',{x:150,y:yG-60,width:300,height:60,fill:C.tin},g);tx(g,300,yG-24,'word line (W / TiN)',{anchor:'middle',fill:'#fff',bold:true});
-  tx(g,460,yN+tt/2+5,'tunnel SiO₂ '+s.t.toFixed(1)+' nm',{size:13,bold:true,fill:'#8a7a2a'});tx(g,460,yB+tn/2+5,'Si₃N₄ traps 6 nm',{size:13,fill:'#4c7a2e'});tx(g,460,yG+tb/2+5,'blocking '+r.M.n+' 6 nm (k ≈ '+r.M.k+')',{size:13,fill:C.pur});
+  tx(g,460,yN+tt/2+5,'tunnel SiO₂ '+s.t.toFixed(1)+' nm',{size:13,bold:true,fill:'#8a7a2a'});tx(g,460,yB+tn/2+5,'Si₃N₄ traps 6 nm',{size:13,fill:'#4c7a2e'});tx(g,458,yG+tb/2-2,'blocking '+r.M.n+' 6 nm',{size:13,fill:C.pur});tx(g,458,yG+tb/2+14,'k ≈ '+r.M.k,{size:12,fill:C.pur});
   const n=Math.round(st.Q*40);for(let k=0;k<n;k++)el('circle',{cx:160+(k*53)%280,cy:yB+8+((k*13)%(tn-14)),r:3,fill:C.e},g);
+  if(r.E>17){bolt(g,300,yN-4,yC+4,T);burn(g,300,yN+tt/2,22,10);banner(g,326,'Tunnel oxide breakdown','≈ '+r.E.toFixed(0)+' MV/cm at 20 V: the oxide is damaged, the cell leaks',C.red)}
+  else if(r.cls==='thin')banner(g,326,'Forgets its data','press Wait 10 years: the electrons tunnel back to the channel',C.red);
+  else if(r.cls==='thick')banner(g,326,'Cannot be programmed in time','press Program: too few electrons get through at 20 V','#b36b00');
   const vt=1+4*st.Q;tx(g,300,yG-72,'threshold voltage V_T = '+vt.toFixed(1)+' V',{anchor:'middle',bold:true,size:16,fill:vt>2.5?C.org:C.pur});
-  if(st.anim)tx(g,20,30,st.anim.k==='prog'?'+20 V on the word line: Fowler–Nordheim tunnelling':st.anim.k==='erase'?'erase: electrons pulled back to the channel':'10 years go by…',{size:15,bold:true,fill:C.red})}
+  if(st.anim)tx(g,20,22,st.anim.k==='prog'?'+20 V on the word line: Fowler–Nordheim tunnelling':st.anim.k==='erase'?'erase: electrons pulled back to the channel':'10 years go by…',{size:15,bold:true,fill:C.red})}
 };
 
 // ================= 4. MRAM tunnel junction =================
@@ -233,12 +254,12 @@ const M={id:'mram',tab:'MRAM junction',sub:'barrier',title:'MRAM magnetic tunnel
  job:'Job: store a bit in the direction of a tiny magnet, and read it as a resistance. Two magnetic layers (CoFeB) are separated by an oxide barrier ≈ 1 nm thick, inside a pillar ≈ 50 nm wide.',
  mats:[{n:'MgO',k:9.8,col:'#f2b8a0',tmr:2.0,ra:10,cryst:true},{n:'Al₂O₃',k:9,col:'#d6c7e8',tmr:0.6,ra:30,cryst:false}],m0:0,matLabel:'Barrier',
  ctl:[['t','Barrier thickness',0.6,2.0,0.02,1.0,' nm']],btn:[['flip','Flip free layer']],
- win:'Window with MgO ≈ 0.75–1.1 nm (resistance–area product ≈ 5–20 Ω·µm²). With amorphous Al₂O₃ there is no window: TMR never reaches 100 %.',
+ win:'Criteria: TMR ≳ 100 % (a typical target for a reliable read, not a strict physical limit; industrial STT-MRAM aim for ≈ 150–200 %) and write voltage < 0.5 V. Window with MgO ≈ 0.75–1.1 nm (resistance–area product ≈ 5–20 Ω·µm²). With amorphous Al₂O₃ there is no window: TMR never reaches 100 %.',
  why:'<b>How the bit is read (TMR).</b> Electrons carry a spin. They tunnel easily when both magnets point the same way (parallel, P: low resistance, bit "0") and much less when they point opposite ways (antiparallel, AP: high resistance, bit "1"). TMR = (R_AP − R_P)/R_P measures the contrast: 100 % means R doubles. Here k plays no role: crystalline MgO(001) filters the electrons by symmetry and gives TMR of 100–200 % (600 % in the lab), amorphous Al₂O₃ only ≈ 40–70 %. The barrier is sputtered, not grown by ALD.',
- st:{ap:false},press(k){if(k==='flip')this.st.ap=!this.st.ap},
+ st:{ap:false,blown:false,flash:0},press(k,s,r){if(k==='flip'){if(r.Vw>1.0){this.st.blown=true;this.st.flash=performance.now()}else if(!this.st.blown)this.st.ap=!this.st.ap}},reset(){this.st.blown=false},
  calc(s){const Mt=this.mats[s.mat],t=s.t,RA=Mt.ra*Math.exp(7.7*(t-1.0)),A=Math.PI*0.025*0.025,RP=RA/A,TMR=Math.max(0.05,Mt.tmr*(1-Math.exp(-(t-0.6)/0.2))),RAP=RP*(1+TMR),Vw=50e-6*RP;
   const cls=TMR<1?'thin':Vw>0.5?'thick':'ok';return{M:Mt,RA,RP,RAP,TMR,Vw,cls}},
- ro(r){return[['Barrier ('+r.M.n+') k',String(r.M.k)+' (not what matters here)'],['R_P, parallel: bit "0"',fmt(r.RP/1e3,1)+' kΩ'],['R_AP, antiparallel: bit "1"',fmt(r.RAP/1e3,1)+' kΩ'],['TMR = (R_AP − R_P)/R_P',(r.TMR*100).toFixed(0)+' %'],['Voltage to write (≈ 50 µA)',r.Vw.toFixed(2)+' V'],['State now',this.st.ap?'AP: high R → "1"':'P: low R → "0"']]},
+ ro(r){return[['Barrier ('+r.M.n+') k',String(r.M.k)+' (not what matters here)'],['R_P, parallel: bit "0"',fmt(r.RP/1e3,1)+' kΩ'],['R_AP, antiparallel: bit "1"',fmt(r.RAP/1e3,1)+' kΩ'],['TMR = (R_AP − R_P)/R_P (target ≳ 100 %)',(r.TMR*100).toFixed(0)+' %'+(r.TMR<1?' ✗':' ✓')],['Voltage to write, ≈ 50 µA (target < 0.5 V)',r.Vw.toFixed(2)+' V'+(r.Vw>0.5?' ✗':' ✓')],['State now',this.st.ap?'AP: high R → "1"':'P: low R → "0"']]},
  verdict(r){return r.cls==='thin'?['Read margin too small',r.M.cryst?'TMR = '+(r.TMR*100).toFixed(0)+' %: the barrier is too thin to filter the spins (and pinholes appear). "0" and "1" look too alike.':'TMR = '+(r.TMR*100).toFixed(0)+' %: an amorphous barrier does not filter the spins, "0" and "1" differ by less than ×2 whatever the thickness.']:
   r.cls==='thick'?['Too thick','R_P = '+fmt(r.RP/1e3,1)+' kΩ: pushing the ≈ 50 µA write current needs '+r.Vw.toFixed(2)+' V, close to barrier breakdown (≈ 1 V). The junction dies after a few writes.']:
   ['Working window','TMR ≈ '+(r.TMR*100).toFixed(0)+' %: R doubles or more between "0" and "1", and the write needs only '+r.Vw.toFixed(2)+' V.']},
@@ -250,13 +271,17 @@ const M={id:'mram',tab:'MRAM junction',sub:'barrier',title:'MRAM magnetic tunnel
   tx(g,X+W+8,yB+34,'reference magnet (fixed)',{size:13});tx(g,X+W+8,yT-26,'free magnet = the bit',{size:13,fill:C.org,bold:true});tx(g,X+W+8,yT+tb/2+5,r.M.n+' '+s.t.toFixed(2)+' nm',{size:13,bold:true,fill:C.pur});
   tx(g,X+W/2,28,ap?'antiparallel (AP): high resistance → "1"':'parallel (P): low resistance → "0"',{anchor:'middle',bold:true,size:17,fill:ap?C.red:'#1f8a4c'});
   // resistance bars P vs AP
-  const bx=30,by=300,bh=150,mx=Math.max(r.RAP,1),h=R=>Math.max(3,bh*R/mx);
+  const bx=30,by=262,bh=140,mx=Math.max(r.RAP,1),h=R=>Math.max(3,bh*R/mx);
   tx(g,bx,by-bh-30,'read: compare R',{size:13,bold:true});
   [[r.RP,'P "0"','#1f8a4c',!ap],[r.RAP,'AP "1"',C.red,ap]].forEach(([R,l,c,on],i)=>{const x=bx+i*70;el('rect',{x,y:by-h(R),width:46,height:h(R),fill:c,opacity:on?1:0.35},g);tx(g,x+23,by+16,l,{anchor:'middle',size:12,fill:c,bold:on});tx(g,x+23,by-h(R)-4,fmt(R/1e3,1)+' kΩ',{anchor:'middle',size:11,fill:'#595959'})});
-  tx(g,bx,by+36,'TMR = '+(r.TMR*100).toFixed(0)+' %',{size:14,bold:true,fill:C.pur});
+  tx(g,bx,by+36,'TMR = '+(r.TMR*100).toFixed(0)+' % (target ≳ 100 %)',{size:13,bold:true,fill:r.TMR<1?C.red:'#1f8a4c'});
   const R=ap?r.RAP:r.RP,rate=Math.min(0.9,2.2e3/R);
   if(rnd()<rate)parts.push({x:X+20+rnd()*(W-40),y:yB+55,vy:-1.8,stop:yT-95,col:rnd()<0.5?'#1d4fa8':'#2fad66',block:ap&&rnd()<r.TMR/(1+r.TMR),yb:yB});
-  tx(g,X+W/2,372,'electrons: blue = spin up, green = spin down',{anchor:'middle',size:12,fill:'#595959'})}
+  if(s.t<0.75)for(let k=0;k<3;k++){const x=X+40+k*60;el('rect',{x,y:yT,width:6,height:tb,fill:'#4a4f5a'},g)}
+  if(this.st.blown){bolt(g,X+W/2,yT-60,yB+30,T);burn(g,X+W/2,yT+tb/2,30,14);smoke(g,X+W/2,yT-100,T);banner(g,322,'Barrier breakdown during write','writing needed '+r.Vw.toFixed(1)+' V across '+s.t.toFixed(2)+' nm: junction destroyed',C.red)}
+  else if(r.cls==='thin')banner(g,322,s.t<0.75?'Pinholes: "0" ≈ "1"':'"0" and "1" look alike',s.t<0.75?'metal bridges short the barrier, TMR collapses':'TMR = '+(r.TMR*100).toFixed(0)+' % only: reading errors',C.red);
+  else if(r.cls==='thick')banner(g,322,'Too resistive to write','press Flip: '+r.Vw.toFixed(2)+' V needed'+(r.Vw>1?', above breakdown (≈ 1 V)':', the barrier wears out'),'#b36b00');
+  else tx(g,X+W/2,372,'electrons: blue = spin up, green = spin down',{anchor:'middle',size:12,fill:'#595959'})}
 };
 
 const DEV=[G,D,N,M];
@@ -268,8 +293,8 @@ function show(i){cur=(i+DEV.length)%DEV.length;const d=DEV[cur],s=S[d.id];parts=
  $('title').innerHTML='<span>'+(cur+1)+'</span>'+d.title;$('job').textContent=d.job;$('win').textContent=d.win;$('why').innerHTML=d.why;
  $('ctls').innerHTML=d.ctl.map(c=>`<div class="ctl"><label for="c_${c[0]}">${c[1].replace(/_(\w+)/,'<sub>$1</sub>')}</label><input id="c_${c[0]}" type="range" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${s[c[0]]}"><output id="o_${c[0]}"></output></div>`).join('');
  $('ctls').insertAdjacentHTML('afterbegin',`<div class="matrow"><b>${d.matLabel||'Material'} (dielectric constant k)</b><div class="seg" id="mats">${d.mats.map((m,i)=>`<button data-i="${i}" aria-pressed="${i===s.mat}">${matBtn(m)}</button>`).join('')}</div></div>`);
- [...$('mats').children].forEach(b=>b.onclick=()=>{s.mat=+b.dataset.i;[...$('mats').children].forEach(x=>x.setAttribute('aria-pressed',x===b));parts=[];panel()});
- d.ctl.forEach(c=>{const inp=$('c_'+c[0]);const upd=()=>{s[c[0]]=+inp.value;$('o_'+c[0]).textContent=(+inp.value).toFixed(c[4]<0.05?2:c[4]<1?1:0)+c[6];panel()};inp.oninput=upd;upd()});
+ [...$('mats').children].forEach(b=>b.onclick=()=>{s.mat=+b.dataset.i;d.reset&&d.reset();[...$('mats').children].forEach(x=>x.setAttribute('aria-pressed',x===b));parts=[];panel()});
+ d.ctl.forEach(c=>{const inp=$('c_'+c[0]);const upd=()=>{s[c[0]]=+inp.value;d.reset&&d.reset();$('o_'+c[0]).textContent=(+inp.value).toFixed(c[4]<0.05?2:c[4]<1?1:0)+c[6];panel()};inp.oninput=upd;upd()});
  $('btns').innerHTML=(d.btn||[]).map(b=>`<button data-k="${b[0]}" class="${b[0]==='prog'||b[0]==='write'?'act':''}">${b[1]}</button>`).join('');
  [...$('btns').children].forEach(b=>b.onclick=()=>{d.press(b.dataset.k,s,d.calc(s));panel()});
  $('count').textContent='Device '+(cur+1)+' / '+DEV.length;$('scale').textContent='Not to scale laterally; film thicknesses drawn to scale with each other within a card.';
