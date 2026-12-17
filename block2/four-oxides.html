@@ -269,13 +269,16 @@ const M={id:'mram',tab:'MRAM junction',sub:'barrier',title:'MRAM magnetic tunnel
   const arrow=(y,right,col)=>{const x0=right?X+50:X+150,x1=right?X+150:X+50;el('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:col,'stroke-width':6},g);el('path',{d:`M${x1} ${y} l${right?-16:16} -10 v20 Z`,fill:col},g)};
   arrow(yB+30,true,C.pur);arrow(yT-30,!ap,C.org);
   tx(g,X+W+8,yB+34,'reference magnet (fixed)',{size:13});tx(g,X+W+8,yT-26,'free magnet = the bit',{size:13,fill:C.org,bold:true});tx(g,X+W+8,yT+tb/2+5,r.M.n+' '+s.t.toFixed(2)+' nm',{size:13,bold:true,fill:C.pur});
-  tx(g,X+W/2,28,ap?'antiparallel (AP): high resistance → "1"':'parallel (P): low resistance → "0"',{anchor:'middle',bold:true,size:17,fill:ap?C.red:'#1f8a4c'});
+  tx(g,X+W/2,20,ap?'antiparallel (AP): high resistance → "1"':'parallel (P): low resistance → "0"',{anchor:'middle',bold:true,size:17,fill:ap?C.red:'#1f8a4c'});
   // resistance bars P vs AP
   const bx=30,by=262,bh=140,mx=Math.max(r.RAP,1),h=R=>Math.max(3,bh*R/mx);
   tx(g,bx,by-bh-30,'read: compare R',{size:13,bold:true});
   [[r.RP,'P "0"','#1f8a4c',!ap],[r.RAP,'AP "1"',C.red,ap]].forEach(([R,l,c,on],i)=>{const x=bx+i*70;el('rect',{x,y:by-h(R),width:46,height:h(R),fill:c,opacity:on?1:0.35},g);tx(g,x+23,by+16,l,{anchor:'middle',size:12,fill:c,bold:on});tx(g,x+23,by-h(R)-4,fmt(R/1e3,1)+' kΩ',{anchor:'middle',size:11,fill:'#595959'})});
   tx(g,bx,by+36,'TMR = '+(r.TMR*100).toFixed(0)+' % (target ≳ 100 %)',{size:13,bold:true,fill:r.TMR<1?C.red:'#1f8a4c'});
   const R=ap?r.RAP:r.RP,rate=Math.min(0.9,2.2e3/R);
+  {const rc=this.st.blown?'#595959':ap?C.red:'#1f8a4c',xc=X+W/2,y0=yT-100;let d=`M${xc} ${y0} V${y0-6}`;const n=6,h=24/n;for(let i=0;i<n;i++)d+=` L${xc+(i%2?-9:9)} ${y0-6-h*(i+0.5)}`;d+=` L${xc} ${y0-30} V${y0-40}`;
+   el('path',{d,fill:'none',stroke:rc,'stroke-width':2.5,'stroke-linejoin':'round'},g);
+   tx(g,xc+18,y0-12,'R = '+(this.st.blown?'short':fmt(R/1e3,1)+' kΩ'),{bold:true,size:18,fill:rc});tx(g,xc-18,y0-12,this.st.blown?'':'I_read(0.1 V) ≈ '+fmt(0.1/R*1e6,1)+' µA',{anchor:'end',size:12,fill:'#595959'})}
   if(rnd()<rate)parts.push({x:X+20+rnd()*(W-40),y:yB+55,vy:-1.8,stop:yT-95,col:rnd()<0.5?'#1d4fa8':'#2fad66',block:ap&&rnd()<r.TMR/(1+r.TMR),yb:yB});
   if(s.t<0.75)for(let k=0;k<3;k++){const x=X+40+k*60;el('rect',{x,y:yT,width:6,height:tb,fill:'#4a4f5a'},g)}
   if(this.st.blown){bolt(g,X+W/2,yT-60,yB+30,T);burn(g,X+W/2,yT+tb/2,30,14);smoke(g,X+W/2,yT-100,T);banner(g,322,'Barrier breakdown during write','writing needed '+r.Vw.toFixed(1)+' V across '+s.t.toFixed(2)+' nm: junction destroyed',C.red)}
