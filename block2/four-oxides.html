@@ -141,7 +141,7 @@ const matBtn=(m)=>m.n+' <small>k ≈ '+m.k+'</small>';
 
 // ================= 1. MOSFET gate =================
 const G={id:'gate',tab:'MOSFET gate',sub:'high-k',title:'MOSFET gate dielectric',
- job:'Job: couple the gate to the channel as strongly as possible (thin EOT) while blocking the gate current. The dielectric sits on a 0.5 nm SiO₂ interlayer.',
+ job:'Couple the gate to the channel as strongly as possible (thin EOT) while blocking the gate current. The dielectric sits on a 0.5 nm SiO₂ interlayer.',
  mats:[{n:'SiO₂',k:3.9,phi:3.1,m:0.4,col:'#fbeaa8'},{n:'Al₂O₃',k:9,phi:2.8,m:0.35,col:'#d6c7e8'},{n:'HfO₂',k:25,phi:1.5,m:0.15,col:'#7fc8d0'},{n:'TiO₂',k:80,phi:0.2,m:0.3,col:'#f2a6a0'}],m0:2,
  ctl:[['t','Dielectric thickness',0.3,6,0.1,2.0,' nm'],['vg','Gate voltage V_G',0,1.5,0.05,1.0,' V']],
  win:'Window with HfO₂ ≈ 1.2–3.2 nm (EOT ≈ 0.7–1.0 nm). Try SiO₂ (no window left), Al₂O₃ (a tiny one) and TiO₂ (k is huge, but the barrier is too low).',
@@ -176,7 +176,7 @@ const G={id:'gate',tab:'MOSFET gate',sub:'high-k',title:'MOSFET gate dielectric'
 
 // ================= 2. DRAM capacitor =================
 const D={id:'dram',tab:'DRAM capacitor',sub:'high-k',title:'DRAM capacitor dielectric',
- job:'Job: store a bit as a charge (C > 10 fF at ≈ 1 V) in a tall cylinder between TiN electrodes, and keep it until the next refresh, every 64 ms.',
+ job:'Store a bit as a charge (C > 10 fF at ≈ 1 V) in a tall cylinder between TiN electrodes, and keep it until the next refresh, every 64 ms.',
  mats:[{n:'SiO₂',k:3.9,phi:3.5,m:0.4,col:'#fbeaa8'},{n:'Al₂O₃',k:9,phi:2.6,m:0.3,col:'#d6c7e8'},{n:'HfO₂',k:25,phi:2.0,m:0.2,col:'#7fc8d0'},{n:'ZrO₂',k:40,phi:1.9,m:0.22,col:'#8fd3a8'},{n:'TiO₂',k:80,phi:0.4,m:0.3,col:'#f2a6a0'}],m0:3,
  ctl:[['t','Dielectric thickness',1,15,0.1,5.0,' nm']],btn:[['write','Write 1']],
  win:'Window with ZrO₂ ≈ 4.2–6.2 nm (real cells use ZrO₂/Al₂O₃/ZrO₂ "ZAZ" stacks of ≈ 5–6 nm). The other materials have no window at all: try them.',
@@ -218,7 +218,7 @@ const D={id:'dram',tab:'DRAM capacitor',sub:'high-k',title:'DRAM capacitor diele
 
 // ================= 3. 3D NAND charge-trap cell =================
 const N={id:'nand',tab:'3D NAND cell',sub:'SiO₂ / Si₃N₄ / …',title:'3D NAND cell · SiO₂ / Si₃N₄ / blocking layer',
- job:'Job: let electrons in at +20 V (program), hold them in the nitride traps for 10 years with the power off, and let them out again (erase). Tunnel SiO₂ (slider), Si₃N₄ trap layer 6 nm (k ≈ 7.5) and a 6 nm blocking layer you can choose.',
+ job:'Let electrons in at +20 V (program), hold them in the nitride traps for 10 years with the power off, and let them out again (erase). Tunnel SiO₂ (slider), Si₃N₄ trap layer 6 nm (k ≈ 7.5) and a 6 nm blocking layer you can choose.',
  mats:[{n:'SiO₂',k:3.9,col:'#fbeaa8'},{n:'Al₂O₃',k:9,col:'#d6c7e8'},{n:'HfO₂',k:25,col:'#7fc8d0'}],m0:0,matLabel:'Blocking layer',
  ctl:[['t','Tunnel oxide (SiO₂)',2,8,0.1,4.5,' nm']],btn:[['prog','Program (+20 V)'],['erase','Erase'],['wait','Wait 10 years']],
  win:'Window with a SiO₂ blocking layer ≈ 4–5.5 nm of tunnel oxide. A high-k blocking layer (Al₂O₃, as in "TANOS" cells) leaves more field on the tunnel oxide, so a thicker, safer tunnel oxide can still be programmed.',
@@ -251,7 +251,7 @@ const N={id:'nand',tab:'3D NAND cell',sub:'SiO₂ / Si₃N₄ / …',title:'3D N
 
 // ================= 4. MRAM tunnel junction =================
 const M={id:'mram',tab:'MRAM junction',sub:'barrier',title:'MRAM magnetic tunnel junction',
- job:'Job: store a bit in the direction of a tiny magnet, and read it as a resistance. Two magnetic layers (CoFeB) are separated by an oxide barrier ≈ 1 nm thick, inside a pillar ≈ 50 nm wide.',
+ job:'Store a bit in the direction of a tiny magnet, and read it as a resistance. Two magnetic layers (CoFeB) are separated by an oxide barrier ≈ 1 nm thick, inside a pillar ≈ 50 nm wide.',
  mats:[{n:'MgO',k:9.8,col:'#f2b8a0',tmr:2.0,ra:10,cryst:true},{n:'Al₂O₃',k:9,col:'#d6c7e8',tmr:0.6,ra:30,cryst:false}],m0:0,matLabel:'Barrier',
  ctl:[['t','Barrier thickness',0.6,2.0,0.02,1.0,' nm']],btn:[['flip','Flip free layer']],
  win:'Criteria: TMR ≳ 100 % (a typical target for a reliable read, not a strict physical limit; industrial STT-MRAM aim for ≈ 150–200 %) and write voltage < 0.5 V. Window with MgO ≈ 0.75–1.1 nm (resistance–area product ≈ 5–20 Ω·µm²). With amorphous Al₂O₃ there is no window: TMR never reaches 100 %.',
