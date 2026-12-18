@@ -76,6 +76,7 @@ header{padding-left:max(max(4vw,16px),calc((100% - 1180px)/2 + max(4vw,16px)));p
 .count{color:var(--mute);font-size:15px}
 .why{border-left:5px solid #0070c0;padding:2px 0 2px 10px;margin:10px 0}
 .why b{color:#0070c0}
+.eq{border:1.5px solid #3f2a56;padding:6px 12px;margin:8px 0;background:light-dark(#f6f4f9,#201b28)}.eq h3{margin:0 0 2px;font-size:15px;color:var(--pur);font-variant:small-caps}.eq p{margin:3px 0;font-size:15px}.eq .m{font-family:'Cambria Math','Times New Roman',serif;font-size:17px;white-space:nowrap}.eq .v{color:#c00000;font-weight:700;white-space:nowrap}
 .tem{margin:10px 0 0;border:1px solid var(--rule);padding:8px;background:#fff}.tem img{display:block;max-width:100%;height:auto;margin:auto;image-rendering:auto}.tem figcaption{font-size:13px;color:var(--mute);margin-top:6px}.tem figcaption b{color:var(--pur)}
 .matrow{margin:4px 0 8px}.matrow b{display:block;margin-bottom:4px}.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{min-height:36px;padding:3px 10px;font-size:15px}.seg small{font-size:12px;opacity:.8}
 </style>
@@ -100,6 +101,7 @@ header{padding-left:max(max(4vw,16px),calc((100% - 1180px)/2 + max(4vw,16px)));p
 <p class="job" id="job"></p>
 <div id="ctls"></div>
 <div class="row" id="btns"></div>
+<div class="eq" id="eq"></div>
 <table class="ro" id="ro"></table>
 <div class="verdict" id="verdict"></div>
 <p class="win" id="win"></p>
@@ -142,7 +144,11 @@ const gauge=(g,x,y,w,val,lo,label,unit)=>{// val and lo in 0..1 of full scale
 const matBtn=(m)=>m.n+' <small>k ≈ '+m.k+'</small>';
 
 // ================= 1. MOSFET gate =================
-const G={id:'gate',tab:'MOSFET gate',sub:'high-k',title:'MOSFET gate dielectric',
+const G={eq:function(r,s){const k2=TWOK(r.M.m,r.M.phi);return[
+ ['C<sub>ox</sub> = ε₀k / t  ⇒  EOT = 0.5 nm + t·(3.9/k)',r.eot.toFixed(2)+' nm','(the SiO₂ thickness with the same C)'],
+ ['n<sub>s</sub> = C<sub>ox</sub>(V<sub>G</sub> − V<sub>T</sub>)/q',fmt(r.ns,1)+' cm⁻²'],
+ ['J<sub>G</sub> ∝ V<sub>G</sub>² · exp(−2κt),  2κ = 2√(2m*Φ)/ħ',fmt(k2,1)+' nm⁻¹','(Φ = '+r.M.phi+' eV, m* = '+r.M.m+' m₀)'],
+ ['exp(−2κt) for this film',fmt(Math.exp(-k2*s.t),1),'each extra nm divides the leak by '+fmt(Math.exp(k2),0)]]},id:'gate',tab:'MOSFET gate',sub:'high-k',title:'MOSFET gate dielectric',
  job:'Couple the gate to the channel as strongly as possible (thin EOT) while blocking the gate current. The dielectric sits on a 0.5 nm SiO₂ interlayer.',
  mats:[{n:'SiO₂',k:3.9,phi:3.1,m:0.4,col:'#fbeaa8'},{n:'Al₂O₃',k:9,phi:2.8,m:0.35,col:'#d6c7e8'},{n:'HfO₂',k:25,phi:1.5,m:0.15,col:'#7fc8d0'},{n:'TiO₂',k:80,phi:0.2,m:0.3,col:'#f2a6a0'}],m0:2,
  ctl:[['t','Dielectric thickness',0.3,6,0.1,2.0,' nm'],['vg','Gate voltage V_G',0,1.5,0.05,1.0,' V']],
@@ -177,7 +183,10 @@ const G={id:'gate',tab:'MOSFET gate',sub:'high-k',title:'MOSFET gate dielectric'
 };
 
 // ================= 2. DRAM capacitor =================
-const D={id:'dram',tab:'DRAM capacitor',sub:'high-k',title:'DRAM capacitor dielectric',
+const D={eq:function(r,s){const k2=TWOK(r.M.m,r.M.phi);return[
+ ['C = ε₀kA / t',r.C.toFixed(1)+' fF','(A ≈ 0.18 µm² of cylinder wall, k = '+r.M.k+')'],
+ ['I<sub>leak</sub> ∝ A · exp(−2κt),  2κ = 2√(2m*Φ)/ħ',fmt(k2,1)+' nm⁻¹','(Φ = '+r.M.phi+' eV)'],
+ ['retention τ = C·ΔV / I<sub>leak</sub>  (ΔV = 0.3 V)',fmtT(r.tau),'must be > 64 ms']]},id:'dram',tab:'DRAM capacitor',sub:'high-k',title:'DRAM capacitor dielectric',
  job:'Store a bit as a charge (C > 10 fF at ≈ 1 V) in a tall cylinder between TiN electrodes, and keep it until the next refresh, every 64 ms.',
  mats:[{n:'SiO₂',k:3.9,phi:3.5,m:0.4,col:'#fbeaa8'},{n:'Al₂O₃',k:9,phi:2.6,m:0.3,col:'#d6c7e8'},{n:'HfO₂',k:25,phi:2.0,m:0.2,col:'#7fc8d0'},{n:'ZrO₂',k:40,phi:1.9,m:0.22,col:'#8fd3a8'},{n:'TiO₂',k:80,phi:0.4,m:0.3,col:'#f2a6a0'}],m0:3,
  ctl:[['t','Dielectric thickness',1,15,0.1,5.0,' nm']],btn:[['write','Write 1']],
@@ -219,7 +228,10 @@ const D={id:'dram',tab:'DRAM capacitor',sub:'high-k',title:'DRAM capacitor diele
 };
 
 // ================= 3. 3D NAND charge-trap cell =================
-const N={id:'nand',tab:'3D NAND cell',sub:'SiO₂ / Si₃N₄ / …',title:'3D NAND cell · SiO₂ / Si₃N₄ / blocking layer',
+const N={eq:function(r,s){return[
+ ['E<sub>tunnel</sub> = V<sub>G</sub> / (t<sub>tun</sub> + t<sub>N</sub>·3.9/k<sub>N</sub> + t<sub>B</sub>·3.9/k<sub>B</sub>)',r.E.toFixed(1)+' MV/cm','(series capacitors, V<sub>G</sub> = 20 V)'],
+ ['program: J<sub>FN</sub> ∝ E² · exp(−B/E)',fmtT(r.tp),'(time to store the charge)'],
+ ['retention: τ ∝ exp(2κ t<sub>tun</sub>),  2κ ≈ 11.7 nm⁻¹',fmtT(r.tr*3.15e7),'must be ≫ 10 years']]},id:'nand',tab:'3D NAND cell',sub:'SiO₂ / Si₃N₄ / …',title:'3D NAND cell · SiO₂ / Si₃N₄ / blocking layer',
  job:'Let electrons in at +20 V (program), hold them in the nitride traps for 10 years with the power off, and let them out again (erase). Tunnel SiO₂ (slider), Si₃N₄ trap layer 6 nm (k ≈ 7.5) and a 6 nm blocking layer you can choose.',
  mats:[{n:'SiO₂',k:3.9,col:'#fbeaa8'},{n:'Al₂O₃',k:9,col:'#d6c7e8'},{n:'HfO₂',k:25,col:'#7fc8d0'}],m0:0,matLabel:'Blocking layer',
  ctl:[['t','Tunnel oxide (SiO₂)',2,8,0.1,4.5,' nm']],btn:[['prog','Program (+20 V)'],['erase','Erase'],['wait','Wait 10 years']],
@@ -252,7 +264,11 @@ const N={id:'nand',tab:'3D NAND cell',sub:'SiO₂ / Si₃N₄ / …',title:'3D N
 };
 
 // ================= 4. MRAM tunnel junction =================
-const M={id:'mram',tab:'MRAM junction',sub:'barrier',title:'MRAM magnetic tunnel junction',
+const M={eq:function(r,s){return[
+ ['R·A = RA₀ · exp(2κ (t − 1 nm)),  2κ ≈ 7.7 nm⁻¹',fmt(r.RA,1)+' Ω·µm²','(k plays no role: only Φ and t)'],
+ ['R<sub>P</sub> = RA / A,  A = π(25 nm)²',fmt(r.RP/1e3,1)+' kΩ'],
+ ['TMR = (R<sub>AP</sub> − R<sub>P</sub>) / R<sub>P</sub>',(r.TMR*100).toFixed(0)+' %','target ≳ 100 %'],
+ ['V<sub>write</sub> = I<sub>write</sub> · R<sub>P</sub>  (I ≈ 50 µA)',r.Vw.toFixed(2)+' V','must stay < 0.5 V']]},id:'mram',tab:'MRAM junction',sub:'barrier',title:'MRAM magnetic tunnel junction',
  job:'Store a bit in the direction of a tiny magnet, and read it as a resistance. Two magnetic layers (CoFeB) are separated by an oxide barrier ≈ 1 nm thick, inside a pillar ≈ 50 nm wide.',
  mats:[{n:'MgO',k:9.8,col:'#f2b8a0',tmr:2.0,ra:10,cryst:true},{n:'Al₂O₃',k:9,col:'#d6c7e8',tmr:0.6,ra:30,cryst:false}],m0:0,matLabel:'Barrier',
  ctl:[['t','Barrier thickness',0.6,2.0,0.02,1.0,' nm']],btn:[['flip','Flip free layer']],
@@ -315,6 +331,7 @@ function show(i){cur=(i+DEV.length)%DEV.length;const d=DEV[cur],s=S[d.id];parts=
  panel()}
 function panel(){const d=DEV[cur],s=S[d.id],r=d.calc(s);
  $('ro').innerHTML=d.ro(r,s).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+ $('eq').innerHTML='<h3>The formulas behind this card</h3>'+d.eq(r,s).map(([m,v,c])=>`<p><span class="m">${m}</span>${v?' = <span class="v">'+v+'</span>':''}${c?' <span class="note">'+c+'</span>':''}</p>`).join('');
  const [h,t]=d.verdict(r);const V=$('verdict');V.className='verdict v-'+r.cls;V.innerHTML='<b>'+(r.cls==='ok'?'✓ ':'✗ ')+h+'</b>'+t}
 $('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);
 let lastPanel=0;
