@@ -219,8 +219,8 @@ function drawTrench(k,Tt){
   const F=el('g',{fill:fc,stroke:'none'},svg);
   if(Tt>0){
     el('rect',{x:20,y:g.y0-Tt,width:xl-20,height:Tt},F);el('rect',{x:xr,y:g.y0-Tt,width:580-xr,height:Tt},F);
-    {const rc=Math.min(Tt,wall[0].t*Ti,g.w/2);quarter(F,xl,g.y0,rc,'ur');quarter(F,xr,g.y0,rc,'ul')}
-    if(filled&&!(closes&&voidW>0.12*g.w)){el('rect',{x:xl-0.5,y:g.y0-Tt,width:g.w+1,height:g.d+Tt},F)}
+    {const rc=T[k].f==='ald'?Tt:Math.min(Tt,wall[0].t*Ti,g.w/2);quarter(F,xl,g.y0,rc,'ur');quarter(F,xr,g.y0,rc,'ul')}
+    if(filled&&!(closes&&voidW>0.12*g.w)){const al=T[k].f==='ald';el('rect',{x:xl-0.5,y:al?g.y0:g.y0-Tt,width:g.w+1,height:al?g.d:g.d+Tt},F)}
     else{
       let dl=`M${xl} ${g.y0}`,dr=`M${xr} ${g.y0}`;
       wall.forEach(p=>{dl+=` L${xl+Math.min(p.t*Ti,g.w/2)} ${p.y}`;dr+=` L${xr-Math.min(p.t*Ti,g.w/2)} ${p.y}`});
@@ -293,7 +293,7 @@ function gapFill(k,F,xl,xr,y0,d,Tt){
   const fillT=w/(2*Math.max(1e-3,Math.min(wallMin,1))),voidW=w-2*wallMin*pinchT;
   const closes=Tt>=pinchT,filled=Tt>=fillT,Ti=Math.min(Tt,pinchT),hasVoid=closes&&voidW>0.12*w;
   if(Tt>0){
-    if(filled&&!hasVoid){el('rect',{x:xl-0.5,y:y0-Tt,width:w+1,height:d+Tt},F)}
+    if(filled&&!hasVoid){const al=T[k].f==='ald';el('rect',{x:xl-0.5,y:al?y0:y0-Tt,width:w+1,height:al?d:d+Tt},F)}
     else{
       let dl=`M${xl} ${y0}`,dr=`M${xr} ${y0}`;
       wall.forEach(p=>{dl+=` L${xl+Math.min(p.t*Ti,w/2)} ${p.y}`;dr+=` L${xr-Math.min(p.t*Ti,w/2)} ${p.y}`});
@@ -326,7 +326,7 @@ function drawPill(k,Tt){
     gaps=[0,1].map(i=>gapFill(k,F,px[i]+pw,px[i+1],y0,d,Tt));
     {const tl0=rel(k,xL,y0,-1,0,-1e5,xL,y0,1e5)*Tt,tr0=rel(k,xR,y0,1,0,xR,1e5,y0,1e5)*Tt,gw=q=>Math.min(q.wall[0].t*Math.min(Tt,q.pinchT),g/2);
      quarter(F,px[0],y0,Math.min(Tt,tl0),'ul');quarter(F,px[2]+pw,y0,Math.min(Tt,tr0),'ur');
-     [0,1].forEach(i=>{const r=Math.min(Tt,gw(gaps[i]));quarter(F,px[i]+pw,y0,r,'ur');quarter(F,px[i+1],y0,r,'ul')})}
+     [0,1].forEach(i=>{const r=T[k].f==='ald'?Tt:Math.min(Tt,gw(gaps[i]));quarter(F,px[i]+pw,y0,r,'ur');quarter(F,px[i+1],y0,r,'ul')})}
     if(cf>1.001&&T[k].f!=='dir'){const R=cf*Tt,cid='cp'+Math.random().toString(36).slice(2),cp=el('clipPath',{id:cid},svg);
       el('rect',{x:0,y:y0-Tt,width:600,height:Tt},cp);gaps.forEach((q,i)=>{if(!q.filled)el('rect',{x:px[i]+pw,y:y0-1,width:g,height:d+1},cp)});
       el('rect',{x:0,y:y0-1,width:xL,height:d},cp);el('rect',{x:xR,y:y0-1,width:600-xR,height:d},cp);
