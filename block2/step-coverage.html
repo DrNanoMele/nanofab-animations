@@ -197,6 +197,7 @@ function film(){return T[tech].col}
 // convex corner: quarter disc of the film, centred on the edge (conformal growth rounds the outer corner)
 function quarter(F,cx,cy,r,dir){if(r<0.3)return;const sx=dir==='ur'?1:-1;el('path',{d:`M${cx} ${cy} L${cx} ${cy-r} A${r} ${r} 0 0 ${sx>0?1:0} ${cx+sx*r} ${cy} Z`},F)}
 function drawTrench(k,Tt){
+  if(T[k].f==='dir')return drawTrenchEvap(k,Tt);
   const g=geomTrench(),{xl,xr,wall,bot}=trenchProfile(k,g),cf=T[k].cf,fc=film();
   $('arV').textContent=g.ar.toFixed(1);
   const pinchT=g.w/(2*cf);
@@ -248,6 +249,34 @@ function drawTrench(k,Tt){
   setV(v,c);$('tV').textContent=Tt>0?(Tt/g.w).toFixed(2)+' w':'0';
 }
 
+// evaporation: straight vertical flux, no sidewall coverage. The top film broadens slowly sideways (overhang, LR per unit thickness),
+// so the opening shrinks gradually and shadows the bottom: the bottom deposit becomes a mesa narrower than the trench.
+function drawTrenchEvap(k,Tt){
+  const g=geomTrench(),xl=g.xl=g.cx-g.w/2,xr=g.cx+g.w/2,LR=0.3,fc=film(),o=Math.min(LR*Tt,g.w/2),yb=g.y0+g.d;
+  $('arV').textContent=g.ar.toFixed(1);
+  el('path',{d:`M20 ${g.y0} H${xl} V${yb} H${xr} V${g.y0} H580 V410 H20 Z`,fill:SI,stroke:SIS,'stroke-width':1.5},svg);
+  // incoming flux: straight vertical lines from the source far below the wafer (drawn from above, wafer shown upright)
+  for(let i=0;i<17;i++){const x=g.cx-240+i*30+((g.w/2)%30);const stop=(x>xl+o&&x<xr-o)?yb-Math.min(Tt,(g.w/2-Math.abs(x-g.cx))/LR):g.y0-Tt;
+    el('line',{x1:x,y1:20,x2:x,y2:stop-2,stroke:'#e0b43c','stroke-width':1.2,'stroke-dasharray':'5 4',opacity:0.8},svg)}
+  const F=el('g',{fill:fc,stroke:'none'},svg);
+  if(Tt>0){
+    el('rect',{x:20,y:g.y0-Tt,width:xl-20,height:Tt},F);el('rect',{x:xr,y:g.y0-Tt,width:580-xr,height:Tt},F);
+    el('path',{d:`M${xl} ${g.y0} L${xl+o} ${g.y0-Tt} L${xl} ${g.y0-Tt}Z`},F);el('path',{d:`M${xr} ${g.y0} L${xr-o} ${g.y0-Tt} L${xr} ${g.y0-Tt}Z`},F);
+    let d=`M${xl} ${yb}`;for(let i=0;i<=60;i++){const x=xl+g.w*i/60,th=Math.min(Tt,Math.max(0,g.w/2-Math.abs(x-g.cx))/LR);d+=` L${x} ${yb-th}`}d+=` L${xr} ${yb}Z`;el('path',{d},F);
+    if(o>6){lab(xl+o+6,g.y0-Tt+12,'overhang','start','#b36b00');}
+  }
+  el('path',{d:`M20 ${g.y0} H${xl} V${yb} H${xr} V${g.y0} H580`,fill:'none',stroke:SIS,'stroke-width':1.5},svg);
+  lab(30,g.y0+30,'substrate');lab(30,g.y0+52,'dashed: atoms fly in straight lines','start','#b08a1c');
+  el('line',{x1:xl,y1:yb+14,x2:xr,y2:yb+14,stroke:'var(--mute)','stroke-width':1},svg);lab(g.cx,yb+30,'w','middle');
+  el('line',{x1:xr+12,y1:g.y0,x2:xr+12,y2:yb,stroke:'var(--mute)','stroke-width':1},svg);lab(xr+18,g.y0+g.d/2,'depth = '+g.ar.toFixed(1)+' w');
+  const bw=Math.max(0,g.w-2*o)/g.w;
+  meters([['Top',1],['Sidewall (min)',0],['Bottom centre',Tt>0?1:0]]);
+  let v,c;
+  if(Tt===0){v='Press ▶ Deposit or move the thickness slider.';c=''}
+  else if(o>=g.w/2){v='The overhangs met: the opening is sealed.';c='bad'}
+  else{v='Top and bottom only, sidewalls bare. The overhang narrows the opening: the bottom deposit is only '+Math.round(bw*100)+' % as wide as the trench.';c=o>0.15*g.w?'mid':'bad'}
+  setV(v,c);$('tV').textContent=Tt>0?(Tt/g.w).toFixed(2)+' w':'0';
+}
 function geomPill(){const ar=+$('ar').value;let g=90,d=ar*g;if(d>230){d=230;g=d/ar}const pw=64,W=3*pw+2*g,x0=300-W/2;return{g,d,pw,x0,y0:120,ar}}
 // film inside one gap [xl,xr] between y0 and y0+d (same model as the trench)
 function gapFill(k,F,xl,xr,y0,d,Tt){
