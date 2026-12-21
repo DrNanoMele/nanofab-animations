@@ -63,7 +63,7 @@ summary{cursor:pointer;font-weight:700}
 .fam{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 6px 6px 0;padding:4px 6px;border:1px solid var(--rule);border-radius:4px}.fam span{width:100%;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.02em}
 .aldbox{grid-column:1/-1;border-top:3px solid #2fad66;padding-top:6px}
 .aldgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}@media(max-width:860px){.aldgrid{grid-template-columns:minmax(0,1fr)}}
-#aldView,#aldTiming{border:1px solid var(--rule);background:light-dark(#fbfbfd,#1d1924);width:100%}
+#mechView,#aldView,#aldTiming{border:1px solid var(--rule);background:light-dark(#fbfbfd,#1d1924);width:100%}
 #aldStep{min-height:7.5em;font-size:17px}.eqn{display:inline-block;margin-top:6px;padding:3px 8px;background:#fff8d6;border:1px solid #c00000;font-weight:700;color:#3f2a56}
 .tech .fam button{min-width:0;padding-left:12px;padding-right:12px}
 </style>
@@ -108,6 +108,12 @@ summary{cursor:pointer;font-weight:700}
 <details><summary>3b. Lift-off with evaporation, but a single resist layer. Why bother with a bilayer?</summary><p>With straight resist walls the evaporated film touches the resist foot, and a little metal always lands on the walls (beam divergence, slightly sloped resist). The solvent has to break through it: lift-off often works for thin films, but the edges are ragged ("ears") and thick films stay stuck. A bilayer (LOR under the imaging resist) creates an undercut: a shadow where nothing lands, so the two films are clearly separate and the edges are clean. Rule of thumb: film thinner than about 1/3 of the undercut layer.</p></details>
 <details><summary>3c. Coat an array of nanopillars with a shell (core–shell nanowires, 3-D capacitors)</summary><p>Switch to Pillars. Evaporation coats only the tops and the floor. Sputtering and PECVD build thick caps ("mushrooms") that shadow the sidewalls and can close the gaps. ALD gives the same thickness all around each pillar, whatever the spacing, until the gaps fill. This is why ALD is used for gate-all-around transistors, DRAM capacitors and core–shell nanowires.</p></details>
 <details><summary>4. Why is LPCVD poly-Si chosen for the gate rather than PECVD?</summary><p>LPCVD is slow and hot (≈ 600 °C), but the reaction at the surface limits the rate, so a whole batch of wafers gets the same, dense and conformal film. Before any metal is on the wafer the thermal budget is not an issue. PECVD is kept for the end of the flow, when aluminium or copper forbids more than ≈ 400 °C.</p></details>
+</section>
+<section class="aldbox" id="mechBox" hidden>
+<h2 id="mechTitle"></h2>
+<svg id="mechView" viewBox="0 0 900 400" role="img" aria-label="Animated view of the physical mechanism inside the deposition tool"></svg>
+<p id="mechCap"></p>
+<p class="note">Schematic: sizes, speeds and numbers of atoms are not to scale. The trench above shows what this mechanism does to a real structure.</p>
 </section>
 <section class="aldbox" id="aldBox" hidden>
 <h2>Inside one ALD cycle: Al₂O₃ from TMA and water</h2>
@@ -179,7 +185,7 @@ function trenchProfile(k,g){const xl=g.cx-g.w/2,xr=g.cx+g.w/2,N=40,wall=[],bot=[
 const tMax=()=>mode==='trench'?geomTrench().w*0.72:mode==='pill'?geomPill().g*0.72:44;
 function draw(){
   const k=tech,t=T[k];svg.replaceChildren();
-  $('aldBox').hidden=t.f!=='ald';
+  $('aldBox').hidden=t.f!=='ald';if(window.__mech)window.__mech.set(k);
   $('tName').textContent=t.fam==='ALD'?'ALD (atomic layer deposition)':t.fam+' – '+t.n;$('tPrin').textContent=t.prin;
   $('data').innerHTML=t.d.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   $('choose').innerHTML=t.ch;
@@ -472,6 +478,96 @@ const ALD=(()=>{
  $('aldTen').onclick=()=>{cancelAnimationFrame(play);L+=(s>=4?1:0)+10;s=0;L--;s=4;render()};
  $('aldReset').onclick=()=>{cancelAnimationFrame(play);L=0;s=0;render()};
  render();return{render}})();
+// ===== Physical mechanism inside the tool (evaporation, sputtering, PECVD, LPCVD) =====
+const MECH=(()=>{
+ const V=$('mechView'),R=Math.random,PUR='#3f2a56';
+ let k=null,P=[],film=[],tick=0,raf=null;
+ const t_=(g,x,y,s,o={})=>{const e=el('text',{x,y,'paint-order':'stroke',stroke:o.fill==='#fff'?'none':'#f4f2f8','stroke-width':4,'stroke-linejoin':'round','font-size':o.size||15,fill:o.fill||PUR,'text-anchor':o.anchor||'start','font-weight':o.bold?700:400},g);e.textContent=s;return e};
+ const arr=(g,x1,y1,x2,y2,c,w=2.5)=>{el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':w},g);const a=Math.atan2(y2-y1,x2-x1);el('path',{d:`M${x2} ${y2} l${-10*Math.cos(a-0.45)} ${-10*Math.sin(a-0.45)} l${10*Math.cos(a-0.45)-10*Math.cos(a+0.45)} ${10*Math.sin(a-0.45)-10*Math.sin(a+0.45)}Z`,fill:c},g)};
+ const chamber=g=>el('rect',{x:40,y:14,width:820,height:372,rx:26,fill:'#f4f2f8',stroke:PUR,'stroke-width':3},g);
+ const cosAng=n=>{const u=R();return Math.acos(Math.pow(u,1/(n+1)))*(R()<0.5?-1:1)};
+ const D={
+ evap:{title:'Inside an e-beam evaporator',cap:'High vacuum (< 10⁻⁶ mbar): an atom travels metres before it meets a gas molecule. Atoms leave the hot source and fly in straight lines to the wafers, facing down above it. Only surfaces that "see" the source get coated: no sidewalls, perfect for lift-off.',
+  W:[[250,370],[390,510],[530,650]],
+  step(){if(R()<0.9)for(let i=0;i<2;i++){const a=cosAng(2)*0.9;P.push({x:450+(R()-0.5)*30,y:318,vx:Math.sin(a)*4,vy:-Math.cos(a)*4,c:'#e0b43c'})}
+   P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.y<=74){p.dead=true;this.W.forEach(([a,b],j)=>{if(p.x>a&&p.x<b)film[j]=(film[j]||0)+1})}if(p.x<48||p.x>852)p.dead=true})},
+  draw(g){chamber(g);el('rect',{x:230,y:46,width:440,height:16,fill:'#8b9199'},g);t_(g,450,40,'wafer holder (rotating dome in real tools)',{anchor:'middle',size:14,fill:'#595959'});
+   this.W.forEach(([a,b],j)=>{el('rect',{x:a,y:62,width:b-a,height:7,fill:'#4d5468'},g);const h=Math.min(8,(film[j]||0)/60);el('rect',{x:a,y:69,width:b-a,height:h,fill:'#e0b43c'},g)});
+   t_(g,672,82,'wafers facing down',{size:14});
+   el('path',{d:'M405 312 L415 352 L485 352 L495 312 Z',fill:'#b87333'},g);const gl=0.6+0.4*Math.sin(tick/6);el('ellipse',{cx:450,cy:314,rx:45,ry:8,fill:'#ffcf4a',opacity:gl},g);el('ellipse',{cx:450,cy:314,rx:34,ry:6,fill:'#e0b43c'},g);
+   t_(g,500,345,'crucible: Au, Ti, Al…',{size:14});t_(g,500,363,'molten, ≈ 1500 °C',{size:13,fill:'#595959'});
+   // e-beam: filament bottom-left, beam bent 270° by a magnet onto the crucible
+   el('rect',{x:300,y:352,width:30,height:12,fill:'#595959'},g);t_(g,250,382,'filament + magnet: e-beam ≈ 10 kV',{size:13,fill:'#0070c0'});
+   const bz=u=>{const x0=315,y0=352,x1=250,y1=230,x2=420,y2=210,x3=445,y3=310,m=1-u;return[m*m*m*x0+3*m*m*u*x1+3*m*u*u*x2+u*u*u*x3,m*m*m*y0+3*m*m*u*y1+3*m*u*u*y2+u*u*u*y3]};
+   let d='';for(let i=0;i<=30;i++){const[x,y]=bz(i/30);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}el('path',{d,fill:'none',stroke:'#0070c0','stroke-width':2,opacity:0.5},g);
+   for(let i=0;i<6;i++){const[x,y]=bz(((tick/60)+i/6)%1);el('circle',{cx:x,cy:y,r:3,fill:'#0070c0'},g)}
+   el('path',{d:'M560 120 L640 100',stroke:'#3a3a3a','stroke-width':6},g);t_(g,646,104,'shutter (open)',{size:13,fill:'#595959'});
+   t_(g,60,120,'high vacuum < 10⁻⁶ mbar',{size:16,bold:true});t_(g,60,140,'straight flights, no collisions',{size:14});
+   arr(g,800,300,800,360,'#595959');t_(g,792,296,'to pump',{size:13,anchor:'end',fill:'#595959'});
+   P.forEach(p=>el('circle',{cx:p.x,cy:p.y,r:3.2,fill:p.c},g))}},
+ sput:{title:'Inside a magnetron sputtering tool',cap:'Argon at a few mTorr is turned into a plasma. Ar⁺ ions are pulled onto the target (cathode, ≈ −400 V) and knock its atoms out. These atoms collide with the gas on their way, so they reach the wafer from many angles: better step coverage than evaporation, but overhangs on top corners.',
+  W:[300,600],
+  step(){const lobes=[380,520];if(R()<0.55){const lx=lobes[R()<0.5?0:1];P.push({t:'ion',x:lx+(R()-0.5)*60,y:110+R()*25,vx:0,vy:-0.5})}
+   P.forEach(p=>{if(p.t==='ion'){p.vy-=0.35;p.y+=p.vy;if(p.y<=84){p.dead=true;P.push({t:'flash',x:p.x,y:84,l:6});const n=R()<0.7?1:2;for(let i=0;i<n;i++){const a=cosAng(1);P.push({t:'at',x:p.x,y:86,vx:Math.sin(a)*2.6,vy:Math.cos(a)*2.6})}}}
+    else if(p.t==='at'){if(R()<0.04){const a=Math.atan2(p.vy,p.vx)+(R()-0.5)*2.2,v=2.6;p.vx=Math.cos(a)*v;p.vy=Math.abs(Math.sin(a))*v*0.9+0.4}p.x+=p.vx;p.y+=p.vy;
+     if(p.y>=320){p.dead=true;if(p.x>this.W[0]&&p.x<this.W[1])film[Math.floor((p.x-this.W[0])/30)]=(film[Math.floor((p.x-this.W[0])/30)]||0)+1}if(p.x<48||p.x>852||p.y<80)p.dead=true}
+    else if(p.t==='flash'){if(--p.l<=0)p.dead=true}})},
+  draw(g){chamber(g);
+   [[310,'#c00000'],[380,'#0070c0'],[450,'#c00000'],[520,'#0070c0'],[590,'#c00000']].forEach(([x,c])=>el('rect',{x:x-12,y:24,width:24,height:20,fill:c},g));t_(g,620,38,'magnets: trap electrons near the target',{size:13,fill:'#595959'});
+   el('rect',{x:280,y:44,width:340,height:16,fill:'#b87333'},g);el('rect',{x:290,y:60,width:320,height:22,fill:'#6d7680'},g);t_(g,450,76,'target (cathode, ≈ −400 V)',{anchor:'middle',size:14,fill:'#fff',bold:true});
+   const gl=0.45+0.15*Math.sin(tick/7);[380,520].forEach(x=>{el('ellipse',{cx:x,cy:118,rx:70,ry:34,fill:'#d58cff',opacity:gl},g);el('ellipse',{cx:x,cy:112,rx:40,ry:18,fill:'#eac4ff',opacity:gl},g)});
+   t_(g,60,112,'Ar plasma, 1–10 mTorr',{size:16,bold:true});t_(g,60,132,'glow = excited Ar',{size:14,fill:'#595959'});
+   for(let i=0;i<18;i++){const x=70+((i*137+tick*0.6*(i%3+1))%760),y=150+((i*53)%150);el('circle',{cx:x,cy:y,r:2.2,fill:'#b8b8c8'},g)}
+   for(let i=0;i<6;i++){const a=tick/5+i,cx=i<3?380:520;el('circle',{cx:cx+Math.cos(a+i)*45,cy:116+Math.sin(a+i)*14,r:2,fill:'#0070c0'},g)}
+   el('rect',{x:280,y:336,width:340,height:16,fill:'#8b9199'},g);el('rect',{x:this.W[0],y:328,width:this.W[1]-this.W[0],height:8,fill:'#4d5468'},g);
+   for(let j=0;j<10;j++){const h=Math.min(10,(film[j]||0)/2.5);el('rect',{x:this.W[0]+j*30,y:328-h,width:30,height:h,fill:'#9aa3ad'},g)}
+   t_(g,450,372,'wafer (anode, grounded)',{anchor:'middle',size:14});
+   t_(g,640,170,'Ar⁺ accelerated onto the target',{size:14,fill:'#c00000'});t_(g,640,190,'≈ 1 target atom knocked out per ion',{size:14,fill:'#c00000'});
+   t_(g,640,250,'atoms scatter on Ar:',{size:14,fill:'#4a4f5a'});t_(g,640,270,'they arrive from many angles',{size:14,fill:'#4a4f5a'});
+   P.forEach(p=>{if(p.t==='ion'){el('circle',{cx:p.x,cy:p.y,r:4,fill:'#c00000'},g);t_(g,p.x+4,p.y-3,'+',{size:11,fill:'#c00000',bold:true})}else if(p.t==='at')el('circle',{cx:p.x,cy:p.y,r:3.4,fill:'#4a4f5a'},g);else el('circle',{cx:p.x,cy:p.y,r:9-p.l,fill:'none',stroke:'#ffd400','stroke-width':2},g)})}},
+ pecvd:{title:'Inside a PECVD reactor',cap:'The precursor gases enter through a showerhead. An RF plasma (13.56 MHz) breaks the molecules into reactive radicals, so the film can grow at 200–400 °C instead of 700 °C. The price: hydrogen in the film, lower density, and only moderate conformality.',
+  W:[280,620],
+  step(){if(R()<0.35){const x=290+Math.floor(R()*11)*30;P.push({t:R()<0.5?'sih4':'n2o',x,y:94,vx:(R()-0.5)*0.4,vy:1.1})}
+   P.forEach(p=>{if(R()<0.05)p.vx+=(R()-0.5)*0.6;p.x+=p.vx;p.y+=p.vy;
+    if((p.t==='sih4'||p.t==='n2o')&&p.y>120&&R()<0.025){p.rad=true;P.push({t:'h',x:p.x,y:p.y,vx:(R()-0.5)*3,vy:(R()-0.5)*3,l:80})}
+    if(p.t==='h'){if(--p.l<=0)p.dead=true}
+    if(p.y>=300&&p.t!=='h'){p.dead=true;if(p.rad&&p.x>this.W[0]&&p.x<this.W[1]){const j=Math.floor((p.x-this.W[0])/34);film[j]=(film[j]||0)+1}}
+    if(p.x<48||p.x>852)p.dead=true})},
+  draw(g){chamber(g);t_(g,450,40,'SiH₄ + N₂O (or NH₃) in',{anchor:'middle',size:15,bold:true});arr(g,450,46,450,62,PUR);
+   el('rect',{x:260,y:64,width:380,height:26,fill:'#9aa3ad'},g);for(let i=0;i<11;i++)el('rect',{x:288+i*30,y:86,width:4,height:4,fill:'#f4f2f8'},g);
+   t_(g,650,82,'showerhead = RF electrode',{size:14});t_(g,650,100,'13.56 MHz',{size:13,fill:'#595959'});
+   const gl=0.3+0.1*Math.sin(tick/8);el('rect',{x:262,y:96,width:376,height:196,fill:'#d58cff',opacity:gl},g);t_(g,60,180,'plasma: electrons',{size:15,bold:true});t_(g,60,200,'break the molecules',{size:15,bold:true});t_(g,60,220,'into radicals',{size:15,bold:true});
+   el('rect',{x:260,y:308,width:380,height:22,fill:'#ff9b80'},g);t_(g,450,324,'heated electrode 200–400 °C',{anchor:'middle',size:13,fill:'#3f2a56'});
+   el('rect',{x:this.W[0],y:300,width:this.W[1]-this.W[0],height:8,fill:'#4d5468'},g);for(let j=0;j<10;j++){const h=Math.min(10,(film[j]||0)/1.5);el('rect',{x:this.W[0]+j*34,y:300-h,width:34,height:h,fill:'#7fc8d0'},g)}
+   t_(g,650,296,'wafer: SiO₂ or SiNₓ grows',{size:14});arr(g,800,300,800,360,'#595959');t_(g,792,372,'H₂, N₂ pumped',{size:13,anchor:'end',fill:'#595959'});
+   P.forEach(p=>{if(p.t==='h'){el('circle',{cx:p.x,cy:p.y,r:2,fill:'#9e9e9e'},g);return}const c=p.t==='sih4'?'#2fad66':'#0070c0';
+    if(p.rad)el('circle',{cx:p.x,cy:p.y,r:7,fill:'none',stroke:'#ffd400','stroke-width':2},g);el('circle',{cx:p.x,cy:p.y,r:4,fill:c},g);if(!p.rad&&p.t==='sih4')[0,1,2,3].forEach(i=>el('circle',{cx:p.x+6*Math.cos(i*1.57+0.78),cy:p.y+6*Math.sin(i*1.57+0.78),r:1.8,fill:'#9e9e9e'},g))});
+   [['#2fad66','SiH₄'],['#0070c0','N₂O'],['#ffd400','radical (ring)']].forEach(([c,l],i)=>{el('circle',{cx:70,cy:290+i*22,r:5,fill:i<2?c:'none',stroke:c,'stroke-width':2},g);t_(g,82,295+i*22,l,{size:13})})}},
+ lpcvd:{title:'Inside an LPCVD furnace',cap:'A quartz tube heated from outside (hot wall, 550–800 °C) holds 100+ wafers standing in a boat. At 0.1–1 Torr the gas diffuses quickly between the wafers. The reaction on the hot surface is the slow step, so every wafer and every surface gets the same dense, conformal film.',
+  N:12,
+  step(){if(R()<0.7)P.push({t:'m',x:100,y:150+R()*130,vx:1.3,vy:0});
+   P.forEach(p=>{p.vy+=(R()-0.5)*0.9;p.vy*=0.85;p.vx+=(R()-0.5)*0.5;p.vx=Math.max(0.2,Math.min(2.4,p.vx));p.x+=p.vx;p.y+=p.vy;if(p.y<136||p.y>284)p.vy*=-1,p.y=Math.max(136,Math.min(284,p.y));
+    if(p.t==='m'){for(let i=0;i<this.N;i++){const wx=200+i*44;if(Math.abs(p.x-wx)<5&&R()<0.015){p.dead=true;film[i]=(film[i]||0)+1;for(let h=0;h<1;h++)P.push({t:'h2',x:p.x,y:p.y,vx:1.6,vy:(R()-0.5)*2});break}}}
+    if(p.x>812)p.dead=true})},
+  draw(g){el('rect',{x:84,y:128,width:740,height:164,rx:24,fill:'#f7f7fb',stroke:'#9aa3ad','stroke-width':3},g);
+   for(let i=0;i<22;i++){const x=110+i*32;[112,300].forEach(y=>el('path',{d:`M${x} ${y} q8 -10 16 0 q8 10 16 0`,fill:'none',stroke:'#ff6140','stroke-width':3},g))}
+   t_(g,450,92,'resistive heaters: hot wall, 550–800 °C',{anchor:'middle',size:15,bold:true,fill:'#c0392b'});
+   el('rect',{x:180,y:282,width:520,height:8,fill:'#d9c8a0'},g);
+   for(let i=0;i<this.N;i++){const x=200+i*44,h=Math.min(5,(film[i]||0)/8);el('rect',{x:x-2-h,y:140,width:4+2*h,height:142,fill:'#c9a0dc'},g);el('rect',{x:x-2,y:140,width:4,height:142,fill:'#4d5468'},g)}
+   t_(g,450,330,'quartz boat: 100+ wafers per run (12 drawn)',{anchor:'middle',size:14});
+   arr(g,46,210,90,210,PUR,3);t_(g,46,196,'SiH₄',{size:15,bold:true});t_(g,46,240,'0.1–1 Torr',{size:13,fill:'#595959'});
+   arr(g,820,210,862,210,'#595959',3);t_(g,858,196,'pump',{size:13,anchor:'end',fill:'#595959'});
+   t_(g,450,360,'on every hot surface: SiH₄ → Si + 2 H₂ (the surface reaction is the slow step)',{anchor:'middle',size:15,fill:PUR,bold:true});
+   P.forEach(p=>{if(p.t==='m'){el('circle',{cx:p.x,cy:p.y,r:3.6,fill:'#2fad66'},g)}else{el('circle',{cx:p.x-2,cy:p.y,r:2,fill:'#9e9e9e'},g);el('circle',{cx:p.x+2,cy:p.y,r:2,fill:'#9e9e9e'},g)}});
+   [['#2fad66','SiH₄'],['#9e9e9e','H₂']].forEach(([c,l],i)=>{el('circle',{cx:60+i*80,cy:30,r:5,fill:c},g);t_(g,72+i*80,35,l,{size:13})});
+   t_(g,580,34,'poly-Si film grows on both faces',{size:14,fill:'#7030a0'})}}
+ };
+ function loop(){const d=D[k];if(!d){raf=null;return}tick++;d.step();P=P.filter(p=>!p.dead).slice(-500);
+  if(film.some(f=>f>(k==='lpcvd'?45:k==='sput'?30:k==='pecvd'?18:500))){film=[]}
+  V.replaceChildren();d.draw(el('g',{},V));raf=requestAnimationFrame(loop)}
+ function set(nk){if(nk===k)return;k=nk;P=[];film=[];const d=D[k];$('mechBox').hidden=!d;if(!d)return;$('mechTitle').textContent=d.title;$('mechCap').textContent=d.cap;if(!raf)raf=requestAnimationFrame(loop)}
+ return{set}})();
+window.__mech=MECH;MECH.set(tech);
 
 }
 </script>
