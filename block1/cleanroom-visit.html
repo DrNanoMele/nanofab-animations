@@ -235,7 +235,6 @@ function show(id,push=true){
     :(T.twinTxt?`<div class="twin"><b>In the ${other}:</b> ${T.twinTxt}</div>`:"");
   $("#card").innerHTML=`<div class="ph">${ph}</div>${thumbs}<p class="credit" id="credit">${P?P[0].credit:""}</p>
   <h2><span>${k+1}</span>${T.t}</h2>
-  <div class="tags"><span class="tag">MOSFET flow: ${T.step}</span></div>
   <p>${T.what}</p>${T.c?`<p class="cost"><b>Cost (order of magnitude):</b> ${T.c}</p>`:""}<p class="look"><b>Look for:</b> ${T.look}</p>${twin}
   <div class="row"><button class="nav" id="prev"${k==0?" disabled":""}>← Previous</button><button class="nav main" id="next"${k==list.length-1?" disabled":""}>Next →</button><span class="count">${k+1} / ${list.length}</span></div>`;
   $("#prev").onclick=()=>show(list[k-1]);$("#next").onclick=()=>show(list[k+1]);
