@@ -196,6 +196,9 @@ function draw(){
   $('choose').innerHTML=t.ch;
   $('arRow').hidden=mode==='lift';$('resRow').hidden=mode!=='lift';$('strip').hidden=mode!=='lift';$('arL').textContent=mode==='pill'?'Aspect ratio of the gaps (height/gap)':'Aspect ratio (depth/width)';
   const frac=+$('t').value/1000,Tt=frac*tMax();
+  if(k==='mbe'&&mode==='lift'){const box=el('rect',{x:60,y:90,width:480,height:230,fill:'#fff',stroke:'#c00000','stroke-width':2},svg);
+    [['No epitaxy on a resist',22,'#c00000',true],['Epitaxy needs a single crystal underneath to copy.',16],['A resist is amorphous: nothing to copy.',16],['It would also outgas and burn in the',16],['ultra-high vacuum at 400–700 °C.',16],['For lift-off, use evaporation.',16,'#2fad66',true]].forEach(([t,sz,c,b],i)=>{const e=el('text',{x:300,y:135+i*32,'font-size':sz,'text-anchor':'middle',fill:c||'#3f2a56','font-weight':b?700:400},svg);e.textContent=t});
+    meters([]);setV('Not possible: epitaxy needs a crystal, not a resist.','bad');$('tV').textContent='–';return}
   if(mode==='trench')drawTrench(k,Tt);else if(mode==='pill')drawPill(k,Tt);else if(resist==='single')drawSingle(k,Tt);else drawLift(k,Tt);
 }
 function film(){return T[tech].col}
