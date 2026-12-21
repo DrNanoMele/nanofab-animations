@@ -61,6 +61,10 @@ summary{cursor:pointer;font-weight:700}
 .meter{display:grid;grid-template-columns:10em minmax(0,1fr) 4.2em;gap:4px 10px;align-items:center;font-size:16px}
 .bar{height:14px;background:var(--rule);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:#00919b}
 .fam{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 6px 6px 0;padding:4px 6px;border:1px solid var(--rule);border-radius:4px}.fam span{width:100%;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.aldbox{grid-column:1/-1;border-top:3px solid #2fad66;padding-top:6px}
+.aldgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}@media(max-width:860px){.aldgrid{grid-template-columns:minmax(0,1fr)}}
+#aldView,#aldTiming{border:1px solid var(--rule);background:light-dark(#fbfbfd,#1d1924);width:100%}
+#aldStep{min-height:7.5em;font-size:17px}.eqn{display:inline-block;margin-top:6px;padding:3px 8px;background:#fff8d6;border:1px solid #c00000;font-weight:700;color:#3f2a56}
 .tech .fam button{min-width:0;padding-left:12px;padding-right:12px}
 </style>
 </head>
@@ -104,6 +108,21 @@ summary{cursor:pointer;font-weight:700}
 <details><summary>3b. Lift-off with evaporation, but a single resist layer. Why bother with a bilayer?</summary><p>With straight resist walls the evaporated film touches the resist foot, and a little metal always lands on the walls (beam divergence, slightly sloped resist). The solvent has to break through it: lift-off often works for thin films, but the edges are ragged ("ears") and thick films stay stuck. A bilayer (LOR under the imaging resist) creates an undercut: a shadow where nothing lands, so the two films are clearly separate and the edges are clean. Rule of thumb: film thinner than about 1/3 of the undercut layer.</p></details>
 <details><summary>3c. Coat an array of nanopillars with a shell (core–shell nanowires, 3-D capacitors)</summary><p>Switch to Pillars. Evaporation coats only the tops and the floor. Sputtering and PECVD build thick caps ("mushrooms") that shadow the sidewalls and can close the gaps. ALD gives the same thickness all around each pillar, whatever the spacing, until the gaps fill. This is why ALD is used for gate-all-around transistors, DRAM capacitors and core–shell nanowires.</p></details>
 <details><summary>4. Why is LPCVD poly-Si chosen for the gate rather than PECVD?</summary><p>LPCVD is slow and hot (≈ 600 °C), but the reaction at the surface limits the rate, so a whole batch of wafers gets the same, dense and conformal film. Before any metal is on the wafer the thermal budget is not an issue. PECVD is kept for the end of the flow, when aluminium or copper forbids more than ≈ 400 °C.</p></details>
+</section>
+<section class="aldbox" id="aldBox" hidden>
+<h2>Inside one ALD cycle: Al₂O₃ from TMA and water</h2>
+<p>The trench above shows the result: the same thickness everywhere, the best step coverage of all techniques. Here is why. Zoom on the surface: each precursor reacts only with the groups left by the other one, then stops.</p>
+<div class="aldgrid"><div>
+<svg id="aldView" viewBox="0 0 600 370" role="img" aria-label="Molecular view of one ALD cycle: TMA pulse, purge, water pulse, purge"></svg>
+<div class="row"><button id="aldPlay" class="act">▶ Run one cycle</button><button id="aldStepB">Next step ▸</button><button id="aldTen">+10 cycles</button><button id="aldReset">Reset</button></div>
+</div><div>
+<p id="aldStep"></p>
+<svg id="aldTiming" viewBox="0 0 600 100" role="img" aria-label="Valve timing of one cycle"></svg>
+<p id="aldN"></p>
+<div class="k"><b>Why ALD wins on step coverage.</b> Each half-reaction is self-limiting: once every site of the surface has reacted, the extra molecules bounce off. Give the gas enough time to reach the bottom of the trench and the bottom gets exactly the same layer as the top. The price is speed: ≈ 1.1 Å per cycle, a few seconds per cycle, so ≈ 10 nm takes about 100 cycles.<br>
+Overall: <span class="eqn">2 Al(CH₃)₃ + 3 H₂O → Al₂O₃ + 6 CH₄</span><br>
+<small>Typical thermal ALD at 150–300 °C, growth per cycle ≈ 1.1 Å, less than one full Al₂O₃ monolayer because the bulky CH₃ groups hide some –OH sites (S. M. George, Chem. Rev. 110, 111 (2010)). Pulse and purge times depend on the reactor.</small></div>
+</div></div>
 </section>
 </main>
 <div class="foot"><p class="note">Typical values from Plummer, Deal &amp; Griffin, <i>Silicon VLSI Technology</i> (2000); S. M. George, <i>Chem. Rev.</i> 110, 111 (2010); M. Ohring, <i>Materials Science of Thin Films</i> (2002). Orders of magnitude, they depend on the tool and the material.</p></div>
@@ -160,6 +179,7 @@ function trenchProfile(k,g){const xl=g.cx-g.w/2,xr=g.cx+g.w/2,N=40,wall=[],bot=[
 const tMax=()=>mode==='trench'?geomTrench().w*0.72:mode==='pill'?geomPill().g*0.72:44;
 function draw(){
   const k=tech,t=T[k];svg.replaceChildren();
+  $('aldBox').hidden=t.f!=='ald';
   $('tName').textContent=t.fam==='ALD'?'ALD (atomic layer deposition)':t.fam+' – '+t.n;$('tPrin').textContent=t.prin;
   $('data').innerHTML=t.d.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   $('choose').innerHTML=t.ch;
@@ -366,6 +386,93 @@ $('mTrench').onclick=()=>setMode('trench');$('mPill').onclick=()=>setMode('pill'
 const setRes=r=>{resist=r;stripped=false;$('rSingle').setAttribute('aria-pressed',r==='single');$('rBi').setAttribute('aria-pressed',r==='bi');$('t').value=0;draw()};
 $('rSingle').onclick=()=>setRes('single');$('rBi').onclick=()=>setRes('bi');
 draw();
+// ===== ALD cycle zoom (TMA / H2O), shown when ALD is selected =====
+const ALD=(()=>{
+ const V=$('aldView'),TD=$('aldTiming');
+ const COL={O:'#f2d33c',H:'#4fc3f7',Al:'#8648aa',C:'#c62828',Si:'#9aa3ad'};
+ const R={O:10,H:5.5,Al:14,C:9};
+ const ease=u=>u*u*(3-2*u),cl1=u=>Math.max(0,Math.min(1,u)),lerp=(a,b,u)=>a+(b-a)*u;
+ let L=0,s=0,play=null;
+ const NS6=[0,1,2,3,4,5],X=i=>70+i*92,BAND=20;
+ const atom=(g,x,y,e,lab=true)=>{el('circle',{cx:x,cy:y,r:R[e],fill:COL[e],stroke:'#00000033'},g);if(lab&&e!=='H'){const t=el('text',{x,y:y+4,'font-size':e==='Al'?12:10,'text-anchor':'middle',fill:e==='O'?'#3f2a56':'#fff','font-weight':700},g);t.textContent=e}};
+ const bond=(g,x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'#7b8794','stroke-width':2},g);
+ const pol=(x,y,a,d)=>[x+d*Math.cos(a*Math.PI/180),y+d*Math.sin(a*Math.PI/180)];
+ // methyl: C at (x,y) pointing away along angle a (deg, screen coords)
+ const methyl=(g,x,y,a,nH=3)=>{const hs=nH===4?[a,a+90,a+180,a-90]:[a,a+70,a-70];hs.forEach(h=>{const[p,q]=pol(x,y,h,13);bond(g,x,y,p,q);atom(g,p,q,'H')});atom(g,x,y,'C')};
+ const ch4=(g,x,y)=>methyl(g,x,y,-90,4);
+ const water=(g,x,y)=>{[-150,-30].forEach(h=>{const[p,q]=pol(x,y,h,13);bond(g,x,y,p,q);atom(g,p,q,'H')});atom(g,x,y,'O')};
+ const tma=(g,x,y,ang)=>{[70,-30,-150].forEach(a=>{const[p,q]=pol(x,y,a+ang,24);bond(g,x,y,p,q);methyl(g,p,q,a+ang)});atom(g,x,y,'Al')};
+ function render(){
+  V.replaceChildren();const g=el('g',{},V);
+  const pA=cl1(s),p1=cl1(s-1),pB=cl1(s-2),p2=cl1(s-3),sweep=u=>u*720;
+  const nb=Math.min(L,4),ys=300-nb*BAND;
+  el('rect',{x:0,y:300,width:600,height:40,fill:'#8b9199'},g);
+  const st=el('text',{x:12,y:326,'font-size':13,fill:'#fff'},g);st.textContent='substrate (Si with native oxide)';
+  for(let b=0;b<nb;b++){const y=300-(b+1)*BAND;el('rect',{x:0,y,width:600,height:BAND,fill:b%2?'#d9d2ee':'#e6e0f4',stroke:'#b4a7d6'},g);
+   for(let i=0;i<10;i++){el('circle',{cx:30+i*46,cy:y+BAND/2,r:5,fill:i%2?COL.O:COL.Al},g)}
+   const t=el('text',{x:592,y:y+14,'font-size':11,'text-anchor':'end',fill:'#3f2a56'},g);t.textContent='Al₂O₃ cycle '+(L-nb+b+1)+' · ≈ 1.1 Å'}
+  // purge arrows
+  const purging=(s>1&&s<2)||(s>3&&s<4);
+  if(purging){const u=s>3?p2:p1;for(let k=0;k<3;k++){const x=((u*900+k*220)%660)-40,y=70+k*50;el('path',{d:`M${x} ${y} h50 l-10 -7 m10 7 l-10 7`,stroke:'#0070c0','stroke-width':3,fill:'none',opacity:0.6},g)}
+   const t=el('text',{x:300,y:24,'font-size':16,'text-anchor':'middle',fill:'#0070c0','font-weight':700},g);t.textContent='N₂ purge → everything that is not bonded is pumped away'}
+  NS6.forEach(i=>{const x=X(i);
+   // surface O
+   bond(g,x,ys,x,ys-14);atom(g,x,ys-14,'O');
+   // ---- phase A: TMA arrives, eats the H of –OH, releases CH4
+   const t0=0.04+0.08*i,a=ease(cl1((pA-t0)/0.3)),r=cl1((pA-t0-0.3)/0.12);
+   const Hx=x+11,Hy=ys-27;
+   if(s===0||a===0){bond(g,x,ys-14,Hx,Hy);atom(g,Hx,Hy,'H')}
+   const AlX=lerp(x+(i%2?60:-60),x,a),AlY=r>0?lerp(ys-52,ys-40,r):lerp(-40,ys-52,a);
+   // Al with its two remaining methyls (or ligands after phase B)
+   const L1=[pol(AlX,AlY,-150,24),pol(AlX,AlY,-30,24)];
+   if(a>0&&r<1){// intact TMA (3rd methyl down-right)
+    if(r===0){tma(g,AlX,AlY,0);bond(g,x,ys-14,Hx,Hy);atom(g,Hx,Hy,'H')}
+    else{bond(g,x,ys-14,AlX,AlY);L1.forEach(([p,q],m)=>{bond(g,AlX,AlY,p,q);methyl(g,p,q,m?-30:-150)});atom(g,AlX,AlY,'Al');
+     const cx=lerp(AlX+8,x+40,r),cy=lerp(AlY+22,ys-70,r);ch4(g,cx,cy)}}
+   if(r>=1){bond(g,x,ys-14,AlX,AlY);
+    L1.forEach(([p,q],m)=>{bond(g,AlX,AlY,p,q);
+     // ---- phase B: H2O replaces each CH3 by OH
+     const k=2*i+m,tb=0.03+0.045*k,b=ease(cl1((pB-tb)/0.25)),rr=cl1((pB-tb-0.25)/0.12),side=m?1:-1;
+     if(rr>=1||(s>=2&&rr>0)){const op=[p+side*0,q];atom(g,op[0],op[1],'O');const[hx,hy]=pol(op[0],op[1],m?-60:-120,13);bond(g,op[0],op[1],hx,hy);atom(g,hx,hy,'H')}
+     else methyl(g,p,q,m?-30:-150);
+     if(b>0&&rr<1){const wx=lerp(p+side*50,p+side*14,b),wy=lerp(-30,q-20,b);if(rr===0)water(g,wx,wy)}
+     // CH4 released in B
+     if(rr>0){const u=cl1((pB-tb-0.25)/0.35),cx=lerp(p,p+side*30,u)+sweep(p2),cy=lerp(q-6,60+(k%4)*22,u);if(cx<640)ch4(g,cx,cy)}
+    });atom(g,AlX,AlY,'Al')}
+   // CH4 released in A, then swept by purge 1
+   if(r>=1){const u=cl1((pA-t0-0.42)/0.4),cx=lerp(x+40,x+30+(i%2)*20,u)+sweep(p1),cy=lerp(ys-70,50+(i%3)*30,u);if(cx<640&&p1<1)ch4(g,cx,cy)}
+  });
+  // self-limiting: one extra TMA bounces off a saturated surface, one extra H2O too
+  if(pA>0.72&&p1<1){const u=cl1((pA-0.72)/0.28),y=u<0.5?lerp(-40,ys-110,u*2):lerp(ys-110,40,(u-0.5)*2);tma(g,lerp(320,360,u)+sweep(p1),y,40);
+   if(s<1.05){const t=el('text',{x:300,y:24,'font-size':15,'text-anchor':'middle',fill:'#c00000','font-weight':700},g);t.textContent='no free –OH left: extra TMA cannot react (self-limiting)'}}
+  if(pB>0.75&&p2<1){const u=cl1((pB-0.75)/0.25),y=u<0.5?lerp(-30,ys-110,u*2):lerp(ys-110,40,(u-0.5)*2);water(g,lerp(240,280,u)+sweep(p2),y);
+   if(s<3.05){const t=el('text',{x:300,y:24,'font-size':15,'text-anchor':'middle',fill:'#c00000','font-weight':700},g);t.textContent='no CH₃ left: extra H₂O cannot react (self-limiting)'}}
+  // legend
+  [['O','O'],['H','H'],['Al','Al'],['C','C']].forEach(([e],j)=>{const x=24+j*52;el('circle',{cx:x,cy:356,r:7,fill:COL[e]},g);const t=el('text',{x:x+11,y:361,'font-size':13,fill:'#3f2a56'},g);t.textContent=e});
+  const t=el('text',{x:590,y:361,'font-size':12,'text-anchor':'end',fill:'#595959'},g);t.textContent='zoom on a flat part of the surface · atoms not to scale';
+  // text panel
+  const ph=s<=0?-1:Math.min(3,Math.floor(s-1e-9));
+  const P=[['1 · TMA pulse','Trimethylaluminium Al(CH₃)₃ reacts with every surface –OH: the Al bonds to the O, one CH₃ takes the H and leaves as methane.','‖–OH + Al(CH₃)₃ → ‖–O–Al(CH₃)₂ + CH₄↑'],
+   ['2 · Purge (N₂)','Unreacted TMA and CH₄ are pumped away. If some TMA stayed in the gas it would meet the water in the gas phase: that is CVD, with particles and no conformality.',''],
+   ['3 · H₂O pulse','Each water molecule replaces a CH₃ by an –OH and releases another CH₄. Each Al is now bound to O atoms only: one more layer of Al₂O₃ has grown.','‖–Al–CH₃ + H₂O → ‖–Al–OH + CH₄↑'],
+   ['4 · Purge (N₂)','Excess H₂O and CH₄ are pumped away. The surface is covered with –OH again: exactly the starting point, one layer higher.','']];
+  $('aldStep').innerHTML=ph<0?'<b>Start: a surface covered with –OH groups</b><br>Press ▶ to run one cycle, or step through it.':`<b>${P[ph][0]}</b><br>${P[ph][1]}${P[ph][2]?'<br><span class="eqn">'+P[ph][2]+'</span>':''}`;
+  const n=L+(s>=4?1:0);$('aldN').innerHTML=`Cycles done: <b>${n}</b> · thickness = cycles × GPC ≈ ${n} × 0.11 nm = <b>${(n*0.11).toFixed(2)} nm</b>`;
+  // timing diagram
+  TD.replaceChildren();const x0=110,w=460,seg=w/4,row=(y,lab,on)=>{const tt=el('text',{x:x0-8,y:y+4,'font-size':13,'text-anchor':'end',fill:'#3f2a56','font-weight':700},TD);tt.textContent=lab;
+   let d=`M${x0} ${y+8}`;[0,1,2,3].forEach(k=>{const a=x0+k*seg;if(on===k)d+=` L${a+4} ${y+8} L${a+4} ${y-8} L${a+seg*0.35} ${y-8} L${a+seg*0.35} ${y+8}`;d+=` L${a+seg} ${y+8}`});el('path',{d,fill:'none',stroke:'#3f2a56','stroke-width':2},TD)};
+  [0,1,2,3].forEach(k=>{el('rect',{x:x0+k*seg,y:6,width:seg,height:72,fill:k%2?'#e8f1fb':'#fff3ee'},TD);const tt=el('text',{x:x0+k*seg+seg/2,y:92,'font-size':12,'text-anchor':'middle',fill:'#595959'},TD);tt.textContent=['TMA ≈ 0.05 s','purge ≈ 5 s','H₂O ≈ 0.05 s','purge ≈ 5 s'][k]});
+  row(26,'TMA valve',0);row(58,'H₂O valve',2);
+  const cx=x0+Math.min(4,s)/4*w;el('line',{x1:cx,y1:4,x2:cx,y2:80,stroke:'#ff6140','stroke-width':3},TD);
+  const tt=el('text',{x:x0-8,y:92,'font-size':11,'text-anchor':'end',fill:'#595959'},TD);tt.textContent='not to scale';
+ }
+ function anim(to,dur){cancelAnimationFrame(play);if(s>=4){L++;s=0}const from=s,t0=performance.now();const f=()=>{const u=cl1((performance.now()-t0)/dur);s=from+(to-from)*u;render();if(u<1)play=requestAnimationFrame(f)};f()}
+ $('aldPlay').onclick=()=>anim(4,(4-(s>=4?0:s))*3200);
+ $('aldStepB').onclick=()=>{const nxt=s>=4?1:Math.floor(s+1e-6)+1;anim(nxt,3200)};
+ $('aldTen').onclick=()=>{cancelAnimationFrame(play);L+=(s>=4?1:0)+10;s=0;L--;s=4;render()};
+ $('aldReset').onclick=()=>{cancelAnimationFrame(play);L=0;s=0;render()};
+ render();return{render}})();
+
 }
 </script>
 </body>
