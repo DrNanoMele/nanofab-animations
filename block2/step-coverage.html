@@ -216,15 +216,8 @@ function drawTrench(k,Tt){
   const Ti=Math.min(Tt,pinchT);// interior frozen after pinch-off
   // substrate
   el('path',{d:`M20 ${g.y0} H${xl} V${g.y0+g.d} H${xr} V${g.y0} H580 V410 H20 Z`,fill:SI,stroke:SIS,'stroke-width':1.5},svg);
-  const sputPaths=()=>{if(k!=='sput')return;// a few scattered trajectories: collisions with Ar make the path a zigzag
-    let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
-    const wt=f=>Math.min(wall[Math.round(f*40)].t*Ti,g.w/2),open_=!closes;const tg=[[g.cx-150,g.y0-Tt],[g.cx+170,g.y0-Tt],[g.cx-60,g.y0-Tt]].concat(open_?[[xl+wt(0.18),g.y0+0.18*g.d],[xr-wt(0.3),g.y0+0.3*g.d],[g.cx,g.y0+g.d-bot[20].t*Ti],[xr-wt(0.08),g.y0+0.08*g.d]]:[]);
-    tg.forEach(([tx,ty],i)=>{const inside=ty>g.y0;const w3x=inside?g.cx:tx+(rn()-0.5)*90,w3y=Math.min(g.y0-Tt-12,g.y0-22);
-      let x=60+rn()*480,y=12,d=`M${x.toFixed(0)} ${y}`;const n=3+Math.floor(rn()*2);
-      for(let j=1;j<=n;j++){const f=j/(n+1);x=x+(w3x-x)*f*0.8+(rn()-0.5)*110;y=12+(w3y-12)*j/(n+1);d+=` L${x.toFixed(0)} ${y.toFixed(0)}`}
-      d+=` L${w3x} ${w3y}`+(inside?` L${g.cx} ${g.y0}`:'')+` L${tx} ${ty}`;el('path',{d,fill:'none',stroke:'#4a4f5a','stroke-width':1.3,'stroke-dasharray':'5 4',opacity:0.75},svg);
-      el('circle',{cx:tx,cy:ty,r:3,fill:'#4a4f5a'},svg)});
-  };
+  const sputPaths=()=>{if(k!=='sput')return;const wt=f=>Math.min(wall[Math.round(f*40)].t*Ti,g.w/2);
+    flights(k,[[g.cx-150,g.y0-Tt],[g.cx+170,g.y0-Tt],[g.cx-60,g.y0-Tt]].concat(closes?[]:[[xl+wt(0.18),g.y0+0.18*g.d,1],[xr-wt(0.3),g.y0+0.3*g.d,1],[g.cx,g.y0+g.d-bot[20].t*Ti,1],[xr-wt(0.08),g.y0+0.08*g.d,1]]),g.cx,g.y0,g.y0-Tt)};
   const F=el('g',{fill:fc,stroke:'none'},svg);
   if(Tt>0){
     el('rect',{x:20,y:g.y0-Tt,width:xl-20,height:Tt},F);el('rect',{x:xr,y:g.y0-Tt,width:580-xr,height:Tt},F);
@@ -244,7 +237,7 @@ function drawTrench(k,Tt){
   // redraw substrate outline on top
   el('path',{d:`M20 ${g.y0} H${xl} V${g.y0+g.d} H${xr} V${g.y0} H580`,fill:'none',stroke:SIS,'stroke-width':1.5},svg);
   // labels
-  lab(30,g.y0+30,'substrate');if(k==='sput')lab(30,g.y0+52,'dashed: paths bent by Ar','start','#4a4f5a');
+  lab(30,g.y0+30,'substrate');
   el('line',{x1:xl,y1:g.y0+g.d+14,x2:xr,y2:g.y0+g.d+14,stroke:'var(--mute)','stroke-width':1},svg);
   lab(g.cx,g.y0+g.d+30,'w','middle');
   el('line',{x1:xr+12+ (xr<520?0:0),y1:g.y0,x2:xr+12,y2:g.y0+g.d,stroke:'var(--mute)','stroke-width':1},svg);
@@ -343,6 +336,10 @@ function drawPill(k,Tt){
       const Gc=el('g',{'clip-path':`url(#${cid})`},F),rx=Math.min(1,(cf-1)/0.45)*Tt;px.forEach(x=>[x,x+pw].forEach(c=>el('ellipse',{cx:c,cy:y0,rx,ry:R},Gc)))}
     gaps.forEach(q=>q.drawVoid());
   } else gaps=[0,1].map(i=>gapFill(k,F,px[i]+pw,px[i+1],y0,d,0));
+  if(Tt>0){const tg=[];px.forEach(x=>tg.push([x+pw/2,y0-Tt]));
+    gaps.forEach((q,i)=>{if(q.closes)return;const a=px[i]+pw,b=px[i+1],cx=(a+b)/2,Ti=Math.min(Tt,q.pinchT);
+      if(T[k].f==='dir')tg.push([cx,yb-Tt,1]);else{tg.push([cx,yb-q.bot[20].t*Ti,1]);const w=q.wall[12];tg.push([i?b-Math.min(w.t*Ti,g/2):a+Math.min(w.t*Ti,g/2),w.y,1])}});
+    if(T[k].f==='dir')flights(k,tg,0,0,0);else{const gi=tg.filter(t=>t[2]);flights(k,tg.filter(t=>!t[2]),0,0,y0-Tt);gaps.forEach((q,i)=>{const a=px[i]+pw,b=px[i+1];flights(k,gi.filter(t=>t[0]>=a&&t[0]<=b),(a+b)/2,y0,y0-Tt)})}}
   el('path',{d:sub.replace(' H580 V410 H20 Z',' H580'),fill:'none',stroke:SIS,'stroke-width':1.5},svg);
   lab(30,yb+30,'substrate');lab(px[0]+pw/2,y0+d/2,'pillar','middle');
   const a=px[0]+pw,b=px[1];el('line',{x1:a,y1:yb+14,x2:b,y2:yb+14,stroke:'var(--mute)','stroke-width':1},svg);lab((a+b)/2,yb+30,'gap','middle');
@@ -371,6 +368,7 @@ function drawSingle(k,Tt){
     else{const fh=t.f==='dir'?Math.min(hR*0.5,Tt*1.2+6):hR*0.85;const fw=Math.max(3,st);
       el('rect',{x:xa,y:y0-fh,width:fw,height:fh},F);el('rect',{x:xb-fw,y:y0-fh,width:fw,height:fh},F);lab(xb+8,y0-fh+6,t.f==='dir'?'ragged edges':'fences','start','#c00000')}
   }
+  if(Tt>0&&!stripped){const dir=t.f==='dir',tg=[[100,y0-hR-Tt],[500,y0-hR-Tt],[300,y0-Tt,1],[250,y0-Tt,1]];if(!dir)tg.push([xa+st,y0-hR*0.45,1]);flights(k,tg,300,y0-hR,y0-hR-Tt)}
   el('line',{x1:20,y1:y0,x2:580,y2:y0,stroke:SIS,'stroke-width':1.5},svg);
   if(!stripped){lab(30,y0-hR/2+5,'resist, single layer');if(Tt>0)lab(30,y0-hR-Tt-8,'deposited film (on top of the resist)')}
   lab(30,y0+30,'substrate');
@@ -413,6 +411,7 @@ function drawLift(k,Tt){
         lab(xb+u+8,y0-fh+6,'fences','start','#c00000')}
     }
   }
+  if(Tt>0&&!stripped){const dir=t.f==='dir',tg=[[100,y0-hL-hT-Tt],[500,y0-hL-hT-Tt],[300,y0-Tt,1],[240,y0-Tt,1]];if(!dir&&underRel>0)tg.push([xa-u/2,y0-Math.max(2,Tt*underRel),1]);flights(k,tg,300,y0-hL-hT,y0-hL-hT-Tt)}
   el('line',{x1:20,y1:y0,x2:580,y2:y0,stroke:SIS,'stroke-width':1.5},svg);
   if(!stripped){lab(30,y0-hL-hT/2+5,'resist (top layer)');lab(30,y0-hL/2+5,'undercut layer (h)');
     if(Tt>0)lab(30,y0-hL-hT-Tt-8,'deposited film (on top of the resist)')}
@@ -426,6 +425,17 @@ function drawLift(k,Tt){
   else{v=cont?'Lift-off failed: torn edges and fences.':'Clean lift-off: sharp line.';c=cont?'bad':'ok'}
   setV(v,c);
 }
+// arrival paths drawn over the film: straight for evaporation/MBE, zigzag (gas scattering) for sputtering.
+// tg = [[x,y,inside]], (cx,yo) = centre of the opening at the surface, yt = top of the film outside
+function flights(k,tg,cx,yo,yt){const f=T[k].f;if(f!=='dir'&&k!=='sput')return;
+  let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const col=f==='dir'?'#b08a1c':'#4a4f5a';
+  tg.forEach(([tx,ty,inside])=>{let d;
+    if(f==='dir')d=`M${tx} 12 L${tx} ${ty}`;
+    else{const w3x=inside?cx:tx+(rn()-0.5)*90,w3y=yt-14;let x=60+rn()*480,y=12;d=`M${x.toFixed(0)} ${y}`;const n=3+Math.floor(rn()*2);
+      for(let j=1;j<=n;j++){x=x+(w3x-x)*(j/(n+1))*0.8+(rn()-0.5)*110;y=12+(w3y-12)*j/(n+1);d+=` L${x.toFixed(0)} ${y.toFixed(0)}`}
+      d+=` L${w3x} ${w3y}`+(inside?` L${cx} ${yo}`:'')+` L${tx} ${ty}`}
+    el('path',{d,fill:'none',stroke:col,'stroke-width':1.3,'stroke-dasharray':'5 4',opacity:0.8},svg);el('circle',{cx:tx,cy:ty,r:3,fill:col},svg)});
+  lab(30,30,f==='dir'?'dashed: straight flights (line of sight)':'dashed: paths bent by collisions with Ar','start',col)}
 function lab(x,y,t,a='start',col='var(--mute)'){const e=el('text',{x,y,'font-size':15,fill:col,'text-anchor':a},svg);e.textContent=t}
 function meters(rows){$('meters').innerHTML='<b style="grid-column:1/-1">Thickness relative to the top surface</b>'+rows.map(([a,v])=>`<span>${a}</span><span class="bar"><i style="width:${cl(v)*100}%"></i></span><span>${Math.round(cl(v)*100)} %</span>`).join('')}
 function setV(v,c){const e=$('verdict');e.textContent=v;e.className='verdict '+c}
