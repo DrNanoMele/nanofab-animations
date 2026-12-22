@@ -119,7 +119,7 @@ step(0,'Coat','Spin-coat the resist: a puddle spreads out while the wafer spins,
 step(0,'Expose','Expose through mask 1: UV light reaches the resist where the trenches will be.',{add:[Object.assign({},cur.r1L,{c:EXP}),Object.assign({},cur.r1R,{c:EXP})]},'mask:'+A.join(','));
 step(0,'Develop','Develop: the exposed resist dissolves (positive resist).',{del:['r1L','r1R']},'develop');
 step(0,'Etch','Plasma etch through nitride and pad oxide, then into the Si: two shallow trenches (≈ 300 nm).',{del:['nitL','nitR','padL','padR'],add:[R('trL',X0,ST,A[0],ST+60,BG,'t'),R('trR',A[1],ST,X1,ST+60,BG,'t')]},'etch');
-step(0,'Strip','Strip the resist (O₂ plasma).',{del:['r1M']});
+step(0,'Strip','Strip the resist (O₂ plasma).',{del:['r1M']},'ash');
 step(0,'Fill','Fill the trenches with CVD SiO₂: the oxide rises from the trench bottom, then also covers the nitride.',{add:[R('stiL',X0,ST-48,A[0],ST+60,c('ox')),R('stiR',A[1],ST-48,X1,ST+60,c('ox')),Object.assign(R('ovM',A[0],ST-48,A[1],ST-28,c('ox')),{dl:0.6})]});
 step(0,'Polish','Polish (CMP) down to the nitride: the surface is flat again.',{add:[R('stiL',X0,ST-28,A[0],ST+60,c('ox')),R('stiR',A[1],ST-28,X1,ST+60,c('ox')),R('ovM',A[0],ST-28,A[1],ST-28,c('ox'))]},'polish');
 step(0,'Etch','Remove nitride and pad oxide in hot H₃PO₄ and HF: the active area is isolated by oxide.',{del:['nitM','padM','ovM'],add:[R('stiL',X0,ST,A[0],ST+60,c('ox')),R('stiR',A[1],ST,X1,ST+60,c('ox'))]},'wet');
@@ -134,7 +134,7 @@ step(1,'Coat','Spin-coat the resist: a puddle spreads out while the wafer spins,
 step(1,'Expose','Expose through mask 2: only the gate stays dark.',{add:[Object.assign({},cur.r2L,{c:EXP}),Object.assign({},cur.r2R,{c:EXP})]},'mask:'+G.join(','));
 step(1,'Develop','Develop: the resist line that defines the gate length remains.',{del:['r2L','r2R']},'develop');
 step(1,'Etch','Plasma etch poly-Si, TiN and HfO₂ outside the gate, then the interfacial oxide.',{del:['pL','pR','tinL','tinR','hkL','hkR','goxL','goxR']},'etch');
-step(1,'Strip','Strip the resist: the high-k metal gate is defined (in production since the 45 nm node, 2007).',{del:['r2M']});
+step(1,'Strip','Strip the resist: the high-k metal gate is defined (in production since the 45 nm node, 2007).',{del:['r2M']},'ash');
 // ===== Lap 3: source and drain =====
 step(2,'Implant','Implant As⁺ ions: the gate itself masks the channel (self-aligned).',{add:[R('ldL',A[0],ST,G[0],ST+22,c('np'),'t'),R('ldR',G[1],ST,A[1],ST+22,c('np'),'t')]},'implant');
 const SP=[346,454];
@@ -150,7 +150,7 @@ step(3,'Coat','Spin-coat the resist: a puddle spreads out while the wafer spins,
 step(3,'Expose','Expose through mask 3: three small holes, for source, gate and drain.',{add:['h1','h2','h3'].map(id=>Object.assign({},cur[id],{c:EXP}))},'holes');
 step(3,'Develop','Develop: the holes open in the resist.',{del:['h1','h2','h3']},'develop');
 step(3,'Etch','Etch the contact holes through the oxide, down to the Si and the poly-Si.',{add:[R('cS',H[0][0],ST-150,H[0][1],ST,BG,'t'),R('cG',H[1][0],ST-150,H[1][1],ST-52,BG,'t'),R('cD',H[2][0],ST-150,H[2][1],ST,BG,'t')]},'etch');
-step(3,'Strip','Strip the resist.',{del:['r3a','r3b','r3c','r3d']});
+step(3,'Strip','Strip the resist (O₂ plasma).',{del:['r3a','r3b','r3c','r3d']},'ash');
 step(3,'Fill','Fill the holes with tungsten (CVD W): it also covers the top.',{add:[R('wS',H[0][0],ST-150,H[0][1],ST,c('w')),R('wG',H[1][0],ST-150,H[1][1],ST-52,c('w')),R('wD',H[2][0],ST-150,H[2][1],ST,c('w')),R('wTop',X0,ST-172,X1,ST-150,c('w'))]});
 step(3,'Polish','Polish (CMP): the tungsten stays only in the holes. Ready for the metal lines.',{add:[R('wTop',X0,ST-150,X1,ST-150,c('w'))]},'polish');
 S.push({lap:4,tool:null,text:'Done: an n-MOSFET with its source, gate and drain contacts. Next: the interconnects (Block 3).',items:cur,prev:cur,final:true});
@@ -203,6 +203,13 @@ function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:0,y:0,width:800
   if(u>0&&u<1){el('rect',{x:X0-20,y:top-70,width:X1-X0+40,height:ST-top+70+4,fill:'#7cc4ff',opacity:0.28*al},V);el('path',{d:`M${X0-20} ${top-70} q40 -8 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t40 0`,fill:'none',stroke:'#3a8fd9','stroke-width':2,opacity:al},V);
    for(let j=0;j<16;j++){const ph=(u*2.2+j*0.137)%1,x=X0+((j*97)%(X1-X0)),y=ST-6-ph*(ST-top+60);el('circle',{cx:x+Math.sin(ph*9+j)*5,cy:y,r:2.5+(j%3)*1.5,fill:'none',stroke:'#3a8fd9','stroke-width':1.5,opacity:al*(1-ph*0.6)},V)}
    tx(V,X1+26,top-40,'developer',{size:15,fill:'#3a8fd9',bold:true});tx(V,X1+26,top-22,'(TMAH 2.4 %)',{size:13,fill:'#3a8fd9'})}}
+ if(fx==='ash'&&act){const al=Math.min(1,u/0.12,(1-u)/0.12),top=330,gid='ashg';
+  const gr=el('linearGradient',{id:gid,x1:0,y1:0,x2:0,y2:1},V);el('stop',{offset:0,'stop-color':'#8a4dff','stop-opacity':0.55},gr);el('stop',{offset:0.6,'stop-color':'#5b6cff','stop-opacity':0.35},gr);el('stop',{offset:1,'stop-color':'#4a7dff','stop-opacity':0.12},gr);
+  el('rect',{x:X0-30,y:top,width:X1-X0+60,height:ST+40-top,fill:`url(#${gid})`,opacity:al},V);
+  const T=u*6;for(let j=0;j<26;j++){const x=X0+8+((j*61)%(X1-X0-16)),ph=(T*0.55+j*0.137)%1,y=top+10+ph*(ST-top-30),fl=0.6+0.4*Math.sin(T*9+j);
+   el('circle',{cx:x+Math.sin(T*3+j)*6,cy:y,r:7,fill:'#c9a8ff',opacity:0.25*al*fl},V);el('circle',{cx:x+Math.sin(T*3+j)*6,cy:y,r:2.6,fill:'#ffffff',opacity:0.9*al},V)}
+  for(let j=0;j<8;j++){const x=X0+40+((j*83)%(X1-X0-80)),ph=(T*0.4+j*0.21)%1;tx(V,x,ST-40-ph*120,j%2?'CO₂':'H₂O',{size:12,fill:'#4b2a8a'}).setAttribute('opacity',al*(1-ph))}
+  tx(V,X1+26,360,'O₂ plasma',{size:15,fill:'#6a3df0',bold:true});tx(V,X1+26,380,'O* radicals',{size:13,fill:'#6a3df0'});tx(V,X1+26,398,'burn the resist',{size:13,fill:'#6a3df0'})}
  if(fx==='wet'&&act){el('rect',{x:X0,y:430,width:X1-X0,height:ST-430,fill:'#9fd3ff',opacity:0.25*Math.sin(u*Math.PI)},V);tx(V,X1+26,470,'wet etch',{size:15,fill:'#3a7fc0',bold:true})}
  if(fx==='polish'&&act){const top=Math.min(...Object.values(s.items).map(r=>r.y));const y=lerp(top-60,top-22,ease(u*1.4));el('rect',{x:X0-30,y,width:X1-X0+60,height:20,rx:4,fill:'#5c6470'},V);tx(V,X1+26,y+14,'CMP pad',{size:15,fill:'#5c6470',bold:true})}
  if(fx==='anneal'&&act){el('rect',{x:X0,y:ST-60,width:X1-X0,height:130,fill:'#ff5a1f',opacity:0.22*Math.sin(u*Math.PI)},V);tx(V,X1+26,ST+20,'≈ 1000 °C',{size:15,fill:'#d9661f',bold:true})}
