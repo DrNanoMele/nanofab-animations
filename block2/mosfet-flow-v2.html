@@ -104,7 +104,7 @@ const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const q in a)e.set
 const tx=(p,x,y,s,o={})=>{const e=el('text',{x,y,'font-size':o.size||16,fill:o.fill||'#2b3440','text-anchor':o.anchor||'start','font-weight':o.bold?700:400,'font-family':'Carlito, Calibri, sans-serif','letter-spacing':o.ls||0},p);e.textContent=s;return e};
 const V=$('v');
 const BG='#eef1ee';
-const M={si:['p-type Si','#c9d3dc'],ox:['SiO₂','#f3d36b'],nit:['Si₃N₄','#8fc78a'],poly:['poly-Si','#b48ad6'],hk:['HfO₂','#ff6140'],tin:['TiN','#56657f'],res:['resist','#e58f9a'],np:['n⁺ Si','#7aa6dc'],w:['metal (W)','#9aa0aa']};
+const M={si:['p-type Si','#c9d3dc'],ox:['SiO₂','#fbeaa8'],nit:['Si₃N₄','#8fc78a'],poly:['poly-Si','#b48ad6'],hk:['HfO₂','#ff6140'],tin:['TiN','#56657f'],res:['resist','#e58f9a'],np:['n⁺ Si','#7aa6dc'],w:['metal (W)','#c9a227']};
 const EXP='#f6d4d9',NPP='#3f6fb8';
 const TOOLS=['Oxidize','Deposit','Coat','Expose','Develop','Etch','Strip','Fill','Polish','Implant','Anneal'];
 const LAPS=['Lap 1 · Isolation (STI)','Lap 2 · Gate','Lap 3 · Source and drain','Lap 4 · Contacts'];
@@ -413,12 +413,14 @@ function render(i,u){let s=S[i];V.replaceChildren();if(!VIEW3D)el('rect',{x:-250
   if(fx==='coat'&&u>0.6)Object.keys(s.items).filter(isNew).forEach(id=>DR.push(Object.assign({},s.items[id])));const by={};DR.forEach((r,j)=>{if(name[r.c]){(by[r.c]=by[r.c]||[]).push(j)}});
   const free=(x,y,j)=>!DR.some((q,m)=>m>j&&x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);
   const side=[];
-  Object.entries(by).forEach(([cc,js])=>{js.sort((a,b)=>DR[b].w*DR[b].h-DR[a].w*DR[a].h);const nm=name[cc],tw=nm.length*7.6+10;let done=false;
-   for(const j of js){const r=DR[j];if(r.h<15||r.w<tw+6)continue;for(const fy of (s.final?[0.75,0.5,0.25]:[0.5,0.75,0.25]))for(const fxp of (s.final?[0.12,0.88,0.25,0.75]:[0.5,0.3,0.7,0.15,0.85])){if(done)break;const x=r.x+r.w*fxp,y=r.y+r.h*fy;
-     if(x-tw/2<r.x||x+tw/2>r.x+r.w)continue;if([[-tw/2,-6],[tw/2,-6],[-tw/2,6],[tw/2,6],[0,0]].every(([dx,dy])=>free(x+dx,y+dy,j))){el('rect',{x:x-tw/2,y:y-9,width:tw,height:18,rx:3,fill:'#ffffff',opacity:0.6},V);tx(V,x,y+5,nm,{anchor:'middle',size:14,bold:true,fill:'#1f2a36'});done=true}}if(done)break}
+  Object.entries(by).forEach(([cc,js])=>{js.sort((a,b)=>DR[b].w*DR[b].h-DR[a].w*DR[a].h);const SH={'metal (W)':'W','n⁺ Si (S/D)':'n⁺ S/D','p-type Si':'p-Si'};const NOIN=['HfO₂','TiN','Si₃N₄'];let done=false;
+   for(const nm of [name[cc],SH[name[cc]]]){if(!nm||done||NOIN.includes(name[cc]))continue;const tw=nm.length*7.6+10;
+   for(const j of js){const r=DR[j];if(r.h<15||r.w<tw+4)continue;for(const fy of (s.final?[0.75,0.5,0.25,0.9]:[0.5,0.75,0.25]))for(const fxp of (s.final?[0.12,0.88,0.25,0.75,0.5]:[0.5,0.3,0.7,0.15,0.85])){if(done)break;const x=r.x+r.w*fxp,y=r.y+r.h*fy;
+     if(x-tw/2<r.x||x+tw/2>r.x+r.w)continue;if([[-tw/2,-6],[tw/2,-6],[-tw/2,6],[tw/2,6],[0,0]].every(([dx,dy])=>free(x+dx,y+dy,j))){el('rect',{x:x-tw/2,y:y-9,width:tw,height:18,rx:3,fill:'#ffffff',opacity:0.6},V);tx(V,x,y+5,nm,{anchor:'middle',size:14,bold:true,fill:'#1f2a36'});done=true}}if(done)break}}
+   const nm=name[cc];
    if(!done)for(const j of js){const r=DR[j];for(const fxp of [0.02,0.1,0.3,0.5,0.7,0.9]){const x=Math.max(r.x,X0)+Math.min(r.w,X1-X0)*fxp+3,y=r.y+r.h/2;if(free(x,y,j)){side.push({y,x,nm});done=true;break}}if(done)break}});
-  side.sort((a,b)=>a.y-b.y);let last=-1e9;side.forEach(o=>{o.ly=Math.max(o.y,last+18);last=o.ly});
-  side.forEach(o=>{el('path',{d:`M${X0-30} ${o.ly} L${X0-14} ${o.ly} L${o.x} ${o.y}`,fill:'none',stroke:'#1f2a36','stroke-width':1},V);el('circle',{cx:o.x,cy:o.y,r:2.2,fill:'#1f2a36'},V);tx(V,X0-34,o.ly+5,o.nm,{anchor:'end',size:14,bold:true,fill:'#1f2a36'})})}
+  side.sort((a,b)=>a.y-b.y);const cx0=Math.max(X0-30,Math.min(...side.map(o=>o.x))-14);let last=1e9;side.slice().reverse().forEach(o=>{o.ly=Math.min(o.y,last-17);last=o.ly});
+  side.forEach(o=>{const tw=o.nm.length*7+8;el('rect',{x:cx0-4-tw,y:o.ly-8,width:tw,height:16,rx:3,fill:'#ffffff',opacity:0.85},V);el('path',{d:`M${cx0-2} ${o.ly} L${o.x} ${o.y}`,fill:'none',stroke:'#1f2a36','stroke-width':1},V);el('circle',{cx:o.x,cy:o.y,r:2.2,fill:'#1f2a36'},V);tx(V,cx0-8,o.ly+4.5,o.nm,{anchor:'end',size:13,bold:true,fill:'#1f2a36'})})}
  el('line',{x1:-220,y1:682,x2:-140,y2:682,stroke:'#2b3440','stroke-width':3},V);el('line',{x1:-220,y1:675,x2:-220,y2:689,stroke:'#2b3440','stroke-width':2},V);el('line',{x1:-140,y1:675,x2:-140,y2:689,stroke:'#2b3440','stroke-width':2},V);
  tx(V,-130,687,'≈ 50 nm lateral (45 nm node class: gate ≈ 50 nm, S–D contacts ≈ 150 nm apart)',{size:14,fill:'#2b3440'});
  tx(V,-220,714,'Simplified illustration · approximate lateral scale, thicknesses not to scale',{size:14,fill:'#6b7480'});tx(V,1020,714,'D. Mele · JUNIA',{anchor:'end',size:15,fill:'#6b7480'})}
