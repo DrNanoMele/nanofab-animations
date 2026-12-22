@@ -271,6 +271,19 @@ const DMG={},DMGJ={};DOP.forEach((d,j)=>{const t=ION_T(j,DOP.length);for(let r=0
 function loupeFrame(V,u,col,tg,cid){const {cx,cy,rr,bx,by}=LAT,G=el('g',{},V);
  if(!VIEW3D){el('circle',{cx:tg[0],cy:tg[1],r:13,fill:'none',stroke:col,'stroke-width':2.5},G);[-1,1].forEach(sg=>{const dx=tg[0]-cx,dy=tg[1]-cy,L=Math.hypot(dx,dy),nx=-dy/L*sg,ny=dx/L*sg;el('line',{x1:cx+nx*rr,y1:cy+ny*rr,x2:tg[0]+nx*13,y2:tg[1]+ny*13,stroke:col,'stroke-width':1.5,'stroke-dasharray':'4 3'},G)})}
  const cp=el('clipPath',{id:cid},V);el('circle',{cx,cy,r:rr},cp);const I=el('g',{'clip-path':`url(#${cid})`},G);return[G,I]}
+function cmpLoupe(V,u,isW,sY){const {cx,cy,rr,bx}=LAT,T=performance.now()/1000,[G,I]=loupeFrame(V,u,'#4a5260',[520,sY],'cmpl'),fc=isW?M.w[1]:'#e8c95a',k=ease(Math.min(1,u/0.85));
+ el('rect',{x:bx,y:cy-rr,width:2*rr,height:2*rr,fill:'#eaf5ff'},I);
+ const base=cy+28+24*k,A=(1-k)*34,yS=x=>{const d=(x-cx)/46;return base-A*Math.exp(-d*d*d*d)};
+ let d=`M${bx} ${cy+rr} L${bx} ${yS(bx)}`;for(let x=bx;x<=bx+2*rr;x+=4)d+=` L${x} ${yS(x)}`;d+=` L${bx+2*rr} ${cy+rr} Z`;el('path',{d,fill:fc},I);
+ let d2=`M${bx} ${yS(bx)}`;for(let x=bx;x<=bx+2*rr;x+=4)d2+=` L${x} ${yS(x)}`;el('path',{d:d2,fill:'none',stroke:'#fff7d6','stroke-width':6,opacity:0.85},I);
+ el('rect',{x:bx,y:cy+52,width:2*rr,height:rr,fill:isW?M.ox[1]:M.nit[1]},I);el('line',{x1:bx,y1:cy+52,x2:bx+2*rr,y2:cy+52,stroke:isW?'#a08a2a':'#2e6b2a','stroke-width':1.2,'stroke-dasharray':'4 3'},I);
+ const pb=Math.min(...[0,1,2,3,4,5,6,7,8].map(q=>yS(bx+q*28)))-20,sh=(T*40)%40;
+ let pd=`M${bx-40} ${cy-rr} L${bx-40} ${pb}`;for(let x=bx-40+sh;x<bx+2*rr+40;x+=40)pd+=` L${x} ${pb} Q${x+10} ${pb+9} ${x+20} ${pb}`;pd+=` L${bx+2*rr+40} ${cy-rr} Z`;el('path',{d:pd,fill:'#4a5260'},I);
+ for(let j=0;j<7;j++){const x=bx+((j*37+T*22)%(2*rr)),y=Math.min(yS(x)-9,pb+18),touch=yS(x)-9<pb+19;
+  el('circle',{cx:x,cy:y,r:9,fill:'#fff',stroke:'#6b8fb3','stroke-width':1.4},I);const a=T*3+j;el('line',{x1:x,y1:y,x2:x+7*Math.cos(a),y2:y+7*Math.sin(a),stroke:'#6b8fb3','stroke-width':1},I);
+  if(touch&&A>2)for(let q=0;q<2;q++){const ph=((T*1.6)+q/2+j*0.3)%1;el('rect',{x:x-12-ph*26,y:y+6-ph*18,width:6,height:4,fill:fc,stroke:'#8a7a3a','stroke-width':0.5,opacity:1-ph},I)}}
+ el('circle',{cx,cy,r:rr,fill:'none',stroke:'#4a5260','stroke-width':3},G);
+ lbl(G,768,250,'pad asperities (dark)','#4a5260');lbl(G,768,272,'abrasive beads ≈ 50 nm','#3d6e9c');lbl(G,768,294,'softened top layer','#a08a2a');lbl(G,768,316,'bumps touch first → removed first','#2b3440');lbl(G,768,338,isW?'oxide below: polishes much slower':'Si₃N₄ below: polishes much slower',isW?'#a08a2a':'#2e6b2a')}
 const lbl=(G,x,y,t,c)=>{const w=t.length*6.9+10;el('rect',{x:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.88},G);tx(G,x,y,t,{size:14,bold:true,fill:c})};
 function implantLoupe(V,u,light){const {cx,cy,rr,bx,by,surf}=LAT,T=u*7,[G,I]=loupeFrame(V,u,'#1f5fbf',[560,ST+12],'imc'),n=light?4:DOP.length,tt=u*1.0;
  el('rect',{x:bx,y:by,width:2*rr,height:surf-by,fill:'#f4f7fb'},I);el('rect',{x:bx,y:surf,width:2*rr,height:2*rr,fill:'#dfe6ec'},I);
@@ -399,7 +412,17 @@ function render(i,u){let s=S[i];V.replaceChildren();if(!VIEW3D)el('rect',{x:-250
    el('circle',{cx:x+Math.sin(T*3+j)*6,cy:y,r:7,fill:'#c9a8ff',opacity:0.25*al*fl},V);el('circle',{cx:x+Math.sin(T*3+j)*6,cy:y,r:2.6,fill:'#ffffff',opacity:0.9*al},V)}
   for(let j=0;j<8;j++){const x=X0+40+((j*83)%(X1-X0-80)),ph=(T*0.4+j*0.21)%1;tx(V,x,ST-40-ph*120,j%2?'CO₂':'H₂O',{size:12,fill:'#4b2a8a'}).setAttribute('opacity',al*(1-ph))}
   tx(V,X1+26,360,'O₂ plasma',{size:15,fill:'#6a3df0',bold:true});tx(V,X1+26,380,'O* radicals',{size:13,fill:'#6a3df0'});tx(V,X1+26,398,'burn the resist',{size:13,fill:'#6a3df0'})}
- if(fx==='polish'&&act){const top=Math.min(...Object.values(s.items).map(r=>r.y));const y=lerp(top-60,top-22,ease(u*1.4));el('rect',{x:X0-30,y,width:X1-X0+60,height:20,rx:4,fill:'#5c6470'},V);tx(V,X1+26,y+14,'CMP pad',{size:15,fill:'#5c6470',bold:true})}
+ if(fx==='polish'&&act){const vis=DR.filter(r=>r.c!==BG&&r.w>2),sY=Math.min(...vis.map(r=>r.y)),al=Math.min(1,u/0.08,(1-u)/0.08),T=performance.now()/1000,dn=Math.min(1,u/0.12),
+   py=sY-6-22*(1-dn),G2=el('g',{opacity:al},V);const cp=el('clipPath',{id:'cmpc'},V);el('rect',{x:X0-40,y:py-30,width:X1-X0+80,height:30},cp);
+  el('rect',{x:X0-40,y:py-30,width:X1-X0+80,height:30,rx:3,fill:'#4a5260'},G2);const gr=el('g',{'clip-path':'url(#cmpc)'},G2),sh=(T*90)%24;
+  for(let x=X0-64+sh;x<X1+40;x+=24)el('rect',{x,y:py-8,width:8,height:8,fill:'#2e343d'},gr);
+  for(let j=0;j<4;j++)el('path',{d:`M${X0-30+j*24+((T*90)%24)} ${py-20} l14 0 m-5 -4 l5 4 l-5 4`,stroke:'#c9d3dc','stroke-width':1.6,fill:'none',opacity:0.8},G2);
+  el('rect',{x:X0-40,y:py,width:X1-X0+80,height:Math.max(2,sY-py),fill:'#bfe3ff',opacity:0.7},G2);
+  for(let j=0;j<34;j++){const x=X0-30+(((j*47)+T*70)%(X1-X0+60));el('circle',{cx:x,cy:py+Math.max(1.5,(sY-py)/2),r:2.6,fill:'#ffffff',stroke:'#6b8fb3','stroke-width':0.8},G2)}
+  for(let j=0;j<3;j++){const ph=((T*0.8)+j/3)%1;if(py-62<322)break;el('path',{d:`M${X0+330+j*110} ${py-62+ph*10} v18 m-6 -6 l6 6 l6 -6`,stroke:'#3f2a56','stroke-width':2,fill:'none',opacity:0.7},G2)}
+  if(u>0.12&&u<0.9)for(let j=0;j<8;j++){const ph=((T*1.2)+j/8)%1,sg=j%2?1:-1,x0=sg<0?X0:X1;el('circle',{cx:x0+sg*ph*70,cy:py+4-ph*14,r:2.4,fill:s.text.includes('tungsten')?M.w[1]:'#e8c95a',opacity:1-ph},G2)}
+  if(py-38>=322)tx(V,X0-20,py-38,'rotating pad + slurry, wafer pressed on it',{size:14,fill:'#4a5260',bold:true});else tx(V,X0-20,py+30,'rotating pad + slurry, wafer pressed on it',{size:14,fill:'#4a5260',bold:true});
+  cmpLoupe(V,u,s.text.includes('tungsten'),sY)}
  if(fx==='anneal'&&u>0.02)annealLoupe(V,u);
  if(fx==='implant'&&u>0.02)implantLoupe(V,u,!s.text.includes('deeper'));
  if(fx==='anneal'&&act){el('rect',{x:X0,y:ST-60,width:X1-X0,height:130,fill:'#ff5a1f',opacity:0.22*Math.sin(u*Math.PI)},V);tx(V,X1+26,ST+20,'≈ 1000 °C',{size:15,fill:'#d9661f',bold:true})}
@@ -511,7 +534,7 @@ function charts(){const g=vg(),d=vd(),xs=[];for(let i=0;i<=60;i++)xs.push(i*3/60
 function opUpdate(){const zc=(v,a,b)=>v<a?'#2fad66':v<b?'#ff9900':'#c00000';$('vg').style.accentColor=zc(vg(),1.0,VBD);$('vd').style.accentColor=zc(vd(),1.0,9);$('vgV').textContent=vg().toFixed(2)+' V';$('vdV').textContent=vd().toFixed(2)+' V';check();$('reg').textContent=opText();charts()}
 ['vg','vd'].forEach(id=>$(id).addEventListener('input',opUpdate));$('rst').onclick=()=>{dead=null;$('vg').value=0;$('vd').value=50;opUpdate()};$('circ').onchange=opUpdate;
 // ---------- player ----------
-const DUR0=2200,DUR=()=>S[i].fx==='oxid'||S[i].fx==='anneal'||S[i].fx==='implant'||(S[i].fx||'').startsWith('dep:')?7000:S[i].fx==='ash'||S[i].fx==='coat'||S[i].fx==='develop'?3200:DUR0;let i=0,t0=performance.now(),playing=true,pausedU=0;
+const DUR0=2200,DUR=()=>S[i].fx==='oxid'||S[i].fx==='anneal'||S[i].fx==='implant'||(S[i].fx||'').startsWith('dep:')?7000:S[i].fx==='polish'?5000:S[i].fx==='ash'||S[i].fx==='coat'||S[i].fx==='develop'?3200:DUR0;let i=0,t0=performance.now(),playing=true,pausedU=0;
 const lapStart=[1,...[1,2,3].map(l=>S.findIndex(x=>x.lap===l))];
 $('v').addEventListener('pointerdown',e=>{const L=e.target.closest('[data-lap]'),Tl=e.target.closest('[data-tool]'),C=e.target.closest('[data-circ]');
  if(L){const l=+L.dataset.lap;jump(l<4?lapStart[l]:S.length-1,true)}
