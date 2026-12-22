@@ -349,7 +349,17 @@ function render(i,u){let s=S[i];V.replaceChildren();if(!VIEW3D)el('rect',{x:-250
     el('rect',{x:a,y:top,width:b-a,height:12,fill:'#ffffff',opacity:0.9},lg)})}
   el('rect',{x:X0-20,y:top,width:X1-X0+40,height:12,fill:'none',stroke:'#2b2b2b'},V);
   tx(V,X1+26,top+10,fx==='holes'?'mask 3':fx.includes(`${G[0]}`)?'mask 2':'mask 1',{size:15,fill:'#2b3440'});tx(V,X1+26,top+30,'UV',{size:15,fill:'#7a5cff',bold:true})}
- if((fx==='etch'||fx==='implant')&&act){const col=fx==='etch'?'#d9661f':'#1f5fbf';for(let j=0;j<22;j++){const x=X0+10+((j*53)%(X1-X0-20)),y0=330+((u*1200+j*37)%160);el('circle',{cx:x,cy:y0,r:fx==='etch'?3:3.5,fill:col,opacity:0.8},V);el('line',{x1:x,y1:y0-14,x2:x,y2:y0-4,stroke:col,'stroke-width':1.5,opacity:0.6},V)}
+ if(fx==='etch'&&act){const mY=Math.min(...Object.values(s.items).map(r=>r.y)),al=Math.min(1,u/0.1,(1-u)/0.1),T=u*6,cy=Math.max(mY-62,Math.min(334,mY-32));
+  const surf=x=>{for(let y=mY-1;y<ST+80;y+=2){let top=null;for(let q=DR.length-1;q>=0;q--){const r=DR[q];if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){top=r;break}}if(top&&top.c!==BG)return y}return ST};
+  const fl=el('filter',{id:'rieh',x:'-30%',y:'-80%',width:'160%',height:'260%'},V);el('feGaussianBlur',{stdDeviation:14},fl);const hz=el('g',{filter:'url(#rieh)',opacity:al},V);
+  for(let j=0;j<10;j++){const cx=X0+20+((j*67)%(X1-X0-40)),fk=0.7+0.3*Math.sin(T*8+j*1.9);el('ellipse',{cx:cx+Math.sin(T+j)*18,cy:cy+Math.cos(T*0.7+j)*6,rx:60+(j%3)*16,ry:18+(j%2)*6,fill:j%3?'#c77dff':'#ff8ad8',opacity:0.4*fk},hz)}
+  tx(V,X1+26,cy-6,'plasma',{size:15,fill:'#a24bd6',bold:true});
+  const g2=el('g',{opacity:al},V);for(let j=0;j<16;j++){const x=X0+14+((j*53)%(X1-X0-28)),ph=(u*5+j*0.173)%1,sy=surf(x);
+   if(ph<0.75){const y=cy+14+ph/0.75*(sy-cy-14);el('circle',{cx:x,cy:y,r:3,fill:'#d9661f'},g2);el('line',{x1:x,y1:y-14,x2:x,y2:y-4,stroke:'#d9661f','stroke-width':1.5,opacity:0.6},g2)}
+   else{const q=(ph-0.75)/0.25;el('circle',{cx:x,cy:sy,r:5+10*q,fill:'none',stroke:'#ffd27a','stroke-width':1.5,opacity:1-q},g2);
+    for(const sg of [-1,1]){el('circle',{cx:x+sg*(6+22*q),cy:sy-2-26*q+18*q*q,r:2.4,fill:'#6b7480',opacity:1-0.6*q},g2)}}}
+  tx(V,X1+26,cy+16,'ions ↓  sputtered atoms ↗',{size:13,fill:'#d9661f',bold:true})}
+ if(fx==='implant'&&act){const col=fx==='etch'?'#d9661f':'#1f5fbf';for(let j=0;j<22;j++){const x=X0+10+((j*53)%(X1-X0-20)),y0=330+((u*1200+j*37)%160);el('circle',{cx:x,cy:y0,r:fx==='etch'?3:3.5,fill:col,opacity:0.8},V);el('line',{x1:x,y1:y0-14,x2:x,y2:y0-4,stroke:col,'stroke-width':1.5,opacity:0.6},V)}
   tx(V,X1+26,380,fx==='etch'?'plasma ions':'As⁺ ions',{size:15,fill:col,bold:true})}
  const bath=(top,l1,l2,col,dark)=>{const al=u<0.12?u/0.12:u>0.9?(1-u)/0.1:1;if(!(u>0&&u<1))return;const T=u*8,lv=top-70,x0=X0-26,x1=X1+26;
   let wave=`M${x0} ${lv}`;for(let x=x0;x<=x1;x+=8)wave+=` L${x} ${(lv+3*Math.sin(x/23+T*2.2)+2*Math.sin(x/9-T*3.1)).toFixed(1)}`;
