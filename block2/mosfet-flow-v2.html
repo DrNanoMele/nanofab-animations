@@ -80,7 +80,7 @@ header{padding-left:max(max(4vw,16px),calc((100% - 860px)/2 + max(4vw,16px)));pa
 <div class="charts"><svg id="ivd" viewBox="0 0 420 260" aria-label="Output characteristic"></svg><svg id="ivg" viewBox="0 0 420 260" aria-label="Transfer characteristic"></svg></div>
 <p class="note">Long-channel square law with V_T = 0.4 V and k = 2 mA/V² (illustrative). Breakdown of the high-k stack at V_G ≈ 2 V (EOT ≈ 1 nm), thermal burn-out above ≈ 4 mW. Real short-channel devices deviate (velocity saturation, DIBL).</p>
 </div>
-<div class="nav"><button id="prev">← Step</button><button id="play">⏸ Pause</button><button id="next">Step →</button><button id="restart">↺ Restart</button></div>
+<div class="nav"><button id="prev">← Step</button><button id="play">⏸ Pause</button><button id="next">Step →</button><button id="restart">↺ Restart</button><button id="v3d" aria-pressed="false">3D view</button></div>
 <p class="note">Simplified n-MOSFET flow (planar, gate first). Not to scale: oxides and poly-Si are drawn much thicker than they are. Real flows add well implants, threshold adjust, silicide and many more cleans and inspections. The first version of this animation, with recipes and the working transistor, is <a href="mosfet-flow.html">here</a>.</p>
 </section>
 </main>
@@ -212,6 +212,24 @@ function depLoupe(V,key,u){const D=DEP[key],al=Math.min(1,u/0.06,(0.8-u)/0.08);i
  const Lx=cx-rr-10,Rx=cx+rr+10;
  lb(Lx,cy-54,D.title,'#1f5fbf',1);lb(Lx,cy-36,D.cond,'#2b3440',1);lb(Lx,ys+4,'surface','#3f2a56',1);
  D.r.forEach((t,j)=>lb(Rx,cy-54+j*18+(j>1?8:0),t,j>1?'#3f2a56':'#2b3440'))}
+// ---------- 3D view (oblique extrusion) ----------
+let VIEW3D=false;const DX=110,DY=46,ZA=0.62;
+const ZR=id=>{if(/^(padM|nitM|r1M|goxM|sdL|sdR|ldL|ldR)$/.test(id))return[0,ZA];if(/^(cS|cD|wS|wD|h1|h3|cG|wG|h2)$/.test(id))return[0,0.24];return[0,1]};
+const shadeC=(c,f)=>/^#[0-9a-f]{6}$/i.test(c)?mix(c,f>0?'#ffffff':'#000000',Math.abs(f)):c;
+function box3(g,r,z0,z1,mode){const p=(x,y,z)=>[x+z*DX,y-z*DY],q=a=>a.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' ');const x0=r.x,x1=r.x+r.w,y0=r.y,y1=r.y+r.h,st=r.c===BG?'none':'#00000030';
+ if(r.c===BG){el('polygon',{points:q([p(x0,y0,z0),p(x1,y0,z0),p(x1,y0,z1),p(x0,y0,z1)]),fill:'#dfe3df'},g);el('polygon',{points:q([p(x0,y0,z0),p(x0,y1,z0),p(x0,y1,z1),p(x0,y0,z1)]),fill:'#8f99a4'},g);
+  el('polygon',{points:q([p(x0,y1,z0),p(x1,y1,z0),p(x1,y1,z1),p(x0,y1,z1)]),fill:'#b4bec8'},g);if(z0>0)el('polygon',{points:q([p(x0,y0,z1),p(x1,y0,z1),p(x1,y1,z1),p(x0,y1,z1)]),fill:'#a9b3bd'},g);else{const f=p(x0,y0,z0);el('rect',{x:f[0],y:f[1],width:r.w,height:r.h,fill:BG},g)}return}
+ const f=p(x0,y0,z0);if(mode==='front'){el('rect',{x:f[0],y:f[1],width:r.w,height:r.h,fill:r.c,stroke:st,'stroke-width':0.8},g);return}
+ const gg=mode==='shell'?el('g',{opacity:0.5},g):g;
+ el('polygon',{points:q([p(x0,y0,z0),p(x1,y0,z0),p(x1,y0,z1),p(x0,y0,z1)]),fill:shadeC(r.c,0.28),stroke:st,'stroke-width':0.7},gg);
+ el('polygon',{points:q([p(x1,y0,z0),p(x1,y1,z0),p(x1,y1,z1),p(x1,y0,z1)]),fill:shadeC(r.c,-0.22),stroke:st,'stroke-width':0.7},gg);
+ if(mode==='shell')return;el('rect',{x:f[0],y:f[1],width:r.w,height:r.h,fill:r.c,stroke:st,'stroke-width':0.8},g)}
+function draw3D(g,s,k,isNew){const list=[];let shell=null;Z.forEach(id=>{if(id==='cS'&&shell){list.push(shell);shell=null}if(isNew(id))return;const r=shape(id,s,k);if(!(r&&r.h>0.2&&r.w>0.2))return;const [z0,z1]=ZR(id);if(id==='ild'){list.push([r,z0,z1,'front']);shell=[r,z0,z1,'shell'];return}list.push([r,z0,z1]);
+  if(/^(trL|stiL)$/.test(id)){const rr=Object.assign({},r,{x:A[0],w:A[1]-A[0]});list.push([rr,ZA,1])}});
+ if(shell)list.push(shell);list.forEach(([r,z0,z1,m])=>box3(g,r,z0,z1,m));
+ el('line',{x1:A[1]+4,y1:ST+6,x2:A[1]+4+ZA*DX,y2:ST+6-ZA*DY,stroke:'#3f2a56','stroke-width':1.5,'marker-end':'url(#ar3)','marker-start':'url(#ar3)'},g);
+ const mk=el('marker',{id:'ar3',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},g);el('path',{d:'M0 0 L10 5 L0 10 z',fill:'#3f2a56'},mk);
+ tx(g,A[1]+10+ZA*DX/2,ST+20-ZA*DY/2,'active width W',{size:12,bold:true,fill:'#3f2a56'})}
 // ---------- render ----------
 function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:-250,y:0,width:1300,height:730,fill:BG},V);
  tx(V,-220,40,'Micro & nanofabrication · Block 2',{size:15,fill:'#6b7480'});
@@ -233,7 +251,7 @@ function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:-250,y:0,width:
  // cross-section
  const g=el('g',{},V),k=ease(u);
  const isNew=id=>s.fx==='coat'&&s.items[id]&&!s.prev[id];
- const DR=[];Z.forEach(id=>{if(isNew(id))return;const r=shape(id,s,k);if(r&&r.h>0.2&&r.w>0.2)DR.push(r);if(r&&r.h>0.2&&r.w>0.2)el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:r.c,stroke:r.c===BG?'none':'#00000022','stroke-width':0.8},g)});
+ const DR=[];if(VIEW3D)draw3D(g,s,k,isNew);Z.forEach(id=>{if(isNew(id))return;const r=shape(id,s,k);if(r&&r.h>0.2&&r.w>0.2)DR.push(r);if(!VIEW3D&&r&&r.h>0.2&&r.w>0.2)el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:r.c,stroke:r.c===BG?'none':'#00000022','stroke-width':0.8},g)});
  if(s.fx==='coat'){const nw=Object.keys(s.items).filter(isNew).map(id=>s.items[id]);const yT=Math.min(...nw.map(r=>r.y)),yB=Math.max(...nw.map(r=>r.y+r.h)),th=yB-yT;
   const a=ease(Math.min(1,u/0.55)),w=(X1-X0)*Math.max(0.06,a),h=th*(1+2.2*(1-a));el('rect',{x:400-w/2,y:yB-h,width:w,height:h,rx:a<1?Math.min(h,18):0,fill:c('res'),stroke:'#00000022'},g);
   if(u>0.02&&u<0.6){el('path',{d:'M 330 '+(yB-th-70)+' A 70 16 0 1 1 470 '+(yB-th-70),fill:'none',stroke:'#3f2a56','stroke-width':2.5},V);el('path',{d:`M470 ${yB-th-70} l-10 -6 l2 10 z`,fill:'#3f2a56'},V);tx(V,400,yB-th-96,'spin ≈ 3000 rpm',{anchor:'middle',size:16,bold:true,fill:'#3f2a56'});
@@ -399,6 +417,7 @@ const go=d=>{playing=false;$('play').textContent='▶ Play';jump((i+d+S.length)%
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('restart').onclick=()=>{i=0;t0=performance.now();playing=true;$('play').textContent='⏸ Pause'};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key===' '){e.preventDefault();$('play').click()}});
 window.STEPS=S.map((x,j)=>j+':'+x.tool).join(' ');window.renderAt=(k,u)=>{playing=false;i=k;pausedU=u;OPON=!!S[k].final;render(k,u)};window.NSTEPS=S.length;
+$('v3d').onclick=()=>{VIEW3D=!VIEW3D;$('v3d').setAttribute('aria-pressed',VIEW3D);$('v3d').textContent=VIEW3D?'2D view':'3D view'};window.set3D=b=>{VIEW3D=b};
 window.setOp=(g,d,circ)=>{$('vg').value=g*100;$('vd').value=d*100;$('circ').checked=!!circ;opUpdate()};
 requestAnimationFrame(frame);
 }
