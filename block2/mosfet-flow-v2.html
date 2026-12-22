@@ -221,7 +221,9 @@ function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:0,y:0,width:800
   el('rect',{x:598,y:ST+102,width:124,height:30,rx:15,fill:on?'#0b3d91':'#fff',stroke:'#0b3d91','stroke-width':2},gb);tx(gb,660,ST+122,(on?'✓ ':'')+'Equivalent circuit',{anchor:'middle',size:13,bold:true,fill:on?'#fff':'#0b3d91'})}
  // legend
  const keys=['si','ox','hk','tin','poly','nit','res','np','w'];keys.forEach((kk,j)=>{const col=j%5,row=Math.floor(j/5),x=70+col*136,y=680+row*30;el('rect',{x,y:y-14,width:20,height:18,fill:M[kk][1],stroke:'#00000033'},V);tx(V,x+28,y,M[kk][0],{size:17})});
- tx(V,40,776,'Simplified illustration · not to scale',{size:15,fill:'#6b7480'});tx(V,760,776,'D. Mele · JUNIA',{anchor:'end',size:15,fill:'#6b7480'})}
+ el('line',{x1:40,y1:742,x2:120,y2:742,stroke:'#2b3440','stroke-width':3},V);el('line',{x1:40,y1:735,x2:40,y2:749,stroke:'#2b3440','stroke-width':2},V);el('line',{x1:120,y1:735,x2:120,y2:749,stroke:'#2b3440','stroke-width':2},V);
+ tx(V,130,747,'≈ 50 nm lateral (45 nm node class: gate ≈ 50 nm, S–D contacts ≈ 150 nm apart)',{size:14,fill:'#2b3440'});
+ tx(V,40,776,'Simplified illustration · approximate lateral scale, thicknesses not to scale',{size:14,fill:'#6b7480'});tx(V,760,776,'D. Mele · JUNIA',{anchor:'end',size:15,fill:'#6b7480'})}
 // ---------- the transistor at work ----------
 let OPON=false,dead=null;const VT=0.4,KN=2e-3,BV=3.4,VBD=2.0,PMAX=4e-3;
 const vg=()=>+$('vg').value/100,vd=()=>+$('vd').value/100;
@@ -237,13 +239,16 @@ function opText(){const g=vg(),d=vd(),ov=g-VT;if(dead==='ox')return'Destroyed: t
 function drawDevice(P){const g=vg(),d=vd(),ov=Math.max(0,g-VT),sat=ov>0&&d>=ov,T=performance.now()/1000,Gx=[360,440];
  const dep=8+26*Math.sqrt(Math.min(g,VT)/VT)+(ov>0?6:0);let dp=`M${Gx[0]} ${ST} L${Gx[1]} ${ST} L${Gx[1]+4} ${ST+dep+10*Math.min(d,2)} `;
  dp+=`Q400 ${ST+dep+4} ${Gx[0]-4} ${ST+dep} Z`;el('path',{d:dp,fill:'#ffffff',opacity:0.5,stroke:'#3f2a56','stroke-dasharray':'4 3'},P);
+ const blab=(x,y,t,c,anc)=>{const w=t.length*7+12,x0=anc==='end'?x-w:x;el('rect',{x:x0,y:y-15,width:w,height:21,rx:4,fill:'#fff',opacity:0.92},P);tx(P,anc==='end'?x-6:x+6,y,t,{size:13,bold:true,fill:c,anchor:anc==='end'?'end':'start'})};
+ if(!$('circ').checked&&g>0.05){blab(470,ST+56,'depletion region (−: ionised acceptors)','#3f2a56');el('line',{x1:470,y1:ST+50,x2:436,y2:ST+dep-6,stroke:'#3f2a56','stroke-width':1.2},P);
+  blab(330,ST+56,'gate field','#c00000','end');el('line',{x1:330,y1:ST+50,x2:372,y2:ST+14,stroke:'#c00000','stroke-width':1.2},P)}
  for(let j=0;j<6;j++)tx(P,368+j*13,ST+dep-4,'−',{size:14,fill:'#3f2a56',bold:true});
  if(g>0.05)for(let x=372;x<432;x+=16)el('line',{x1:x,y1:ST-20,x2:x,y2:ST+Math.min(dep,30),stroke:'#c00000','stroke-width':1.3,'stroke-dasharray':'3 3',opacity:Math.min(1,g/1.2)},P);
  const xp=sat?Gx[1]-28*Math.min(1,(d-ov)/1.0):Gx[1];
  if(ov>0&&!dead){const ts=5+11*Math.min(ov,1.6)/1.6,te=sat?1.5:ts*Math.sqrt(Math.max(0.05,1-d/ov)),cp=`M${Gx[0]-10} ${ST} L${xp} ${ST} L${xp} ${ST+te} L${Gx[0]-10} ${ST+ts} Z`;
   el('path',{d:cp,fill:'none',stroke:'#00c2ff','stroke-width':8,opacity:0.35,'stroke-linejoin':'round'},P);el('path',{d:cp,fill:'#00a2ff',opacity:0.85},P);
-  el('line',{x1:400,y1:ST+ts+4,x2:400,y2:ST+62,stroke:'#0b3d91','stroke-width':1.5},P);
-  if(!$('circ').checked){const cl=sat?'n-channel, pinched off near the drain':'n-channel (inversion layer)',cw=cl.length*7.2+14;el('rect',{x:400-cw/2,y:ST+62,width:cw,height:22,rx:4,fill:'#fff',opacity:0.92},P);tx(P,400,ST+78,cl,{anchor:'middle',size:14,bold:true,fill:'#0b3d91'})}
+  el('line',{x1:400,y1:ST+ts+4,x2:400,y2:ST+84,stroke:'#0b3d91','stroke-width':1.5},P);
+  if(!$('circ').checked){const cl=sat?'n-channel, pinched off near the drain':'n-channel (inversion layer)',cw=cl.length*7.2+14;el('rect',{x:400-cw/2,y:ST+84,width:cw,height:22,rx:4,fill:'#fff',opacity:0.92},P);tx(P,400,ST+100,cl,{anchor:'middle',size:14,bold:true,fill:'#0b3d91'})}
   const n=Math.round(6+14*Math.min(ov,1.6)/1.6),sp=0.25+0.9*Math.min(d,2);for(let j=0;j<n;j++){const f=((T*sp+j/n)%1),x=Gx[0]-20+f*(Gx[1]+40-Gx[0]),past=x>xp;el('circle',{cx:x,cy:ST+3+(j%3)*3+(past?(x-xp)*0.35*((j%5)/4):0),r:3.2,fill:'#fff',stroke:'#0b3d91','stroke-width':1.2},P)}}
  if(!$('circ').checked){const bx=92,by=ST-140,bw=172,bh=132,si=by+52,nw=30,cx0=bx+nw,cx1=bx+bw-nw;
   el('rect',{x:bx,y:by,width:bw,height:bh,fill:'#c9d3dc',stroke:'#0b3d91','stroke-width':2},P);el('rect',{x:bx,y:by,width:bw,height:30,fill:'#f2d46e'},P);
@@ -255,7 +260,7 @@ function drawDevice(P){const g=vg(),d=vd(),ov=Math.max(0,g-VT),sat=ov>0&&d>=ov,T
    el('path',{d:`M${cx0-2} ${si} L${xz} ${si} L${xz} ${si+tez} L${cx0-2} ${si+tz} Z`,fill:'#00a2ff'},P);
    const nz=Math.round(5+10*Math.min(ov,1.6)/1.6),spz=0.3+0.9*Math.min(d,2);for(let j=0;j<nz;j++){const f=((T*spz+j/nz)%1),x=cx0-10+f*(cx1-cx0+20);el('circle',{cx:x,cy:si+3+(j%3)*Math.max(1,tz/4)+(x>xz?(x-xz)*0.5:0),r:3,fill:'#fff',stroke:'#0b3d91','stroke-width':1},P)}}
   tx(P,bx,by-6,'zoom under the gate',{size:12,bold:true,fill:'#0b3d91'});el('line',{x1:bx+bw,y1:by+bh,x2:Gx[0],y2:ST+2,stroke:'#0b3d91','stroke-width':1,'stroke-dasharray':'3 3'},P)}
- if($('circ').checked){}else if(!dead&&g>0.05&&ov<=0){el('rect',{x:400-112,y:ST+62,width:224,height:22,rx:4,fill:'#fff',opacity:0.92},P);tx(P,400,ST+78,'depletion only, no channel yet',{anchor:'middle',size:14,bold:true,fill:'#3f2a56'})}
+ if($('circ').checked){}else if(!dead&&g>0.05&&ov<=0){el('rect',{x:400-112,y:ST+84,width:224,height:22,rx:4,fill:'#fff',opacity:0.92},P);tx(P,400,ST+100,'depletion only, no channel yet',{anchor:'middle',size:14,bold:true,fill:'#3f2a56'})}
  if(!$('circ').checked){const lab=(x,y,t,c)=>{const w=t.length*8+12;el('rect',{x:x-w/2,y:y-15,width:w,height:21,rx:4,fill:'#fff',opacity:0.9},P);tx(P,x,y,t,{anchor:'middle',size:15,bold:true,fill:c})};
  lab(400,ST-128,'V_G = '+g.toFixed(2)+' V','#c00000');lab(523,ST-128,'V_DS = '+d.toFixed(2)+' V','#c00000');lab(277,ST-128,'0 V','#3f2a56');
  if(!dead&&ov>0)lab(523,ST-100,'I_D = '+fmtI(idt(g,d)),'#1f5fbf')}
