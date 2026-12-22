@@ -206,9 +206,11 @@ function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:0,y:0,width:800
    for(let j=0;j<16;j++){const ph=(u*2.2+j*0.137)%1,x=X0+((j*97)%(X1-X0)),y=ST-6-ph*(ST-top+60);el('circle',{cx:x+Math.sin(ph*9+j)*5,cy:y,r:2.5+(j%3)*1.5,fill:'none',stroke:'#3a8fd9','stroke-width':1.5,opacity:al*(1-ph*0.6)},V)}
    tx(V,X1+26,top-40,'developer',{size:15,fill:'#3a8fd9',bold:true});tx(V,X1+26,top-22,'(TMAH 2.4 %)',{size:13,fill:'#3a8fd9'})}}
  if(fx==='ash'&&act){const al=Math.min(1,u/0.12,(1-u)/0.12),top=330,gid='ashg';
-  const gr=el('linearGradient',{id:gid,x1:0,y1:0,x2:0,y2:1},V);el('stop',{offset:0,'stop-color':'#8a4dff','stop-opacity':0.55},gr);el('stop',{offset:0.6,'stop-color':'#5b6cff','stop-opacity':0.35},gr);el('stop',{offset:1,'stop-color':'#4a7dff','stop-opacity':0.12},gr);
-  el('rect',{x:X0-30,y:top,width:X1-X0+60,height:ST+40-top,fill:`url(#${gid})`,opacity:al},V);
-  const T=u*6;for(let j=0;j<26;j++){const x=X0+8+((j*61)%(X1-X0-16)),ph=(T*0.55+j*0.137)%1,y=top+10+ph*(ST-top-30),fl=0.6+0.4*Math.sin(T*9+j);
+  const T=u*6,fl=el('filter',{id:'haze',x:'-30%',y:'-30%',width:'160%',height:'160%'},V);el('feGaussianBlur',{stdDeviation:22},fl);const hz=el('g',{filter:'url(#haze)',opacity:al},V);
+  for(let j=0;j<14;j++){const cx=X0+((j*47)%(X1-X0)),cy=top+40+((j*71)%(ST-top-20)),fk=0.7+0.3*Math.sin(T*7+j*1.7)*Math.sin(T*3.1+j);
+   el('ellipse',{cx:cx+Math.sin(T*0.8+j)*25,cy:cy+Math.cos(T*0.6+j)*12,rx:70+(j%4)*18,ry:38+(j%3)*12,fill:j%3?'#9a5cff':'#5b7cff',opacity:0.32*fk},hz)}
+  el('rect',{x:X0+20,y:ST-26,width:X1-X0-40,height:30,fill:'#d6b8ff',opacity:0.5},hz);
+  for(let j=0;j<26;j++){const x=X0+8+((j*61)%(X1-X0-16)),ph=(T*0.55+j*0.137)%1,y=top+10+ph*(ST-top-30),fl=0.6+0.4*Math.sin(T*9+j);
    el('circle',{cx:x+Math.sin(T*3+j)*6,cy:y,r:7,fill:'#c9a8ff',opacity:0.25*al*fl},V);el('circle',{cx:x+Math.sin(T*3+j)*6,cy:y,r:2.6,fill:'#ffffff',opacity:0.9*al},V)}
   for(let j=0;j<8;j++){const x=X0+40+((j*83)%(X1-X0-80)),ph=(T*0.4+j*0.21)%1;tx(V,x,ST-40-ph*120,j%2?'CO₂':'H₂O',{size:12,fill:'#4b2a8a'}).setAttribute('opacity',al*(1-ph))}
   tx(V,X1+26,360,'O₂ plasma',{size:15,fill:'#6a3df0',bold:true});tx(V,X1+26,380,'O* radicals',{size:13,fill:'#6a3df0'});tx(V,X1+26,398,'burn the resist',{size:13,fill:'#6a3df0'})}
