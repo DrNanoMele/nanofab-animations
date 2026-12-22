@@ -416,10 +416,8 @@ function render(i,u){let s=S[i];V.replaceChildren();if(!VIEW3D)el('rect',{x:-250
    py=sY-6-22*(1-dn),G2=el('g',{opacity:al},V);const cp=el('clipPath',{id:'cmpc'},V);el('rect',{x:X0-40,y:py-30,width:X1-X0+80,height:30},cp);
   el('rect',{x:X0-40,y:py-30,width:X1-X0+80,height:30,rx:3,fill:'#4a5260'},G2);const gr=el('g',{'clip-path':'url(#cmpc)'},G2),sh=(T*90)%24;
   for(let x=X0-64+sh;x<X1+40;x+=24)el('rect',{x,y:py-8,width:8,height:8,fill:'#2e343d'},gr);
-  for(let j=0;j<4;j++)el('path',{d:`M${X0-30+j*24+((T*90)%24)} ${py-20} l14 0 m-5 -4 l5 4 l-5 4`,stroke:'#c9d3dc','stroke-width':1.6,fill:'none',opacity:0.8},G2);
   el('rect',{x:X0-40,y:py,width:X1-X0+80,height:Math.max(2,sY-py),fill:'#bfe3ff',opacity:0.7},G2);
   for(let j=0;j<34;j++){const x=X0-30+(((j*47)+T*70)%(X1-X0+60));el('circle',{cx:x,cy:py+Math.max(1.5,(sY-py)/2),r:2.6,fill:'#ffffff',stroke:'#6b8fb3','stroke-width':0.8},G2)}
-  for(let j=0;j<3;j++){const ph=((T*0.8)+j/3)%1;if(py-62<322)break;el('path',{d:`M${X0+330+j*110} ${py-62+ph*10} v18 m-6 -6 l6 6 l6 -6`,stroke:'#3f2a56','stroke-width':2,fill:'none',opacity:0.7},G2)}
   if(u>0.12&&u<0.9)for(let j=0;j<8;j++){const ph=((T*1.2)+j/8)%1,sg=j%2?1:-1,x0=sg<0?X0:X1;el('circle',{cx:x0+sg*ph*70,cy:py+4-ph*14,r:2.4,fill:s.text.includes('tungsten')?M.w[1]:'#e8c95a',opacity:1-ph},G2)}
   if(py-38>=322)tx(V,X0-20,py-38,'rotating pad + slurry, wafer pressed on it',{size:14,fill:'#4a5260',bold:true});else tx(V,X0-20,py+30,'rotating pad + slurry, wafer pressed on it',{size:14,fill:'#4a5260',bold:true});
   cmpLoupe(V,u,s.text.includes('tungsten'),sY)}
