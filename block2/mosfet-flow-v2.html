@@ -61,6 +61,7 @@ header{padding-left:max(max(4vw,16px),calc((100% - 860px)/2 + max(4vw,16px)));pa
 #op{border:1px solid var(--rule);padding:10px 14px;margin:8px 0;background:light-dark(#fff,#1d1924)}
 .zone{height:6px;margin:-6px 0 10px;border-radius:3px}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.charts svg{width:100%;border:1px solid var(--rule);background:#fff}
+.scrub{display:flex;align-items:center;gap:8px;font-size:15px}.scrub input{width:220px}
 .nav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 </style>
 </head>
@@ -82,7 +83,7 @@ header{padding-left:max(max(4vw,16px),calc((100% - 860px)/2 + max(4vw,16px)));pa
 <div class="charts"><svg id="ivd" viewBox="0 0 420 260" aria-label="Output characteristic"></svg><svg id="ivg" viewBox="0 0 420 260" aria-label="Transfer characteristic"></svg></div>
 <p class="note">Long-channel square law with V_T = 0.4 V and k = 2 mA/V² (illustrative). Breakdown of the high-k stack at V_G ≈ 2 V (EOT ≈ 1 nm), thermal burn-out above ≈ 4 mW. Real short-channel devices deviate (velocity saturation, DIBL).</p>
 </div>
-<div class="nav"><button id="prev">← Step</button><button id="play">⏸ Pause</button><button id="next">Step →</button><button id="restart">↺ Restart</button><button id="v3d" aria-pressed="false">3D view</button></div>
+<div class="nav"><button id="prev">← Step</button><button id="play">⏸ Pause</button><button id="next">Step →</button><button id="restart">↺ Restart</button><label class="scrub">within the step <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time within the current step"></label><button id="v3d" aria-pressed="false">3D view</button></div>
 <p class="note">Simplified n-MOSFET flow (planar, gate first). Not to scale: oxides and poly-Si are drawn much thicker than they are. Real flows add well implants, threshold adjust, silicide and many more cleans and inspections. The first version of this animation, with recipes and the working transistor, is <a href="mosfet-flow.html">here</a>.</p>
 </section>
 </main>
@@ -424,11 +425,12 @@ $('v').addEventListener('pointerdown',e=>{const L=e.target.closest('[data-lap]')
  if(L){const l=+L.dataset.lap;jump(l<4?lapStart[l]:S.length-1,true)}
  else if(Tl){const t=Tl.dataset.tool,lap=S[i].lap,c=S.map((q,j)=>j).filter(j=>S[j].lap===lap&&S[j].tool===t&&!S[j].final);if(c.length)jump(c.find(j=>j>i)??c[0],true)}
  else if(C){$('circ').checked=!$('circ').checked;opUpdate()}});
-function jump(k,play){i=k;t0=performance.now();if(play===true){playing=false;pausedU=0;const st=performance.now();const run=()=>{const u=(performance.now()-st)/DUR();pausedU=Math.min(1.35,u);if(u<1.35&&!playing&&i===k)requestAnimationFrame(run)};run()}}
+let jt=0;function jump(k,play){i=k;t0=performance.now();const my=++jt;if(play===true){playing=false;pausedU=0;const st=performance.now();const run=()=>{if(my!==jt)return;const u=(performance.now()-st)/DUR();pausedU=Math.min(1.35,u);if(u<1.35&&!playing&&i===k)requestAnimationFrame(run)};run()}}
 function ui(){const s=S[i];OPON=!!s.final;$('op').hidden=!OPON;}
 let lastI=-1;
+let scrubbing=false;$('scrub').addEventListener('input',()=>{jt++;scrubbing=true;playing=false;$('play').textContent='▶ Play';pausedU=0.1+0.8*(+$('scrub').value/1000)});$('scrub').addEventListener('change',()=>scrubbing=false);
 function frame(T){let u=playing?(T-t0)/DUR():pausedU;if(playing&&u>=1.35){if(S[i].final){playing=false;pausedU=1;$('play').textContent='▶ Play'}else{i=i+1;t0=T;u=0}}
- if(i!==lastI){lastI=i;ui();if(S[i].final)opUpdate()}render(i,Math.min(1,Math.max(0,(u-0.1)/0.8)));requestAnimationFrame(frame)}
+ if(i!==lastI){lastI=i;ui();if(S[i].final)opUpdate()}const uu=Math.min(1,Math.max(0,(u-0.1)/0.8));if(!scrubbing)$('scrub').value=Math.round(uu*1000);render(i,uu);requestAnimationFrame(frame)}
 $('play').onclick=()=>{if(S[i].final&&!playing){i=0;t0=performance.now()}playing=!playing;if(!playing)pausedU=Math.min(1.35,(performance.now()-t0)/DUR());else t0=performance.now()-pausedU*DUR();$('play').textContent=playing?'⏸ Pause':'▶ Play'};
 const go=d=>{playing=false;$('play').textContent='▶ Play';jump((i+d+S.length)%S.length,true)};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('restart').onclick=()=>{i=0;t0=performance.now();playing=true;$('play').textContent='⏸ Pause'};
