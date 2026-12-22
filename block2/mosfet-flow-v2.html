@@ -62,6 +62,10 @@ header{padding-left:max(max(4vw,16px),calc((100% - 860px)/2 + max(4vw,16px)));pa
 .zone{height:6px;margin:-6px 0 10px;border-radius:3px}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.charts svg{width:100%;border:1px solid var(--rule);background:#fff}
 .scrub{display:flex;align-items:center;gap:8px;font-size:15px}.scrub input{width:220px}
+#opside{border:1px solid var(--rule);padding:10px 14px;margin:8px 0;background:light-dark(#fff,#1d1924);font-size:15px}
+@media(min-width:1000px){#vw .nav{position:absolute;left:1.2%;top:40%;width:13%;flex-direction:column;align-items:stretch;gap:6px;margin:0}
+ #vw .scrub{flex-direction:column;align-items:stretch;gap:2px;font-size:14px}#vw .scrub input{width:100%}
+ #opside{position:absolute;right:1.2%;top:38%;width:19%;margin:0;padding:8px 10px;font-size:14px}#opside .ctl{grid-template-columns:1fr;gap:0}#opside .ctl input{width:100%}}
 .nav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 </style>
 </head>
@@ -73,17 +77,21 @@ header{padding-left:max(max(4vw,16px),calc((100% - 860px)/2 + max(4vw,16px)));pa
 </header>
 <main>
 <section>
-<div id="vw"><canvas id="c3" hidden aria-label="3D view of the device, drag to rotate"></canvas><svg id="v" viewBox="-250 0 1300 730" role="img" aria-label="Animated cross-section of the MOSFET process flow"></svg></div>
-<div id="op" hidden>
+<div id="vw"><canvas id="c3" hidden aria-label="3D view of the device, drag to rotate"></canvas><svg id="v" viewBox="-250 0 1300 730" role="img" aria-label="Animated cross-section of the MOSFET process flow"></svg>
+<div class="nav"><button id="prev">← Step</button><button id="play">⏸ Pause</button><button id="next">Step →</button><button id="restart">↺ Restart</button><label class="scrub">within the step <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time within the current step"></label><button id="v3d" aria-pressed="false">3D view</button></div>
+<div id="opside" hidden>
 <b>The transistor at work.</b> Change the voltages. The slider colour tells you the stress: green rated, orange stressed, red the device dies.
 <div class="ctl"><label for="vg">Gate voltage V<sub>G</sub></label><input id="vg" type="range" min="0" max="250" value="0"><output id="vgV"></output></div>
 <div class="ctl"><label for="vd">Drain voltage V<sub>DS</sub></label><input id="vd" type="range" min="0" max="300" value="50"><output id="vdV"></output></div>
 <p><b id="reg"></b> <button id="rst" hidden>↺ Reset the device</button></p>
 <p><label><input type="checkbox" id="circ"> Show the equivalent circuit (also the button in the drawing)</label></p>
+</div>
+</div>
+<div id="op" hidden>
 <div class="charts"><svg id="ivd" viewBox="0 0 420 260" aria-label="Output characteristic"></svg><svg id="ivg" viewBox="0 0 420 260" aria-label="Transfer characteristic"></svg></div>
 <p class="note">Long-channel square law with V_T = 0.4 V and k = 2 mA/V² (illustrative). Breakdown of the high-k stack at V_G ≈ 2 V (EOT ≈ 1 nm), thermal burn-out above ≈ 4 mW. Real short-channel devices deviate (velocity saturation, DIBL).</p>
 </div>
-<div class="nav"><button id="prev">← Step</button><button id="play">⏸ Pause</button><button id="next">Step →</button><button id="restart">↺ Restart</button><label class="scrub">within the step <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time within the current step"></label><button id="v3d" aria-pressed="false">3D view</button></div>
+
 <p class="note">Simplified n-MOSFET flow (planar, gate first). Not to scale: oxides and poly-Si are drawn much thicker than they are. Real flows add well implants, threshold adjust, silicide and many more cleans and inspections. The first version of this animation, with recipes and the working transistor, is <a href="mosfet-flow.html">here</a>.</p>
 </section>
 </main>
@@ -186,8 +194,8 @@ const DEP={
   r:['TEOS + O* radicals','low temperature: safe for the device','Si(OC₂H₅)₄ + 12 O →','SiO₂ + 8 CO₂ + 10 H₂O']},
  w:{tg:[277,ST-160],title:'W by CVD',cond:'≈ 400 °C, WF₆ + H₂',kind:'cvd',in:['WF6','H2'],out:['HF'],film:['W'],fc:'#9aa0aa',sub:'#f2d46e',
   r:['WF₆ + H₂ arrive','fills the contact holes','WF₆ + 3 H₂ →','W + 6 HF']}};
-function depLoupe(V,key,u){const D=DEP[key],al=Math.min(1,u/0.06,(0.8-u)/0.08);if(al<=0)return;const T=u*7;
- const cx=D.tg[0]>400?255:545,cy=418,rr=88,bx=cx-rr,by=cy-rr,bw=2*rr,bh=2*rr,ys=cy+48,G=el('g',{opacity:al},V);
+function depLoupe(V,key,u){const D=DEP[key],al=Math.min(1,u/0.06,(1.02-u)/0.06);if(al<=0)return;const T=u*7;
+ const cx=880,cy=505,rr=112,bx=cx-rr,by=cy-rr,bw=2*rr,bh=2*rr,ys=cy+60,G=el('g',{opacity:al},V);
  if(!VIEW3D)el('circle',{cx:D.tg[0],cy:D.tg[1],r:13,fill:'none',stroke:'#1f5fbf','stroke-width':2.5},G);
  if(!VIEW3D)[-1,1].forEach(sg=>{const dx=D.tg[0]-cx,dy=D.tg[1]-cy,L=Math.hypot(dx,dy),nx=-dy/L*sg,ny=dx/L*sg;el('line',{x1:cx+nx*rr,y1:cy+ny*rr,x2:D.tg[0]+nx*13,y2:D.tg[1]+ny*13,stroke:'#1f5fbf','stroke-width':1.5,'stroke-dasharray':'4 3'},G)});
  const cid='dc'+key,cp=el('clipPath',{id:cid},V);el('circle',{cx,cy,r:rr},cp);const I=el('g',{'clip-path':`url(#${cid})`},G);
@@ -197,7 +205,7 @@ function depLoupe(V,key,u){const D=DEP[key],al=Math.min(1,u/0.06,(0.8-u)/0.08);i
  // film thickness
  let rows,partial=0,phase=-1;if(D.kind==='ald'){const q=Math.min(7.999,u/0.8*8);phase=Math.floor(q)%4;const cyc=Math.floor(q/4);rows=cyc+(phase>=2?(q%1)*(phase===2?1:0)+(phase===3?1:0):0);rows=Math.min(2,cyc+(phase===3?1:phase===2?(q%1):0))}else rows=Math.min(4,4.2*Math.min(1,u/0.75));
  const rh=10,full=Math.floor(rows),fr=rows-full,top=ys-rows*rh;
- for(let r=0;r<Math.ceil(rows);r++){const yy=ys-(r+0.5)*rh;for(let c=0;c<18;c++){if(r===full&&c/18>fr)continue;const x=bx+5+c*10+(r%2)*5,e=D.film[(r*7+c)%D.film.length],[rad,col]=ELS[e];el('circle',{cx:x,cy:yy+((r*3+c*5)%3-1),r:Math.min(rad,4.6),fill:col,stroke:'#fff','stroke-width':0.6},I)}}
+ for(let r=0;r<Math.ceil(rows);r++){const yy=ys-(r+0.5)*rh;for(let c=0;c<23;c++){if(r===full&&c/23>fr)continue;const x=bx+5+c*10+(r%2)*5,e=D.film[(r*7+c)%D.film.length],[rad,col]=ELS[e];el('circle',{cx:x,cy:yy+((r*3+c*5)%3-1),r:Math.min(rad,4.6),fill:col,stroke:'#fff','stroke-width':0.6},I)}}
  el('line',{x1:bx,y1:ys,x2:bx+bw,y2:ys,stroke:'#3f2a56','stroke-width':1,'stroke-dasharray':'4 3'},I);
  const yTop=ys-rows*rh-6;
  if(D.kind==='cvd'){for(let j=0;j<10;j++){const m=D.in[j%D.in.length],ph=(T*0.22+j*0.1)%1,x=bx+22+((j*41)%(bw-44))+Math.sin(T*1.3+j*2)*7,y=by+10+ph*(yTop-by-10);molDraw(I,m,x,y,ph>0.88?(1-ph)/0.12:1);if(ph>0.88)el('circle',{cx:x,cy:yTop+4,r:7,fill:'#ffd400',opacity:0.6*(ph-0.88)/0.12},I)}
@@ -205,16 +213,16 @@ function depLoupe(V,key,u){const D=DEP[key],al=Math.min(1,u/0.06,(0.8-u)/0.08);i
  if(D.kind==='pvd'){for(let j=0;j<12;j++){const ph=(T*0.5+j/12)%1,x1=bx+15+((j*37)%(bw-30)),ang=((j*29)%9-4)*0.12,x=x1+Math.sin(ang)*ph*120,y=by+ph*(yTop-by);el('line',{x1:x-Math.sin(ang)*30,y1:y-30,x2:x,y2:y,stroke:'#8a6fb0','stroke-width':1.5,opacity:0.5},I);molDraw(I,'Ti',x,y)}
   for(let j=0;j<4;j++){const ph=(T*0.15+j/4)%1;molDraw(I,'N2',bx+40+j*35+Math.sin(T+j)*10,by+20+ph*60,0.8)}}
  if(D.kind==='ald'){const lbl=['1 · '+(D.pre==='HfCl4'?'HfCl₄':D.pre)+' pulse','2 · purge (N₂)','3 · H₂O pulse','4 · purge (N₂)'][phase],q=(u/0.8*8)%1;
-  if(phase===0){const n=Math.floor(q*16);for(let c=0;c<16;c++){const x=bx+14+c*10.5;if(c<n)molDraw(I,'HfCl4',x,yTop-2,1);}for(let j=0;j<5;j++){const ph=(q*2+j/5)%1;molDraw(I,'HfCl4',bx+30+j*30,by+12+ph*(yTop-by-20))}}
-  if(phase===1){for(let c=0;c<16;c++)molDraw(I,'HfCl4',bx+14+c*10.5,yTop-2);for(let j=0;j<4;j++)molDraw(I,'HfCl4',bx+40+j*30,yTop-30-q*80,1-q)}
-  if(phase===2){const n=Math.floor(q*16);for(let c=n;c<16;c++)molDraw(I,'HfCl4',bx+14+c*10.5,yTop-2);for(let j=0;j<6;j++){const ph=(q*2+j/6)%1;molDraw(I,'H2O',bx+25+j*27,by+12+ph*(yTop-by-20))}for(let j=0;j<4;j++)molDraw(I,'HCl',bx+35+j*35,yTop-10-((q*3+j/4)%1)*80,0.7)}
+  if(phase===0){const n=Math.floor(q*20);for(let c=0;c<20;c++){const x=bx+14+c*10.5;if(c<n)molDraw(I,'HfCl4',x,yTop-2,1);}for(let j=0;j<5;j++){const ph=(q*2+j/5)%1;molDraw(I,'HfCl4',bx+30+j*30,by+12+ph*(yTop-by-20))}}
+  if(phase===1){for(let c=0;c<20;c++)molDraw(I,'HfCl4',bx+14+c*10.5,yTop-2);for(let j=0;j<4;j++)molDraw(I,'HfCl4',bx+40+j*30,yTop-30-q*80,1-q)}
+  if(phase===2){const n=Math.floor(q*20);for(let c=n;c<20;c++)molDraw(I,'HfCl4',bx+14+c*10.5,yTop-2);for(let j=0;j<6;j++){const ph=(q*2+j/6)%1;molDraw(I,'H2O',bx+25+j*27,by+12+ph*(yTop-by-20))}for(let j=0;j<4;j++)molDraw(I,'HCl',bx+35+j*35,yTop-10-((q*3+j/4)%1)*80,0.7)}
   if(phase===3){for(let j=0;j<4;j++)molDraw(I,'H2O',bx+40+j*30,yTop-30-q*80,1-q)}
   const w=lbl.length*6.4+12;el('rect',{x:cx-w/2,y:by+bh-30,width:w,height:18,rx:9,fill:'#ff6140'},G);tx(G,cx,by+bh-17,lbl,{anchor:'middle',size:12,bold:true,fill:'#fff'})}
  el('circle',{cx,cy,r:rr,fill:'none',stroke:'#1f5fbf','stroke-width':4},G);
- const lb=(x,y,t,c,end)=>{const w=t.length*5.9+10;el('rect',{x:end?x-w+4:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.88},G);tx(G,x,y,t,{size:12.5,bold:true,fill:c,anchor:end?'end':'start'})};
+ const lb=(x,y,t,c,end)=>{const w=t.length*6.9+10;el('rect',{x:end?x-w+4:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.88},G);tx(G,x,y,t,{size:14,bold:true,fill:c,anchor:end?'end':'start'})};
  const Lx=cx-rr-10,Rx=cx+rr+10;
- lb(Lx,cy-54,D.title,'#1f5fbf',1);lb(Lx,cy-36,D.cond,'#2b3440',1);lb(Lx,ys+4,'surface','#3f2a56',1);
- D.r.forEach((t,j)=>lb(Rx,cy-54+j*18+(j>1?8:0),t,j>1?'#3f2a56':'#2b3440'))}
+ lb(768,268,D.title,'#1f5fbf');lb(768,286,D.cond,'#2b3440');
+ D.r.forEach((t,j)=>lb(768,308+j*18+(j>1?6:0),t,j>1?'#3f2a56':'#2b3440'))}
 // ---------- 3D view (three.js scene built from the same items) ----------
 let VIEW3D=false,T3=null;const ZA=0.62,DEPTH=3;
 const ZR=id=>{if(/^(padM|nitM|r1M|goxM|sdL|sdR|ldL|ldR)$/.test(id))return[0,ZA];if(/^(cS|cD|wS|wD|h1|h3|cG|wG|h2)$/.test(id))return[0.06,0.3];return[0,1]};
@@ -288,29 +296,34 @@ function render(i,u){let s=S[i];V.replaceChildren();if(!VIEW3D)el('rect',{x:-250
   tx(V,X1+26,top+10,fx==='holes'?'mask 3':fx.includes(`${G[0]}`)?'mask 2':'mask 1',{size:15,fill:'#2b3440'});tx(V,X1+26,top+30,'UV',{size:15,fill:'#7a5cff',bold:true})}
  if((fx==='etch'||fx==='implant')&&act){const col=fx==='etch'?'#d9661f':'#1f5fbf';for(let j=0;j<22;j++){const x=X0+10+((j*53)%(X1-X0-20)),y0=330+((u*1200+j*37)%160);el('circle',{cx:x,cy:y0,r:fx==='etch'?3:3.5,fill:col,opacity:0.8},V);el('line',{x1:x,y1:y0-14,x2:x,y2:y0-4,stroke:col,'stroke-width':1.5,opacity:0.6},V)}
   tx(V,X1+26,380,fx==='etch'?'plasma ions':'As⁺ ions',{size:15,fill:col,bold:true})}
- if(fx==='develop'){const top=Math.min(...Object.values(s.prev).map(r=>r.y)),a=Math.sin(Math.min(1,u)*Math.PI*0.999)||0,al=u<0.15?u/0.15:u>0.9?(1-u)/0.1:1;
-  if(u>0&&u<1){el('rect',{x:X0-20,y:top-70,width:X1-X0+40,height:ST-top+70+4,fill:'#7cc4ff',opacity:0.28*al},V);el('path',{d:`M${X0-20} ${top-70} q40 -8 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t40 0`,fill:'none',stroke:'#3a8fd9','stroke-width':2,opacity:al},V);
-   for(let j=0;j<16;j++){const ph=(u*2.2+j*0.137)%1,x=X0+((j*97)%(X1-X0)),y=ST-6-ph*(ST-top+60);el('circle',{cx:x+Math.sin(ph*9+j)*5,cy:y,r:2.5+(j%3)*1.5,fill:'none',stroke:'#3a8fd9','stroke-width':1.5,opacity:al*(1-ph*0.6)},V)}
-   tx(V,X1+26,top-40,'developer',{size:15,fill:'#3a8fd9',bold:true});tx(V,X1+26,top-22,'(TMAH 2.4 %)',{size:13,fill:'#3a8fd9'})}}
+ const bath=(top,l1,l2,col,dark)=>{const al=u<0.12?u/0.12:u>0.9?(1-u)/0.1:1;if(!(u>0&&u<1))return;const T=u*8,lv=top-70,x0=X0-26,x1=X1+26;
+  let wave=`M${x0} ${lv}`;for(let x=x0;x<=x1;x+=8)wave+=` L${x} ${(lv+3*Math.sin(x/23+T*2.2)+2*Math.sin(x/9-T*3.1)).toFixed(1)}`;
+  const gid='lq'+l1.length,lg=el('linearGradient',{id:gid,x1:0,y1:0,x2:0,y2:1},V);el('stop',{offset:0,'stop-color':col,'stop-opacity':0.55},lg);el('stop',{offset:1,'stop-color':dark,'stop-opacity':0.4},lg);
+  el('path',{d:wave+` L${x1} ${ST+10} L${x0} ${ST+10} Z`,fill:`url(#${gid})`,opacity:al},V);
+  el('path',{d:wave,fill:'none',stroke:dark,'stroke-width':2.5,opacity:al},V);el('path',{d:wave,fill:'none',stroke:'#ffffff','stroke-width':1.2,opacity:0.8*al,transform:'translate(0 3)'},V);
+  for(let j=0;j<7;j++){const xx=x0+30+((j*83+T*20)%(x1-x0-60)),yy=lv+18+((j*37)%(ST-lv-40));el('path',{d:`M${xx} ${yy} q12 -5 24 0 t24 0`,fill:'none',stroke:'#ffffff','stroke-width':1.5,opacity:0.45*al},V)}
+  el('line',{x1:x0,y1:lv-24,x2:x0,y2:ST+10,stroke:'#6b7480','stroke-width':4,opacity:al},V);el('line',{x1:x1,y1:lv-24,x2:x1,y2:ST+10,stroke:'#6b7480','stroke-width':4,opacity:al},V);
+  for(let j=0;j<20;j++){const ph=(u*2.2+j*0.137)%1,x=X0+((j*97)%(X1-X0)),y=ST-6-ph*(ST-lv-8);el('circle',{cx:x+Math.sin(ph*9+j)*5,cy:y,r:2.5+(j%3)*1.5,fill:'#ffffff',fillOpacity:0.25,stroke:dark,'stroke-width':1.4,opacity:al*(1-ph*0.5)},V)}
+  tx(V,x1+12,lv+20,l1,{size:15,fill:dark,bold:true});tx(V,x1+12,lv+38,l2,{size:13,fill:dark})};
+ if(fx==='develop'){const top=Math.min(...Object.values(s.prev).map(r=>r.y));bath(top,'developer','(TMAH 2.4 %)','#9fd6ff','#2f7fc9')}
+ if(fx==='wet'){bath(ST-60,'wet etch bath','hot H₃PO₄ ≈ 160 °C, then HF','#c9f0d8','#2f9a68')}
  if(fx==='oxid'&&act){const al=Math.min(1,u/0.1,(1-u)/0.1),T=u*6;
   const fl=el('filter',{id:'fhz',x:'-30%',y:'-30%',width:'160%',height:'160%'},V);el('feGaussianBlur',{stdDeviation:24},fl);const hz=el('g',{filter:'url(#fhz)',opacity:al*0.8},V);
   for(let j=0;j<10;j++)el('ellipse',{cx:X0+((j*67)%(X1-X0)),cy:ST-20+((j*29)%60),rx:90,ry:40,fill:'#ff8a3d',opacity:0.18+0.06*Math.sin(T*5+j)},hz);
-  const cx=320,cy=424,rr=86,bx=cx-rr,by=cy-rr,bw=2*rr,bh=2*rr,y0=cy-4,t=(s.text.includes('1 nm')?4+12*ease(u):10+44*ease(u)),yt=y0-0.56*t,yi=y0+0.44*t,G=el('g',{opacity:al},V);
+  const cx=880,cy=505,rr=112,bx=cx-rr,by=cy-rr,bw=2*rr,bh=2*rr,y0=cy-4,t=(s.text.includes('1 nm')?4+12*ease(u):10+44*ease(u)),yt=y0-0.56*t,yi=y0+0.44*t,G=el('g',{opacity:al},V);
   const tg=[470,ST-2];if(!VIEW3D)el('circle',{cx:tg[0],cy:tg[1],r:13,fill:'none',stroke:'#d9661f','stroke-width':2.5},G);
   if(!VIEW3D)[-1,1].forEach(sg=>{const dx=tg[0]-cx,dy=tg[1]-cy,L=Math.hypot(dx,dy),nx=-dy/L*sg,ny=dx/L*sg;el('line',{x1:cx+nx*rr,y1:cy+ny*rr,x2:tg[0]+nx*13,y2:tg[1]+ny*13,stroke:'#d9661f','stroke-width':1.5,'stroke-dasharray':'4 3'},G)});
   const cp=el('clipPath',{id:'oxc'},V);el('circle',{cx,cy,r:rr},cp);const I=el('g',{'clip-path':'url(#oxc)'},G);
   el('rect',{x:bx,y:by,width:bw,height:bh,fill:'#fff4ea'},I);el('rect',{x:bx,y:yt,width:bw,height:yi-yt,fill:'#f2d46e'},I);el('rect',{x:bx,y:yi,width:bw,height:by+bh-yi,fill:'#c9d3dc'},I);
-  for(let r=0;r<13;r++)for(let c=0;c<15;c++){const x=bx+6+c*12+(r%2)*6,y=y0-66+r*12;if(y>yi+3)el('circle',{cx:x,cy:y,r:3.8,fill:'#7d8b99'},I);else if(y>yt+3){const h=(r*31+c*17)%7;el('circle',{cx:x+(h-3),cy:y+((h*5)%5-2),r:3.4,fill:'#7d8b99'},I);el('circle',{cx:x+6+(h%3),cy:y+4-(h%4),r:2.5,fill:'#e03a2f'},I)}}
+  for(let r=0;r<20;r++)for(let c=0;c<20;c++){const x=bx+6+c*12+(r%2)*6,y=y0-114+r*12;if(y>yi+3)el('circle',{cx:x,cy:y,r:3.8,fill:'#7d8b99'},I);else if(y>yt+3){const h=(r*31+c*17)%7;el('circle',{cx:x+(h-3),cy:y+((h*5)%5-2),r:3.4,fill:'#7d8b99'},I);el('circle',{cx:x+6+(h%3),cy:y+4-(h%4),r:2.5,fill:'#e03a2f'},I)}}
   const o2=(x,y)=>{el('circle',{cx:x-2.8,cy:y,r:3.2,fill:'#e03a2f',stroke:'#fff','stroke-width':0.8},I);el('circle',{cx:x+2.8,cy:y,r:3.2,fill:'#e03a2f',stroke:'#fff','stroke-width':0.8},I)};
   for(let j=0;j<10;j++){const ph=(T*0.18+j*0.1)%1,x=bx+20+((j*37)%(bw-40))+Math.sin(T+j)*6,y=by+8+ph*(yt-by-10);o2(x,y)}
   for(let j=0;j<5;j++){const ph=(T*0.25+j/5)%1,x=bx+40+((j*29)%(bw-80))+Math.sin(ph*14+j)*5,y=yt+ph*(yi-yt);o2(x,y);if(ph>0.8)el('circle',{cx:x,cy:yi,r:9,fill:'#ff6140',opacity:(ph-0.8)/0.2*0.6},I)}
   el('line',{x1:bx,y1:y0,x2:bx+bw,y2:y0,stroke:'#3f2a56','stroke-width':1.4,'stroke-dasharray':'5 4'},I);
   el('circle',{cx,cy,r:rr,fill:'none',stroke:'#d9661f','stroke-width':4},G);
-  const lb=(x,y,t,c,end)=>{const w=t.length*5.9+10;el('rect',{x:end?x-w+4:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.85},G);tx(G,x,y,t,{size:12.5,bold:true,fill:c,anchor:end?'end':'start'})};
-  const R0=cx+rr+12,L0=cx-rr-12;
-  lb(L0,cy-52,'furnace ≈ 1000 °C, dry O₂','#d9661f',1);lb(L0,y0+4,'initial Si surface','#3f2a56',1);el('line',{x1:L0+2,y1:y0,x2:cx-rr,y2:y0,stroke:'#3f2a56','stroke-width':1},G);
-  lb(L0,cy+38,'44 % of the oxide','#3f2a56',1);lb(L0,cy+55,'grows into the Si','#3f2a56',1);
-  lb(R0,cy-52,'O₂ gas arrives','#e03a2f');lb(R0,cy-30,'O₂ diffuses through SiO₂','#8a6d00');lb(R0,cy-8,'Si + O₂ → SiO₂ at the interface','#3f2a56')}
+  const lb=(x,y,t,c,end)=>{const w=t.length*6.9+10;el('rect',{x:end?x-w+4:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.85},G);tx(G,x,y,t,{size:14,bold:true,fill:c,anchor:end?'end':'start'})};
+  lb(768,268,'Dry oxidation in the furnace','#d9661f');lb(768,286,'≈ 1000 °C, O₂','#2b3440');lb(768,308,'O₂ gas arrives','#e03a2f');lb(768,326,'O₂ diffuses through SiO₂','#8a6d00');
+  lb(768,344,'Si + O₂ → SiO₂ at the interface','#3f2a56');lb(768,362,'dashed: initial Si surface','#3f2a56');lb(768,380,'44 % of the oxide grows below it','#3f2a56')}
  if(fx.startsWith('dep:')&&act)depLoupe(V,fx.slice(4),u);
  if(fx==='ash'&&act){const al=Math.min(1,u/0.12,(1-u)/0.12),top=330,gid='ashg';
   const T=u*6,fl=el('filter',{id:'haze',x:'-30%',y:'-30%',width:'160%',height:'160%'},V);el('feGaussianBlur',{stdDeviation:22},fl);const hz=el('g',{filter:'url(#haze)',opacity:al},V);
@@ -321,7 +334,6 @@ function render(i,u){let s=S[i];V.replaceChildren();if(!VIEW3D)el('rect',{x:-250
    el('circle',{cx:x+Math.sin(T*3+j)*6,cy:y,r:7,fill:'#c9a8ff',opacity:0.25*al*fl},V);el('circle',{cx:x+Math.sin(T*3+j)*6,cy:y,r:2.6,fill:'#ffffff',opacity:0.9*al},V)}
   for(let j=0;j<8;j++){const x=X0+40+((j*83)%(X1-X0-80)),ph=(T*0.4+j*0.21)%1;tx(V,x,ST-40-ph*120,j%2?'CO₂':'H₂O',{size:12,fill:'#4b2a8a'}).setAttribute('opacity',al*(1-ph))}
   tx(V,X1+26,360,'O₂ plasma',{size:15,fill:'#6a3df0',bold:true});tx(V,X1+26,380,'O* radicals',{size:13,fill:'#6a3df0'});tx(V,X1+26,398,'burn the resist',{size:13,fill:'#6a3df0'})}
- if(fx==='wet'&&act){el('rect',{x:X0,y:430,width:X1-X0,height:ST-430,fill:'#9fd3ff',opacity:0.25*Math.sin(u*Math.PI)},V);tx(V,X1+26,470,'wet etch',{size:15,fill:'#3a7fc0',bold:true})}
  if(fx==='polish'&&act){const top=Math.min(...Object.values(s.items).map(r=>r.y));const y=lerp(top-60,top-22,ease(u*1.4));el('rect',{x:X0-30,y,width:X1-X0+60,height:20,rx:4,fill:'#5c6470'},V);tx(V,X1+26,y+14,'CMP pad',{size:15,fill:'#5c6470',bold:true})}
  if(fx==='anneal'&&act){el('rect',{x:X0,y:ST-60,width:X1-X0,height:130,fill:'#ff5a1f',opacity:0.22*Math.sin(u*Math.PI)},V);tx(V,X1+26,ST+20,'≈ 1000 °C',{size:15,fill:'#d9661f',bold:true})}
  if(s.final&&!VIEW3D&&!(OPON&&$('circ').checked)){[['S',277],['G',400],['D',523]].forEach(([l,x])=>{tx(V,x,ST-158,l,{anchor:'middle',size:26,bold:true,fill:'#3f2a56'})});
@@ -329,7 +341,7 @@ function render(i,u){let s=S[i];V.replaceChildren();if(!VIEW3D)el('rect',{x:-250
  if(s.final&&OPON&&!VIEW3D){drawDevice(V);if($('circ').checked)drawCircuit(V);const on=$('circ').checked,gb=el('g',{'data-circ':1},V);
   el('rect',{x:598,y:ST+102,width:124,height:30,rx:15,fill:on?'#0b3d91':'#fff',stroke:'#0b3d91','stroke-width':2},gb);tx(gb,660,ST+122,(on?'✓ ':'')+'Equivalent circuit',{anchor:'middle',size:13,bold:true,fill:on?'#fff':'#0b3d91'})}
  // material labels on the drawing
- const hideLab=VIEW3D||(fx.startsWith('dep:')||fx==='oxid')&&u<0.82||(s.final&&OPON);
+ const hideLab=VIEW3D||(s.final&&OPON);
  if(!hideLab){const name={};Object.values(M).forEach(([n,cc])=>name[cc]=n);name[NPP]='n⁺ Si (S/D)';name[M.np[1]]='n⁺ LDD';
   if(fx==='coat'&&u>0.6)Object.keys(s.items).filter(isNew).forEach(id=>DR.push(Object.assign({},s.items[id])));const by={};DR.forEach((r,j)=>{if(name[r.c]){(by[r.c]=by[r.c]||[]).push(j)}});
   const free=(x,y,j)=>!DR.some((q,m)=>m>j&&x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);
@@ -426,7 +438,7 @@ $('v').addEventListener('pointerdown',e=>{const L=e.target.closest('[data-lap]')
  else if(Tl){const t=Tl.dataset.tool,lap=S[i].lap,c=S.map((q,j)=>j).filter(j=>S[j].lap===lap&&S[j].tool===t&&!S[j].final);if(c.length)jump(c.find(j=>j>i)??c[0],true)}
  else if(C){$('circ').checked=!$('circ').checked;opUpdate()}});
 let jt=0;function jump(k,play){i=k;t0=performance.now();const my=++jt;if(play===true){playing=false;pausedU=0;const st=performance.now();const run=()=>{if(my!==jt)return;const u=(performance.now()-st)/DUR();pausedU=Math.min(1.35,u);if(u<1.35&&!playing&&i===k)requestAnimationFrame(run)};run()}}
-function ui(){const s=S[i];OPON=!!s.final;$('op').hidden=!OPON;}
+function ui(){const s=S[i];OPON=!!s.final;$('op').hidden=!OPON;$('opside').hidden=!OPON;}
 let lastI=-1;
 let scrubbing=false;$('scrub').addEventListener('input',()=>{jt++;scrubbing=true;playing=false;$('play').textContent='▶ Play';pausedU=0.1+0.8*(+$('scrub').value/1000)});$('scrub').addEventListener('change',()=>scrubbing=false);
 function frame(T){let u=playing?(T-t0)/DUR():pausedU;if(playing&&u>=1.35){if(S[i].final){playing=false;pausedU=1;$('play').textContent='▶ Play'}else{i=i+1;t0=T;u=0}}
