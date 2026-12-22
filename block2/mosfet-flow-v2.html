@@ -229,14 +229,14 @@ function init3D(){const cv=$('c3');const R=new THREE.WebGLRenderer({canvas:cv,an
  let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointerup',()=>drag=null);
  cv.addEventListener('pointermove',e=>{if(!drag)return;T3.az-=(e.clientX-drag[0])*0.008;T3.el=Math.max(-0.05,Math.min(1.45,T3.el+(e.clientY-drag[1])*0.006));drag=[e.clientX,e.clientY]});
  cv.addEventListener('wheel',e=>{e.preventDefault();T3.dist=Math.max(5,Math.min(22,T3.dist*Math.exp(e.deltaY*0.001)))},{passive:false})}
-function mat(c,glass){const key=c+(glass?'g':'');if(!T3.mats[key])T3.mats[key]=new THREE.MeshLambertMaterial(glass?{color:new THREE.Color(c),transparent:true,opacity:0.42,depthWrite:false}:{color:new THREE.Color(c)});return T3.mats[key]}
+function mat(c,glass){const key=c+(glass?'g':'');if(!T3.mats[key])T3.mats[key]=new THREE.MeshLambertMaterial(glass?{color:new THREE.Color(c),transparent:true,opacity:0.42,depthWrite:false,depthFunc:THREE.EqualDepth}:{color:new THREE.Color(c)});return T3.mats[key]}
 function render3D(V,s,k,isNew){if(!T3)init3D();const list=[];
  Z.forEach(id=>{const r=shape(id,s,k);if(!(r&&r.h>0.2&&r.w>0.2))return;const [f0,f1]=ZR(id),b={x0:r.x,x1:r.x+r.w,y0:r.y,y1:r.y+r.h,z0:f0,z1:f1,c:r.c,air:r.c===BG,id};list.push(b);
   if(/^(trL|stiL)$/.test(id))list.push(Object.assign({},b,{x0:A[0],x1:A[1],z0:ZA,z1:1,id:id+'B'}))});
  let frags=[];list.forEach(b=>{let nf=[];frags.forEach(a=>nf.push(...boxSub(a,b)));if(!b.air)nf.push(b);frags=nf});
  frags=frags.filter(a=>a.x1-a.x0>0.3&&a.y1-a.y0>0.3&&a.z1-a.z0>0.003);
- const P=T3.pool;while(P.length<frags.length){const m=new THREE.Mesh(T3.geo,mat('#ffffff')),e=new THREE.LineSegments(T3.eg,T3.emat);m.add(e);T3.sc.add(m);P.push(m)}
- P.forEach((m,j)=>{const a=frags[j];m.visible=!!a;if(!a)return;m.material=mat(a.c,a.id==='ild');m.children[0].visible=a.id!=='ild';m.renderOrder=a.id==='ild'?1:0;const w=(a.x1-a.x0)/100,h=(a.y1-a.y0)/100,d=(a.z1-a.z0)*DEPTH;
+ const P=T3.pool;while(P.length<frags.length){const m=new THREE.Mesh(T3.geo,mat('#ffffff')),e=new THREE.LineSegments(T3.eg,T3.emat);m.add(e);T3.dmat=T3.dmat||new THREE.MeshBasicMaterial({colorWrite:false,transparent:true,opacity:1,depthWrite:true});const dp=new THREE.Mesh(T3.geo,T3.dmat);dp.renderOrder=1;m.add(dp);T3.sc.add(m);P.push(m)}
+ P.forEach((m,j)=>{const a=frags[j];m.visible=!!a;if(!a)return;m.material=mat(a.c,a.id==='ild');m.children[0].visible=a.id!=='ild';m.children[1].visible=a.id==='ild';m.renderOrder=a.id==='ild'?2:0;const w=(a.x1-a.x0)/100,h=(a.y1-a.y0)/100,d=(a.z1-a.z0)*DEPTH;
   m.scale.set(w,h,d);m.position.set((a.x0+a.x1)/200-4,-((a.y0+a.y1)/2-ST)/100,DEPTH/2-(a.z0+a.z1)/2*DEPTH)});
  const cv=$('c3'),W=cv.clientWidth,H=cv.clientHeight;if(W&&(cv.width!==Math.round(W*T3.R.getPixelRatio())||cv.height!==Math.round(H*T3.R.getPixelRatio()))){T3.R.setSize(W,H,false);T3.cam.aspect=W/H;T3.cam.updateProjectionMatrix()}
  const tg=new THREE.Vector3(0,0.1,0),c=T3.cam;c.position.set(tg.x+T3.dist*Math.sin(T3.az)*Math.cos(T3.el),tg.y+T3.dist*Math.sin(T3.el),tg.z+T3.dist*Math.cos(T3.az)*Math.cos(T3.el));c.lookAt(tg);c.updateMatrixWorld();T3.R.render(T3.sc,c);
