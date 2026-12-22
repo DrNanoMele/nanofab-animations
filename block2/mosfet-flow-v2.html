@@ -72,11 +72,9 @@ header{padding-left:max(max(4vw,16px),calc((100% - 860px)/2 + max(4vw,16px)));pa
 <section>
 <svg id="v" viewBox="0 0 800 800" role="img" aria-label="Animated cross-section of the MOSFET process flow"></svg>
 <div id="op" hidden>
-<b>The transistor at work.</b> Change the voltages. Green: rated, orange: stressed, red: the device dies.
+<b>The transistor at work.</b> Change the voltages. The slider colour tells you the stress: green rated, orange stressed, red the device dies.
 <div class="ctl"><label for="vg">Gate voltage V<sub>G</sub></label><input id="vg" type="range" min="0" max="250" value="0"><output id="vgV"></output></div>
-<div class="zone" style="background:linear-gradient(90deg,#2fad66 0 40%,#ff9900 40% 80%,#c00000 80%)"></div>
 <div class="ctl"><label for="vd">Drain voltage V<sub>DS</sub></label><input id="vd" type="range" min="0" max="300" value="50"><output id="vdV"></output></div>
-<div class="zone" style="background:linear-gradient(90deg,#2fad66 0 33%,#ff9900 33%)"></div>
 <p><b id="reg"></b> <button id="rst" hidden>↺ Reset the device</button></p>
 <p><label><input type="checkbox" id="circ"> Show the equivalent circuit (also the button in the drawing)</label></p>
 <div class="charts"><svg id="ivd" viewBox="0 0 420 260" aria-label="Output characteristic"></svg><svg id="ivg" viewBox="0 0 420 260" aria-label="Transfer characteristic"></svg></div>
@@ -113,22 +111,22 @@ S.push({lap:-1,tool:null,text:'Start: a bare, clean p-type silicon wafer.',items
 // ===== Lap 1: isolation =====
 const A=[200,600];
 step(0,'Oxidize','Grow a thin pad oxide (protects the Si under the nitride).',{add:tri('pad',ST-8,ST,'ox',A)},'oxid');
-step(0,'Deposit','Deposit Si₃N₄ by LPCVD: the hard mask for the trench etch and the stop layer for polishing.',{add:tri('nit',ST-28,ST-8,'nit',A)});
+step(0,'Deposit','Deposit Si₃N₄ by LPCVD: the hard mask for the trench etch and the stop layer for polishing.',{add:tri('nit',ST-28,ST-8,'nit',A)},'dep:nit');
 step(0,'Coat','Spin-coat the resist: a puddle spreads out while the wafer spins, then a soft bake drives the solvent out.',{add:tri('r1',ST-68,ST-28,'res',A)},'coat');
 step(0,'Expose','Expose through mask 1: UV light reaches the resist where the trenches will be.',{add:[Object.assign({},cur.r1L,{c:EXP}),Object.assign({},cur.r1R,{c:EXP})]},'mask:'+A.join(','));
 step(0,'Develop','Develop: the exposed resist dissolves (positive resist).',{del:['r1L','r1R']},'develop');
 step(0,'Etch','Plasma etch through nitride and pad oxide, then into the Si: two shallow trenches (≈ 300 nm).',{del:['nitL','nitR','padL','padR'],add:[R('trL',X0,ST,A[0],ST+60,BG,'t'),R('trR',A[1],ST,X1,ST+60,BG,'t')]},'etch');
 step(0,'Strip','Strip the resist (O₂ plasma).',{del:['r1M']},'ash');
-step(0,'Fill','Fill the trenches with CVD SiO₂: the oxide rises from the trench bottom, then also covers the nitride.',{add:[R('stiL',X0,ST-48,A[0],ST+60,c('ox')),R('stiR',A[1],ST-48,X1,ST+60,c('ox')),Object.assign(R('ovM',A[0],ST-48,A[1],ST-28,c('ox')),{dl:0.6})]});
+step(0,'Fill','Fill the trenches with CVD SiO₂: the oxide rises from the trench bottom, then also covers the nitride.',{add:[R('stiL',X0,ST-48,A[0],ST+60,c('ox')),R('stiR',A[1],ST-48,X1,ST+60,c('ox')),Object.assign(R('ovM',A[0],ST-48,A[1],ST-28,c('ox')),{dl:0.6})]},'dep:sti');
 step(0,'Polish','Polish (CMP) down to the nitride: the surface is flat again.',{add:[R('stiL',X0,ST-28,A[0],ST+60,c('ox')),R('stiR',A[1],ST-28,X1,ST+60,c('ox')),R('ovM',A[0],ST-28,A[1],ST-28,c('ox'))]},'polish');
 step(0,'Etch','Remove nitride and pad oxide in hot H₃PO₄ and HF: the active area is isolated by oxide.',{del:['nitM','padM','ovM'],add:[R('stiL',X0,ST,A[0],ST+60,c('ox')),R('stiR',A[1],ST,X1,ST+60,c('ox'))]},'wet');
 // ===== Lap 2: gate =====
 const G=[360,440];
 const g3=(p,y0,y1,k,x0=X0,x1=X1)=>[R(p+'L',x0,y0,G[0],y1,c(k)),R(p+'M',G[0],y0,G[1],y1,c(k)),R(p+'R',G[1],y0,x1,y1,c(k))];
 step(1,'Oxidize','Grow a very thin interfacial SiO₂ (≈ 1 nm): it keeps the excellent Si/SiO₂ interface under the high-k.',{add:g3('gox',ST-4,ST,'ox',A[0],A[1])},'oxid');
-step(1,'Deposit','Deposit HfO₂ by ALD (≈ 2 nm, one atomic layer per cycle): the high-k gate dielectric, k ≈ 25.',{add:g3('hk',ST-12,ST-4,'hk')},null,'ALD');
-step(1,'Deposit','Deposit TiN (ALD or sputtering): the metal gate that sets the threshold voltage.',{add:g3('tin',ST-22,ST-12,'tin')});
-step(1,'Deposit','Deposit a poly-Si cap by LPCVD: it protects the metal and makes the gate thick enough to contact.',{add:g3('p',ST-52,ST-22,'poly')});
+step(1,'Deposit','Deposit HfO₂ by ALD (≈ 2 nm, one atomic layer per cycle): the high-k gate dielectric, k ≈ 25.',{add:g3('hk',ST-12,ST-4,'hk')},'dep:hk','ALD');
+step(1,'Deposit','Deposit TiN (ALD or sputtering): the metal gate that sets the threshold voltage.',{add:g3('tin',ST-22,ST-12,'tin')},'dep:tin');
+step(1,'Deposit','Deposit a poly-Si cap by LPCVD: it protects the metal and makes the gate thick enough to contact.',{add:g3('p',ST-52,ST-22,'poly')},'dep:poly');
 step(1,'Coat','Spin-coat the resist: a puddle spreads out while the wafer spins, then a soft bake drives the solvent out.',{add:g3('r2',ST-92,ST-52,'res')},'coat');
 step(1,'Expose','Expose through mask 2: only the gate stays dark.',{add:[Object.assign({},cur.r2L,{c:EXP}),Object.assign({},cur.r2R,{c:EXP})]},'mask:'+G.join(','));
 step(1,'Develop','Develop: the resist line that defines the gate length remains.',{del:['r2L','r2R']},'develop');
@@ -137,12 +135,12 @@ step(1,'Strip','Strip the resist: the high-k metal gate is defined (in productio
 // ===== Lap 3: source and drain =====
 step(2,'Implant','Implant As⁺ ions: the gate itself masks the channel (self-aligned).',{add:[R('ldL',A[0],ST,G[0],ST+22,c('np'),'t'),R('ldR',G[1],ST,A[1],ST+22,c('np'),'t')]},'implant');
 const SP=[346,454];
-step(2,'Deposit','Deposit a conformal Si₃N₄ layer over the gate.',{add:[R('spF1',X0,ST-10,SP[0],ST,c('nit')),R('spF2',SP[1],ST-10,X1,ST,c('nit')),R('spT',SP[0],ST-66,SP[1],ST-52,c('nit')),R('spL',SP[0],ST-52,G[0],ST,c('nit')),R('spR',G[1],ST-52,SP[1],ST,c('nit'))]});
+step(2,'Deposit','Deposit a conformal Si₃N₄ layer over the gate.',{add:[R('spF1',X0,ST-10,SP[0],ST,c('nit')),R('spF2',SP[1],ST-10,X1,ST,c('nit')),R('spT',SP[0],ST-66,SP[1],ST-52,c('nit')),R('spL',SP[0],ST-52,G[0],ST,c('nit')),R('spR',G[1],ST-52,SP[1],ST,c('nit'))]},'dep:sp');
 step(2,'Etch','Anisotropic etch: the flat parts go, nitride spacers stay on the gate sides.',{del:['spF1','spF2','spT'],add:[R('spL',SP[0],ST-46,G[0],ST,c('nit')),R('spR',G[1],ST-46,SP[1],ST,c('nit'))]},'etch');
 step(2,'Implant','Second, deeper implant: the spacers shift the heavy n⁺ away from the channel.',{add:[R('sdL',A[0],ST,SP[0],ST+48,NPP,'t'),R('sdR',SP[1],ST,A[1],ST+48,NPP,'t')]},'implant');
 step(2,'Anneal','Rapid thermal anneal (≈ 1000 °C, seconds): the dopants become active, the lattice heals.',{add:[Object.assign({},cur.sdL,{y:ST,h:52}),Object.assign({},cur.sdR,{y:ST,h:52})]},'anneal');
 // ===== Lap 4: contacts =====
-step(3,'Deposit','Deposit a thick SiO₂ insulator over everything (PECVD).',{add:[R('ild',X0,ST-150,X1,ST,c('ox'))]});
+step(3,'Deposit','Deposit a thick SiO₂ insulator over everything (PECVD).',{add:[R('ild',X0,ST-150,X1,ST,c('ox'))]},'dep:ild');
 const H=[[262,292],[385,415],[508,538]];
 const rr=[R('r3a',X0,ST-190,H[0][0],ST-150,c('res')),R('h1',H[0][0],ST-190,H[0][1],ST-150,c('res')),R('r3b',H[0][1],ST-190,H[1][0],ST-150,c('res')),R('h2',H[1][0],ST-190,H[1][1],ST-150,c('res')),R('r3c',H[1][1],ST-190,H[2][0],ST-150,c('res')),R('h3',H[2][0],ST-190,H[2][1],ST-150,c('res')),R('r3d',H[2][1],ST-190,X1,ST-150,c('res'))];
 step(3,'Coat','Spin-coat the resist: a puddle spreads out while the wafer spins, then a soft bake drives the solvent out.',{add:rr},'coat');
@@ -150,7 +148,7 @@ step(3,'Expose','Expose through mask 3: three small holes, for source, gate and 
 step(3,'Develop','Develop: the holes open in the resist.',{del:['h1','h2','h3']},'develop');
 step(3,'Etch','Etch the contact holes through the oxide, down to the Si and the poly-Si.',{add:[R('cS',H[0][0],ST-150,H[0][1],ST,BG,'t'),R('cG',H[1][0],ST-150,H[1][1],ST-52,BG,'t'),R('cD',H[2][0],ST-150,H[2][1],ST,BG,'t')]},'etch');
 step(3,'Strip','Strip the resist (O₂ plasma).',{del:['r3a','r3b','r3c','r3d']},'ash');
-step(3,'Fill','Fill the holes with tungsten (CVD W): it also covers the top.',{add:[R('wS',H[0][0],ST-150,H[0][1],ST,c('w')),R('wG',H[1][0],ST-150,H[1][1],ST-52,c('w')),R('wD',H[2][0],ST-150,H[2][1],ST,c('w')),R('wTop',X0,ST-172,X1,ST-150,c('w'))]});
+step(3,'Fill','Fill the holes with tungsten (CVD W): it also covers the top.',{add:[R('wS',H[0][0],ST-150,H[0][1],ST,c('w')),R('wG',H[1][0],ST-150,H[1][1],ST-52,c('w')),R('wD',H[2][0],ST-150,H[2][1],ST,c('w')),R('wTop',X0,ST-172,X1,ST-150,c('w'))]},'dep:w');
 step(3,'Polish','Polish (CMP): the tungsten stays only in the holes. Ready for the metal lines.',{add:[R('wTop',X0,ST-150,X1,ST-150,c('w'))]},'polish');
 S.push({lap:4,tool:null,text:'Done: an n-MOSFET with its source, gate and drain contacts. Next: the interconnects (Block 3).',items:cur,prev:cur,final:true});
 // draw order (back to front)
@@ -161,6 +159,59 @@ function shape(id,s,u){const A=s.prev[id],B=s.items[id];if(!A&&!B)return null;
  if(A&&B){return{x:lerp(A.x,B.x,u),y:lerp(A.y,B.y,u),w:lerp(A.w,B.w,u),h:lerp(A.h,B.h,u),c:A.c===B.c?B.c:mix(A.c,B.c,u)}}
  const it=B||A;let k=B?u:1-u;if(B&&B.dl)k=Math.max(0,(u-B.dl)/(1-B.dl));if(k<=0.001)return null;
  if(it.a==='t')return{x:it.x,y:it.y,w:it.w,h:it.h*k,c:it.c};return{x:it.x,y:it.y+it.h*(1-k),w:it.w,h:it.h*k,c:it.c}}
+// ---------- deposition magnifier ----------
+const ELS={Si:[4.2,'#7d8b99'],N:[3.6,'#3a6fd8'],O:[3.4,'#e03a2f'],H:[2.2,'#ffffff'],Cl:[3.6,'#3fae49'],Hf:[5,'#2f6f73'],Ti:[4.4,'#8a6fb0'],W:[5,'#4a525c'],F:[2.8,'#9be15d'],C:[3,'#333333']};
+const MOL={DCS:[['Si',0,0],['Cl',-7,4],['Cl',7,4],['H',-5,-6],['H',5,-6]],NH3:[['N',0,0],['H',-6,3],['H',6,3],['H',0,-6]],HCl:[['H',-4,0],['Cl',3,0]],H2:[['H',-2.5,0],['H',2.5,0]],
+ SiH4:[['Si',0,0],['H',-6,0],['H',6,0],['H',0,-6],['H',0,6]],HfCl4:[['Hf',0,0],['Cl',-8,0],['Cl',8,0],['Cl',0,-8],['Cl',0,8]],H2O:[['O',0,0],['H',-5,3],['H',5,3]],
+ WF6:[['W',0,0],['F',-8,0],['F',8,0],['F',-4,-7],['F',4,-7],['F',-4,7],['F',4,7]],HF:[['H',-3,0],['F',3,0]],O2:[['O',-2.8,0],['O',2.8,0]],N2:[['N',-2.8,0],['N',2.8,0]],
+ TEOS:[['Si',0,0],['O',-7,0],['O',7,0],['O',0,-7],['O',0,7],['C',-12,0],['C',12,0],['C',0,-12],['C',0,12]],Ti:[['Ti',0,0]],Ostar:[['O',0,0]],CO2:[['C',0,0],['O',-5,0],['O',5,0]]};
+const molDraw=(P,m,x,y,a=1)=>{const g=el('g',{opacity:a},P);MOL[m].forEach(([e,dx,dy])=>{const [r,c]=ELS[e];el('circle',{cx:x+dx,cy:y+dy,r,fill:c,stroke:e==='H'?'#7d8b99':'#fff','stroke-width':0.7},g)});return g};
+const DEP={
+ nit:{tg:[560,ST-28],title:'Si₃N₄ by LPCVD',cond:'≈ 780 °C, 0.3 Torr',kind:'cvd',in:['DCS','NH3'],out:['HCl','H2'],film:['Si','N','N','Si','N','N'],fc:'#9bd08f',sub:'#f2d46e',
+  r:['SiH₂Cl₂ + NH₃ arrive','react on the hot surface','3 SiH₂Cl₂ + 4 NH₃ →','Si₃N₄ + 6 HCl + 6 H₂']},
+ sti:{tg:[200,ST-48],title:'SiO₂ by HDP-CVD',cond:'≈ 400 °C, SiH₄ + O₂ plasma',kind:'cvd',plasma:1,in:['SiH4','O2'],out:['H2O'],film:['Si','O','O'],fc:'#f2d46e',sub:'#c9d3dc',
+  r:['SiH₄ + O₂ arrive','fill from the trench bottom','SiH₄ + 2 O₂ →','SiO₂ + 2 H₂O']},
+ hk:{tg:[440,ST-12],title:'HfO₂ by ALD',cond:'≈ 300 °C, 2 cycles shown',kind:'ald',pre:'HfCl4',co:'H2O',out:'HCl',film:['Hf','O','O'],fc:'#ff6140',sub:'#f2d46e',
+  r:['HfCl₄ then H₂O, one at a time','each pulse saturates the surface','HfCl₄ + 2 H₂O →','HfO₂ + 4 HCl']},
+ tin:{tg:[440,ST-22],title:'TiN by reactive sputtering',cond:'Ti target, Ar + N₂',kind:'pvd',atom:'Ti',gas:'N2',film:['Ti','N'],fc:'#56657f',sub:'#ff6140',
+  r:['Ti atoms fly in from the target','N₂ in the plasma','Ti + ½ N₂ → TiN','line of sight, little conformality']},
+ poly:{tg:[440,ST-52],title:'poly-Si by LPCVD',cond:'≈ 620 °C, SiH₄',kind:'cvd',in:['SiH4','SiH4'],out:['H2'],film:['Si'],fc:'#b48ae0',sub:'#56657f',
+  r:['SiH₄ arrives','H₂ leaves the surface','SiH₄ → Si + 2 H₂','grains of poly-Si']},
+ sp:{tg:[300,ST-10],title:'Si₃N₄ by LPCVD',cond:'≈ 780 °C, conformal',kind:'cvd',in:['DCS','NH3'],out:['HCl','H2'],film:['Si','N','N','Si','N','N'],fc:'#9bd08f',sub:'#3f6fc6',
+  r:['SiH₂Cl₂ + NH₃ arrive','same thickness on every face','3 SiH₂Cl₂ + 4 NH₃ →','Si₃N₄ + 6 HCl + 6 H₂']},
+ ild:{tg:[600,ST-150],title:'SiO₂ by PECVD (TEOS)',cond:'≈ 400 °C, O₂ plasma',kind:'cvd',plasma:1,in:['TEOS','Ostar'],out:['CO2','H2O'],film:['Si','O','O'],fc:'#f2d46e',sub:'#9bd08f',
+  r:['TEOS + O* radicals','low temperature: safe for the device','Si(OC₂H₅)₄ + 12 O →','SiO₂ + 8 CO₂ + 10 H₂O']},
+ w:{tg:[277,ST-160],title:'W by CVD',cond:'≈ 400 °C, WF₆ + H₂',kind:'cvd',in:['WF6','H2'],out:['HF'],film:['W'],fc:'#9aa0aa',sub:'#f2d46e',
+  r:['WF₆ + H₂ arrive','fills the contact holes','WF₆ + 3 H₂ →','W + 6 HF']}};
+function depLoupe(V,key,u){const D=DEP[key],al=Math.min(1,u/0.06,(0.8-u)/0.08);if(al<=0)return;const T=u*7;
+ const cx=D.tg[0]>400?255:545,cy=418,rr=88,bx=cx-rr,by=cy-rr,bw=2*rr,bh=2*rr,ys=cy+48,G=el('g',{opacity:al},V);
+ el('circle',{cx:D.tg[0],cy:D.tg[1],r:13,fill:'none',stroke:'#1f5fbf','stroke-width':2.5},G);
+ [-1,1].forEach(sg=>{const dx=D.tg[0]-cx,dy=D.tg[1]-cy,L=Math.hypot(dx,dy),nx=-dy/L*sg,ny=dx/L*sg;el('line',{x1:cx+nx*rr,y1:cy+ny*rr,x2:D.tg[0]+nx*13,y2:D.tg[1]+ny*13,stroke:'#1f5fbf','stroke-width':1.5,'stroke-dasharray':'4 3'},G)});
+ const cid='dc'+key,cp=el('clipPath',{id:cid},V);el('circle',{cx,cy,r:rr},cp);const I=el('g',{'clip-path':`url(#${cid})`},G);
+ el('rect',{x:bx,y:by,width:bw,height:bh,fill:'#f4f7fb'},I);
+ if(D.plasma){const f=el('filter',{id:'ph'+key},V);el('feGaussianBlur',{stdDeviation:14},f);const hz=el('g',{filter:`url(#ph${key})`},I);for(let j=0;j<6;j++)el('ellipse',{cx:bx+20+j*30,cy:by+40+(j%3)*18,rx:40,ry:24,fill:j%2?'#9a5cff':'#5b7cff',opacity:0.25+0.1*Math.sin(T*6+j)},hz)}
+ el('rect',{x:bx,y:ys,width:bw,height:by+bh-ys,fill:D.sub},I);
+ // film thickness
+ let rows,partial=0,phase=-1;if(D.kind==='ald'){const q=Math.min(7.999,u/0.8*8);phase=Math.floor(q)%4;const cyc=Math.floor(q/4);rows=cyc+(phase>=2?(q%1)*(phase===2?1:0)+(phase===3?1:0):0);rows=Math.min(2,cyc+(phase===3?1:phase===2?(q%1):0))}else rows=Math.min(4,4.2*Math.min(1,u/0.75));
+ const rh=10,full=Math.floor(rows),fr=rows-full,top=ys-rows*rh;
+ for(let r=0;r<Math.ceil(rows);r++){const yy=ys-(r+0.5)*rh;for(let c=0;c<18;c++){if(r===full&&c/18>fr)continue;const x=bx+5+c*10+(r%2)*5,e=D.film[(r*7+c)%D.film.length],[rad,col]=ELS[e];el('circle',{cx:x,cy:yy+((r*3+c*5)%3-1),r:Math.min(rad,4.6),fill:col,stroke:'#fff','stroke-width':0.6},I)}}
+ el('line',{x1:bx,y1:ys,x2:bx+bw,y2:ys,stroke:'#3f2a56','stroke-width':1,'stroke-dasharray':'4 3'},I);
+ const yTop=ys-rows*rh-6;
+ if(D.kind==='cvd'){for(let j=0;j<10;j++){const m=D.in[j%D.in.length],ph=(T*0.22+j*0.1)%1,x=bx+22+((j*41)%(bw-44))+Math.sin(T*1.3+j*2)*7,y=by+10+ph*(yTop-by-10);molDraw(I,m,x,y,ph>0.88?(1-ph)/0.12:1);if(ph>0.88)el('circle',{cx:x,cy:yTop+4,r:7,fill:'#ffd400',opacity:0.6*(ph-0.88)/0.12},I)}
+  for(let j=0;j<5;j++){const m=D.out[j%D.out.length],ph=(T*0.2+j*0.2+0.5)%1,x=bx+30+((j*53)%(bw-60)),y=yTop-ph*(yTop-by);molDraw(I,m,x,y,0.75*(1-ph))}}
+ if(D.kind==='pvd'){for(let j=0;j<12;j++){const ph=(T*0.5+j/12)%1,x1=bx+15+((j*37)%(bw-30)),ang=((j*29)%9-4)*0.12,x=x1+Math.sin(ang)*ph*120,y=by+ph*(yTop-by);el('line',{x1:x-Math.sin(ang)*30,y1:y-30,x2:x,y2:y,stroke:'#8a6fb0','stroke-width':1.5,opacity:0.5},I);molDraw(I,'Ti',x,y)}
+  for(let j=0;j<4;j++){const ph=(T*0.15+j/4)%1;molDraw(I,'N2',bx+40+j*35+Math.sin(T+j)*10,by+20+ph*60,0.8)}}
+ if(D.kind==='ald'){const lbl=['1 · '+(D.pre==='HfCl4'?'HfCl₄':D.pre)+' pulse','2 · purge (N₂)','3 · H₂O pulse','4 · purge (N₂)'][phase],q=(u/0.8*8)%1;
+  if(phase===0){const n=Math.floor(q*16);for(let c=0;c<16;c++){const x=bx+14+c*10.5;if(c<n)molDraw(I,'HfCl4',x,yTop-2,1);}for(let j=0;j<5;j++){const ph=(q*2+j/5)%1;molDraw(I,'HfCl4',bx+30+j*30,by+12+ph*(yTop-by-20))}}
+  if(phase===1){for(let c=0;c<16;c++)molDraw(I,'HfCl4',bx+14+c*10.5,yTop-2);for(let j=0;j<4;j++)molDraw(I,'HfCl4',bx+40+j*30,yTop-30-q*80,1-q)}
+  if(phase===2){const n=Math.floor(q*16);for(let c=n;c<16;c++)molDraw(I,'HfCl4',bx+14+c*10.5,yTop-2);for(let j=0;j<6;j++){const ph=(q*2+j/6)%1;molDraw(I,'H2O',bx+25+j*27,by+12+ph*(yTop-by-20))}for(let j=0;j<4;j++)molDraw(I,'HCl',bx+35+j*35,yTop-10-((q*3+j/4)%1)*80,0.7)}
+  if(phase===3){for(let j=0;j<4;j++)molDraw(I,'H2O',bx+40+j*30,yTop-30-q*80,1-q)}
+  const w=lbl.length*6.4+12;el('rect',{x:cx-w/2,y:by+bh-30,width:w,height:18,rx:9,fill:'#ff6140'},G);tx(G,cx,by+bh-17,lbl,{anchor:'middle',size:12,bold:true,fill:'#fff'})}
+ el('circle',{cx,cy,r:rr,fill:'none',stroke:'#1f5fbf','stroke-width':4},G);
+ const lb=(x,y,t,c,end)=>{const w=t.length*5.9+10;el('rect',{x:end?x-w+4:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.88},G);tx(G,x,y,t,{size:12.5,bold:true,fill:c,anchor:end?'end':'start'})};
+ const Lx=cx-rr-10,Rx=cx+rr+10;
+ lb(Lx,cy-54,D.title,'#1f5fbf',1);lb(Lx,cy-36,D.cond,'#2b3440',1);lb(Lx,ys+4,'surface','#3f2a56',1);
+ D.r.forEach((t,j)=>lb(Rx,cy-54+j*18+(j>1?8:0),t,j>1?'#3f2a56':'#2b3440'))}
 // ---------- render ----------
 function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:0,y:0,width:800,height:800,fill:BG},V);
  tx(V,40,40,'Micro & nanofabrication · Block 2',{size:15,fill:'#6b7480'});
@@ -182,7 +233,7 @@ function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:0,y:0,width:800
  // cross-section
  const g=el('g',{},V),k=ease(u);
  const isNew=id=>s.fx==='coat'&&s.items[id]&&!s.prev[id];
- Z.forEach(id=>{if(isNew(id))return;const r=shape(id,s,k);if(r&&r.h>0.2&&r.w>0.2)el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:r.c,stroke:r.c===BG?'none':'#00000022','stroke-width':0.8},g)});
+ const DR=[];Z.forEach(id=>{if(isNew(id))return;const r=shape(id,s,k);if(r&&r.h>0.2&&r.w>0.2)DR.push(r);if(r&&r.h>0.2&&r.w>0.2)el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:r.c,stroke:r.c===BG?'none':'#00000022','stroke-width':0.8},g)});
  if(s.fx==='coat'){const nw=Object.keys(s.items).filter(isNew).map(id=>s.items[id]);const yT=Math.min(...nw.map(r=>r.y)),yB=Math.max(...nw.map(r=>r.y+r.h)),th=yB-yT;
   const a=ease(Math.min(1,u/0.55)),w=(X1-X0)*Math.max(0.06,a),h=th*(1+2.2*(1-a));el('rect',{x:400-w/2,y:yB-h,width:w,height:h,rx:a<1?Math.min(h,18):0,fill:c('res'),stroke:'#00000022'},g);
   if(u>0.02&&u<0.6){el('path',{d:'M 330 '+(yB-th-70)+' A 70 16 0 1 1 470 '+(yB-th-70),fill:'none',stroke:'#3f2a56','stroke-width':2.5},V);el('path',{d:`M470 ${yB-th-70} l-10 -6 l2 10 z`,fill:'#3f2a56'},V);tx(V,400,yB-th-96,'spin ≈ 3000 rpm',{anchor:'middle',size:16,bold:true,fill:'#3f2a56'});
@@ -224,6 +275,7 @@ function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:0,y:0,width:800
   lb(L0,cy-52,'furnace ≈ 1000 °C, dry O₂','#d9661f',1);lb(L0,y0+4,'initial Si surface','#3f2a56',1);el('line',{x1:L0+2,y1:y0,x2:cx-rr,y2:y0,stroke:'#3f2a56','stroke-width':1},G);
   lb(L0,cy+38,'44 % of the oxide','#3f2a56',1);lb(L0,cy+55,'grows into the Si','#3f2a56',1);
   lb(R0,cy-52,'O₂ gas arrives','#e03a2f');lb(R0,cy-30,'O₂ diffuses through SiO₂','#8a6d00');lb(R0,cy-8,'Si + O₂ → SiO₂ at the interface','#3f2a56')}
+ if(fx.startsWith('dep:')&&act)depLoupe(V,fx.slice(4),u);
  if(fx==='ash'&&act){const al=Math.min(1,u/0.12,(1-u)/0.12),top=330,gid='ashg';
   const T=u*6,fl=el('filter',{id:'haze',x:'-30%',y:'-30%',width:'160%',height:'160%'},V);el('feGaussianBlur',{stdDeviation:22},fl);const hz=el('g',{filter:'url(#haze)',opacity:al},V);
   for(let j=0;j<14;j++){const cx=X0+((j*47)%(X1-X0)),cy=top+40+((j*71)%(ST-top-20)),fk=0.7+0.3*Math.sin(T*7+j*1.7)*Math.sin(T*3.1+j);
@@ -240,8 +292,18 @@ function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:0,y:0,width:800
   if(!OPON)tx(V,400,ST+100,'channel under the gate, between the two n⁺ regions',{anchor:'middle',size:16,fill:'#2b3440'})}
  if(s.final&&OPON){drawDevice(V);if($('circ').checked)drawCircuit(V);const on=$('circ').checked,gb=el('g',{'data-circ':1},V);
   el('rect',{x:598,y:ST+102,width:124,height:30,rx:15,fill:on?'#0b3d91':'#fff',stroke:'#0b3d91','stroke-width':2},gb);tx(gb,660,ST+122,(on?'✓ ':'')+'Equivalent circuit',{anchor:'middle',size:13,bold:true,fill:on?'#fff':'#0b3d91'})}
- // legend
- const keys=['si','ox','hk','tin','poly','nit','res','np','w'];keys.forEach((kk,j)=>{const col=j%5,row=Math.floor(j/5),x=70+col*136,y=680+row*30;el('rect',{x,y:y-14,width:20,height:18,fill:M[kk][1],stroke:'#00000033'},V);tx(V,x+28,y,M[kk][0],{size:17})});
+ // material labels on the drawing
+ const hideLab=(fx.startsWith('dep:')||fx==='oxid')&&u<0.82||(s.final&&OPON);
+ if(!hideLab){const name={};Object.values(M).forEach(([n,cc])=>name[cc]=n);name[NPP]='n⁺ Si (S/D)';name[M.np[1]]='n⁺ LDD';
+  if(fx==='coat'&&u>0.6)Object.keys(s.items).filter(isNew).forEach(id=>DR.push(Object.assign({},s.items[id])));const by={};DR.forEach((r,j)=>{if(name[r.c]){(by[r.c]=by[r.c]||[]).push(j)}});
+  const free=(x,y,j)=>!DR.some((q,m)=>m>j&&x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);
+  const side=[];
+  Object.entries(by).forEach(([cc,js])=>{js.sort((a,b)=>DR[b].w*DR[b].h-DR[a].w*DR[a].h);const nm=name[cc],tw=nm.length*6.6+8;let done=false;
+   for(const j of js){const r=DR[j];if(r.h<15||r.w<tw+6)continue;for(const fy of [0.5,0.75,0.25])for(const fxp of [0.5,0.3,0.7,0.15,0.85]){if(done)break;const x=r.x+r.w*fxp,y=r.y+r.h*fy;
+     if(x-tw/2<r.x||x+tw/2>r.x+r.w)continue;if([[-tw/2,-6],[tw/2,-6],[-tw/2,6],[tw/2,6],[0,0]].every(([dx,dy])=>free(x+dx,y+dy,j))){el('rect',{x:x-tw/2,y:y-8,width:tw,height:16,rx:3,fill:'#ffffff',opacity:0.6},V);tx(V,x,y+4.5,nm,{anchor:'middle',size:12,bold:true,fill:'#1f2a36'});done=true}}if(done)break}
+   if(!done)for(const j of js){const r=DR[j];for(const fxp of [0.02,0.1,0.3,0.5,0.7,0.9]){const x=Math.max(r.x,X0)+Math.min(r.w,X1-X0)*fxp+3,y=r.y+r.h/2;if(free(x,y,j)){side.push({y,x,nm});done=true;break}}if(done)break}});
+  side.sort((a,b)=>a.y-b.y);let last=-1e9;side.forEach(o=>{o.ly=Math.max(o.y,last+15);last=o.ly});
+  side.forEach(o=>{el('path',{d:`M${X0-8} ${o.ly} L${X0+2} ${o.ly} L${o.x} ${o.y}`,fill:'none',stroke:'#1f2a36','stroke-width':1},V);el('circle',{cx:o.x,cy:o.y,r:2.2,fill:'#1f2a36'},V);tx(V,X0-11,o.ly+4,o.nm,{anchor:'end',size:12,bold:true,fill:'#1f2a36'})})}
  el('line',{x1:40,y1:742,x2:120,y2:742,stroke:'#2b3440','stroke-width':3},V);el('line',{x1:40,y1:735,x2:40,y2:749,stroke:'#2b3440','stroke-width':2},V);el('line',{x1:120,y1:735,x2:120,y2:749,stroke:'#2b3440','stroke-width':2},V);
  tx(V,130,747,'≈ 50 nm lateral (45 nm node class: gate ≈ 50 nm, S–D contacts ≈ 150 nm apart)',{size:14,fill:'#2b3440'});
  tx(V,40,776,'Simplified illustration · approximate lateral scale, thicknesses not to scale',{size:14,fill:'#6b7480'});tx(V,760,776,'D. Mele · JUNIA',{anchor:'end',size:15,fill:'#6b7480'})}
@@ -328,10 +390,10 @@ function charts(){const g=vg(),d=vd(),xs=[];for(let i=0;i<=60;i++)xs.push(i*3/60
  chart('ivd',xs,(gg,x)=>idt(gg,x),[0.8,1.2,1.6,g],{f:g,x:d,y:dead?0:idt(g,d)},'V_DS (V)','I_D, output at V_G = '+g.toFixed(2)+' V',(P,X,Y)=>{const pts=[];for(let i=1;i<=60;i++){const x=i*3/60;pts.push(X(x).toFixed(1)+' '+Y(PMAX/x).toFixed(1))}el('path',{d:'M'+pts.join(' L'),fill:'none',stroke:'#c00000','stroke-dasharray':'5 4'},P);tx(P,395,40,'burn-out, P = 4 mW',{anchor:'end',size:11,fill:'#c00000'})});
  const xg=[];for(let i=0;i<=60;i++)xg.push(i*2.5/60);
  chart('ivg',xg,(dd,x)=>idt(x,dd),[d],{f:d,x:g,y:dead?0:idt(g,d)},'V_G (V)','I_D, transfer at V_DS = '+d.toFixed(2)+' V',(P,X,Y)=>{el('line',{x1:X(VBD),y1:225,x2:X(VBD),y2:24,stroke:'#c00000','stroke-width':1.5},P);tx(P,X(VBD)+4,40,'gate stack breakdown',{size:11,fill:'#c00000'});el('line',{x1:X(VT),y1:225,x2:X(VT),y2:200,stroke:'#3f2a56'},P);tx(P,X(VT)+3,212,'V_T',{size:11,fill:'#3f2a56'})})}
-function opUpdate(){$('vgV').textContent=vg().toFixed(2)+' V';$('vdV').textContent=vd().toFixed(2)+' V';check();$('reg').textContent=opText();charts()}
+function opUpdate(){const zc=(v,a,b)=>v<a?'#2fad66':v<b?'#ff9900':'#c00000';$('vg').style.accentColor=zc(vg(),1.0,VBD);$('vd').style.accentColor=zc(vd(),1.0,9);$('vgV').textContent=vg().toFixed(2)+' V';$('vdV').textContent=vd().toFixed(2)+' V';check();$('reg').textContent=opText();charts()}
 ['vg','vd'].forEach(id=>$(id).addEventListener('input',opUpdate));$('rst').onclick=()=>{dead=null;$('vg').value=0;$('vd').value=50;opUpdate()};$('circ').onchange=opUpdate;
 // ---------- player ----------
-const DUR0=2200,DUR=()=>S[i].fx==='oxid'?7000:S[i].fx==='ash'||S[i].fx==='coat'||S[i].fx==='develop'?3200:DUR0;let i=0,t0=performance.now(),playing=true,pausedU=0;
+const DUR0=2200,DUR=()=>S[i].fx==='oxid'||(S[i].fx||'').startsWith('dep:')?7000:S[i].fx==='ash'||S[i].fx==='coat'||S[i].fx==='develop'?3200:DUR0;let i=0,t0=performance.now(),playing=true,pausedU=0;
 const lapStart=[1,...[1,2,3].map(l=>S.findIndex(x=>x.lap===l))];
 $('v').addEventListener('pointerdown',e=>{const L=e.target.closest('[data-lap]'),Tl=e.target.closest('[data-tool]'),C=e.target.closest('[data-circ]');
  if(L){const l=+L.dataset.lap;jump(l<4?lapStart[l]:S.length-1,true)}
