@@ -64,7 +64,7 @@ header{padding-left:max(max(4vw,16px),calc((100% - 1080px)/2 + max(4vw,16px)));p
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px;border:1px solid #0003}
 .zone{position:relative;height:6px;margin:-8px 9px 14px;border-radius:3px}.zone b{position:absolute;top:8px;font-size:12px;font-weight:400;color:var(--mute);white-space:nowrap}
-.tabs{display:flex;gap:6px;margin:10px 0 6px}.tabs button[aria-pressed=true],#gsel button[aria-pressed=true]{background:var(--pur,#3f2a56);color:#fff}
+.tabs{display:flex;gap:6px;margin:10px 0 6px}.tabs button[aria-pressed=true],#gsel button[aria-pressed=true],#gview button[aria-pressed=true]{background:var(--pur,#3f2a56);color:#fff}
 #gsel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}.gwrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:start}
 #tt{border-collapse:collapse;font-size:16px;width:100%}#tt td,#tt th{border:1px solid var(--rule);padding:4px 8px;text-align:center}#tt tr.cur td{background:#fff3c4;font-weight:700}
 #gwhy{font-size:17px}@media(max-width:720px){.gwrap{grid-template-columns:1fr}}
@@ -83,17 +83,17 @@ header{padding-left:max(max(4vw,16px),calc((100% - 1080px)/2 + max(4vw,16px)));p
 <section id="sec2" hidden>
 <p>Assemble MOSFETs into logic gates. CMOS gates need a second kind of transistor, the <b>PMOS</b>: the mirror of the NMOS of the first tab, with p⁺ source/drain in an n-well. It conducts with holes and is ON when its gate is <b>low</b>. Click the inputs A and B.</p>
 <div id="gsel" role="group" aria-label="Gate"><button data-g="NOT" aria-pressed="false">NOT</button><button data-g="NAND" aria-pressed="true">NAND</button><button data-g="NOR" aria-pressed="false">NOR</button><button data-g="OR" aria-pressed="false">OR (NOR + NOT)</button>
-<label style="margin-left:12px"><input type="checkbox" id="geq"> Show the equivalent circuit (switches, R<sub>on</sub>, C<sub>L</sub>)</label></div>
-<div class="gwrap"><svg id="gv" class="stage" viewBox="0 0 900 470" role="img" aria-label="Transistor-level schematic of the selected CMOS gate"></svg><div><table id="tt" aria-label="Truth table"></table><p class="note">The current input row is highlighted.</p></div></div>
+</div><div id="gview" role="group" aria-label="View" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px"><button data-v="layout" aria-pressed="true">Architecture (layout + cross-sections)</button><button data-v="schem" aria-pressed="false">Transistor schematic</button><button data-v="switch" aria-pressed="false">Equivalent circuit (switches, R<sub>on</sub>, C<sub>L</sub>)</button></div>
+<div class="gwrap"><div><svg id="gp" class="stage" viewBox="0 0 900 805" role="img" aria-label="Layout and cross-sections of the selected CMOS gate"></svg><svg id="gv" class="stage" viewBox="0 0 900 470" role="img" aria-label="Transistor-level schematic of the selected CMOS gate"></svg></div><div><table id="tt" aria-label="Truth table"></table><p class="note">The current input row is highlighted.</p></div></div>
 <p id="gwhy"></p>
 <p class="note">Equivalent circuit: an ON transistor is a resistor R<sub>on</sub> (≈ 1–10 kΩ for a minimum-size device, typical), an OFF one an open switch. The output drives a load capacitance C<sub>L</sub> (a few fF). The switching time is ≈ R<sub>on</sub>C<sub>L</sub>, a few ps: the animation is slowed down about 10<sup>11</sup> times. V<sub>DD</sub> = 1 V is a typical modern supply.</p>
 </section>
 <section id="sec3" hidden>
 <p>The same transistor used as an RF amplifier. The signal reaches it through <b>coplanar ground-signal-ground (G-S-G) accesses</b> where the RF probes land. The gate is split into parallel <b>fingers</b>. Two figures of merit: f<sub>T</sub>, where the current gain |h<sub>21</sub>| falls to 1, and f<sub>max</sub>, where the power gain U falls to 1.</p>
-<svg id="rv" class="stage" viewBox="0 0 900 330" role="img" aria-label="Top view of the RF transistor with coplanar access pads and gate fingers"></svg>
+<svg id="rv" class="stage" viewBox="0 0 900 480" role="img" aria-label="Top view of the RF transistor with coplanar access pads and gate fingers"></svg>
 <div class="rgrid">
 <div class="ctl"><label for="rL">Gate length L</label><input id="rL" type="range" min="20" max="250" value="40"><output id="rLv"></output></div>
-<div class="ctl"><label for="rN">Number of gate fingers</label><input id="rN" type="range" min="1" max="16" value="8"><output id="rNv"></output></div>
+<div class="ctl"><label for="rN">Width of each gate finger W<sub>f</sub></label><input id="rN" type="range" min="1" max="20" value="2"><output id="rNv"></output></div>
 <div class="ctl"><label for="rV">Bias: V<sub>GS</sub> − V<sub>T</sub></label><input id="rV" type="range" min="0" max="60" value="30"><output id="rVv"></output></div>
 <div class="ctl"><label for="rC">Gate–drain overlap C<sub>GD</sub> (spacer, LDD)</label><input id="rC" type="range" min="10" max="60" value="30"><output id="rCv"></output></div>
 <div class="ctl"><label for="rM">Gate material</label><select id="rM"><option value="poly">poly-Si, no silicide (≈ 100 Ω/□)</option><option value="sil" selected>silicided poly-Si (≈ 8 Ω/□)</option><option value="metal">metal gate (≈ 2 Ω/□)</option></select></div>
@@ -105,7 +105,7 @@ header{padding-left:max(max(4vw,16px),calc((100% - 1080px)/2 + max(4vw,16px)));p
 <svg id="rq" class="stage" viewBox="0 0 900 250" role="img" aria-label="Two-port with incident, reflected and transmitted waves"></svg>
 <div><svg id="rs" class="stage" viewBox="0 0 620 290" aria-label="S-parameters versus frequency"></svg></div>
 <p class="note">A wave a<sub>1</sub> is sent into port 1 (gate) from a 50 Ω source, port 2 (drain) ends on a 50 Ω load (a<sub>2</sub> = 0). Part of it bounces back: b<sub>1</sub> = S<sub>11</sub>a<sub>1</sub>. Part comes out amplified at the drain: b<sub>2</sub> = S<sub>21</sub>a<sub>1</sub>. S<sub>12</sub> is the reverse leakage through C<sub>GD</sub>, S<sub>22</sub> the reflection seen from the output. Only magnitudes are shown, no Smith chart.</p>
-<p class="note">Formulas: f<sub>T</sub> ≈ g<sub>m</sub> / [2π(C<sub>GS</sub> + C<sub>GD</sub>)] and f<sub>max</sub> ≈ f<sub>T</sub> / [2√(g<sub>ds</sub>(R<sub>G</sub> + R<sub>S</sub>) + 2πf<sub>T</sub>R<sub>G</sub>C<sub>GD</sub>)]. The curves come from a small-signal model (C<sub>GS</sub>, C<sub>GD</sub>, g<sub>m</sub>, g<sub>ds</sub>, R<sub>G</sub>, R<sub>S</sub>, R<sub>D</sub>), so f<sub>T</sub> and f<sub>max</sub> read on the curves differ slightly from the formulas. R<sub>G</sub> ≈ R<sub>□</sub>W<sub>f</sub>/(3NL) for fingers fed from one end. Illustrative values for a 40–65 nm class bulk NMOS (EOT ≈ 1.2 nm, W = 20 µm): orders of magnitude only. Noise is left out.</p>
+<p class="note">Formulas: f<sub>T</sub> ≈ g<sub>m</sub> / [2π(C<sub>GS</sub> + C<sub>GD</sub>)] and f<sub>max</sub> ≈ f<sub>T</sub> / [2√(g<sub>ds</sub>(R<sub>G</sub> + R<sub>S</sub>) + 2πf<sub>T</sub>R<sub>G</sub>C<sub>GD</sub>)]. The curves come from a small-signal model (C<sub>GS</sub>, C<sub>GD</sub>, g<sub>m</sub>, g<sub>ds</sub>, R<sub>G</sub>, R<sub>S</sub>, R<sub>D</sub>), so f<sub>T</sub> and f<sub>max</sub> read on the curves differ slightly from the formulas. R<sub>G</sub> ≈ R<sub>□</sub>W<sub>f</sub>/(3NL) with N = 2 fingers fed from one end, plus ≈ 2 Ω of contacts and vias. Illustrative values for a 40–65 nm class bulk NMOS (EOT ≈ 1.2 nm, W = 2W<sub>f</sub>): orders of magnitude only. Noise is left out.</p>
 </section>
 <section id="secOpto" hidden>
 <style>
@@ -440,8 +440,69 @@ let gate='NAND',inp={A:0,B:0},EQ=false,vout=1,vx=0,t0=0,v0=1,vx0=0,raf=0;
 const RON=1,CL=10,TAU=0.45;// kΩ, fF (typical orders of magnitude), animation time constant in s
 function state(){const g=G[gate],X=gate==='OR'?1-(inp.A|inp.B):0,val={A:inp.A,B:inp.B,X},on={};
  g.T.forEach(t=>{const v=val[t.in];on[t.id]=t.t==='n'?v===1:v===0});return{on,X,out:g.f(inp.A,inp.B)}}
-function draw(){const P=$('gv');P.replaceChildren();const g=G[gate],st=state(),T=performance.now()/1000,k=Math.exp(-(T-t0)/TAU),
- vo=st.out+(v0-st.out)*k,vxx=st.X+(vx0-st.X)*k,moving=k>0.02;
+const LAY={NOT:[{p:['A'],pd:['vdd','out'],nd:['gnd','out'],o:'out'}],
+ NAND:[{p:['B','A'],pd:['vdd','out','vdd'],nd:['gnd','m','out'],o:'out'}],
+ NOR:[{p:['A','B'],pd:['vdd','m','out'],nd:['gnd','out','gnd'],o:'out'}],
+ OR:[{p:['A','B'],pd:['vdd','m','x'],nd:['gnd','x','gnd'],o:'x'},{p:['X'],pd:['vdd','out'],nd:['gnd','out'],o:'out'}]};
+function drawPhys(st,netc,vo,moving){const P=$('gp');P.replaceChildren();const NW=80,PW=16,X0=170,GAP=110,yP=[95,175],yN=[315,395],yC=[135,355],POLY='#b48ad6',PP='#f2b38a',NP='#7fb0e6',M1A=0.85;
+ const val={A:inp.A,B:inp.B,X:st.X};const padY={A:262,B:292,X:262};
+ // geometry
+ let x=X0;const stg=LAY[gate].map(s=>{const nodes=[],polys=[];s.pd.forEach((_,i)=>{nodes.push(x+NW/2);x+=NW;if(i<s.p.length){polys.push(x+PW/2);x+=PW}});const r={...s,nodes,polys,x0:nodes[0]-NW/2,x1:x};x+=GAP;return r});
+ const xEnd=stg[stg.length-1].x1;
+ el('rect',{x:0,y:0,width:900,height:800,fill:'#fbfbfc'},P);
+ tx(P,20,18,'top view (layout)',{size:14,bold:true,fill:'#3f2a56'});
+ el('rect',{x:X0-40,y:62,width:xEnd-X0+80,height:166,fill:'#e7f0d9',stroke:'#9bbf6a','stroke-dasharray':'5 4'},P);tx(P,xEnd+36,80,'n-well',{anchor:'end',size:12,bold:true,fill:'#5d7d33'});tx(P,xEnd+36,420,'p-substrate',{anchor:'end',size:12,bold:true,fill:'#6b7480'});
+ // rails
+ el('rect',{x:X0-60,y:30,width:xEnd-X0+150,height:20,fill:HI,opacity:M1A},P);tx(P,X0-66,45,'V_DD',{anchor:'end',size:14,bold:true,fill:HI});
+ el('rect',{x:X0-60,y:445,width:xEnd-X0+150,height:20,fill:LO,opacity:M1A},P);tx(P,X0-66,460,'GND',{anchor:'end',size:14,bold:true,fill:LO});
+ const cont=(x,y)=>el('rect',{x:x-6,y:y-6,width:12,height:12,fill:'#1b1b1f'},P);
+ const via=(x,y)=>{el('rect',{x:x-7,y:y-7,width:14,height:14,fill:'#1b1b1f'},P);el('path',{d:`M${x-7} ${y-7} l14 14 m0 -14 l-14 14`,stroke:'#fff','stroke-width':1.2},P)};
+ const m1=(pts,c)=>el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:c,'stroke-width':12,opacity:M1A,'stroke-linejoin':'round'},P);
+ stg.forEach(s=>{el('rect',{x:s.x0,y:yP[0],width:s.x1-s.x0,height:yP[1]-yP[0],fill:PP,stroke:'#c97a3e'},P);el('rect',{x:s.x0,y:yN[0],width:s.x1-s.x0,height:yN[1]-yN[0],fill:NP,stroke:'#3f6fb8'},P);
+  tx(P,s.x0,yP[0]-6,'PMOS',{size:11,bold:true,fill:'#8a4a14'});tx(P,s.x0,yN[1]+14,'NMOS',{size:11,bold:true,fill:'#1f3f7a'})});
+ // polys and transistor state
+ stg.forEach(s=>s.polys.forEach((px,i)=>{const nm=s.p[i],v=val[nm],pOn=v===0,nOn=v===1;
+  el('rect',{x:px-PW/2,y:78,width:PW,height:padY[nm]-78+12,fill:POLY,stroke:v?HI:LO,'stroke-width':1.5},P);el('rect',{x:px-PW/2,y:padY[nm],width:PW,height:yN[1]+14-padY[nm],fill:POLY,stroke:v?HI:LO,'stroke-width':1.5},P);
+  el('rect',{x:px-14,y:padY[nm]-14,width:28,height:28,fill:POLY,stroke:v?HI:LO,'stroke-width':1.5},P);
+  [[yP,pOn,'#2fad66'],[yN,nOn,'#2fad66']].forEach(([yy,on,c])=>{if(on)el('rect',{x:px-PW/2-3,y:yy[0],width:PW+6,height:yy[1]-yy[0],fill:'none',stroke:c,'stroke-width':4},P)});
+  tx(P,px,yP[0]-20,(pOn?'ON':'off'),{anchor:'middle',size:12,bold:true,fill:pOn?'#2fad66':'#6b7480'});tx(P,px,yN[1]+30,(nOn?'ON':'off'),{anchor:'middle',size:12,bold:true,fill:nOn?'#2fad66':'#6b7480'})}));
+ // metal 1
+ const nc=n=>netc[n]||FL;
+ stg.forEach((s,si)=>{const outs=[];s.pd.forEach((n,i)=>{const x=s.nodes[i];if(n==='vdd')m1([[x,yC[0]],[x,40]],HI);else if(n==='m')return;else outs.push([x,yC[0],n])});
+  s.nd.forEach((n,i)=>{const x=s.nodes[i];if(n==='gnd')m1([[x,yC[1]],[x,455]],LO);else if(n==='m')return;else outs.push([x,yC[1],n])});
+  const on=outs.filter(o=>o[2]===s.o),xa=Math.min(...on.map(o=>o[0])),xb=Math.max(...on.map(o=>o[0]));const c=nc(s.o);
+  on.forEach(o=>m1([[o[0],o[1]],[o[0],215]],c));m1([[xa,215],[si<stg.length-1?stg[si+1].polys[0]:xEnd+40,215]],c);
+  if(si<stg.length-1){const px=stg[si+1].polys[0];m1([[px,215],[px,padY.X]],c);cont(px,padY.X)}
+  s.pd.forEach((n,i)=>{if(n!=='m')cont(s.nodes[i],yC[0])});s.nd.forEach((n,i)=>{if(n!=='m')cont(s.nodes[i],yC[1])});
+  s.pd.forEach((n,i)=>{if(n==='m')tx(P,s.nodes[i],yC[0]+4,'shared',{anchor:'middle',size:11,fill:'#8a4a14'})});s.nd.forEach((n,i)=>{if(n==='m')tx(P,s.nodes[i],yC[1]+4,'shared',{anchor:'middle',size:11,fill:'#1f3f7a'})})});
+ // inputs on metal 2 with vias
+ Object.keys(g0().pins).forEach(nm=>{const y=padY[nm],c=inp[nm]?HI:LO,xs=stg[0].polys.filter((px,i)=>stg[0].p[i]===nm);const xl=Math.max(...xs);
+  el('line',{x1:110,y1:y,x2:xl,y2:y,stroke:'#8648aa','stroke-width':9,opacity:0.75},P);xs.forEach(px=>{el('rect',{x:px-9,y:y-9,width:18,height:18,fill:c,opacity:0.9},P);via(px,y)});
+  const gg=el('g',{'data-in':nm,style:'cursor:pointer'},P);el('rect',{x:40,y:y-15,width:70,height:30,rx:7,fill:inp[nm]?'#ffe3dc':'#dfe9f7',stroke:c,'stroke-width':2},gg);tx(gg,75,y+5,nm+' = '+inp[nm],{anchor:'middle',size:15,bold:true,fill:c})});
+ // output pin
+ el('circle',{cx:xEnd+62,cy:215,r:17,fill:vo>0.5?'#ffd27a':'#e6e9ee',stroke:netc.out,'stroke-width':3},P);tx(P,xEnd+62,221,vo>0.5?'1':'0',{anchor:'middle',size:16,bold:true,fill:netc.out});tx(P,xEnd+40,198,'OUT',{size:13,bold:true,fill:netc.out});
+ // cut lines
+ [[yC[0],'cut 1'],[yC[1],'cut 2']].forEach(([y,l])=>{el('line',{x1:X0-50,y1:y,x2:xEnd+30,y2:y,stroke:'#ff6140','stroke-width':1.3,'stroke-dasharray':'6 4'},P);tx(P,X0-54,y+4,l,{anchor:'end',size:12,bold:true,fill:'#ff6140'})});
+ // legend
+ const lg=[[POLY,'poly-Si gate'],[PP,'p⁺ diffusion'],[NP,'n⁺ diffusion'],[HI,'metal 1 (colour = voltage)'],['#8648aa','metal 2 (inputs)'],['#1b1b1f','contact'],['via','via metal 2 → metal 1']];
+ let lx0=20;lg.forEach(([c,t],k)=>{const lx=lx0,ly=492;lx0+=t.length*6+34;if(c==='via')via(lx+6,ly-4);else el('rect',{x:lx,y:ly-10,width:12,height:12,fill:c},P);tx(P,lx+17,ly,t,{size:11,fill:'#2b3440'})});
+ // cross-sections
+ [[0,'cut 1: the PMOS, in the n-well'],[1,'cut 2: the NMOS, in the p-substrate']].forEach(([r,t])=>{const top=520+r*140,yS=top+80;tx(P,20,top,t,{size:13,bold:true,fill:'#3f2a56'});
+  el('rect',{x:X0-50,y:yS,width:xEnd-X0+100,height:44,fill:r?'#c9d3dc':'#d8e6c4'},P);if(!r)el('rect',{x:X0-50,y:yS+34,width:xEnd-X0+100,height:10,fill:'#c9d3dc'},P);
+  el('rect',{x:X0-50,y:top+14,width:xEnd-X0+100,height:yS-top-14,fill:'#fbeaa8',opacity:0.55},P);
+  stg.forEach(s=>{el('rect',{x:s.x0-26,y:yS,width:26,height:30,fill:'#fbeaa8'},P);el('rect',{x:s.x1,y:yS,width:26,height:30,fill:'#fbeaa8'},P);
+   const dif=r?s.nd:s.pd,dc=r?'#3f6fb8':'#e07a2e';
+   dif.forEach((n,i)=>{const x=s.nodes[i];el('rect',{x:x-NW/2+4,y:yS,width:NW-8,height:18,fill:dc},P);
+    if(n!=='m'){const c=n==='vdd'?HI:n==='gnd'?LO:nc(n);el('rect',{x:x-6,y:top+30,width:12,height:yS-top-30,fill:'#c9a227'},P);el('rect',{x:x-30,y:top+18,width:60,height:12,fill:c,opacity:M1A},P);tx(P,x,top+14,n==='vdd'?'V_DD':n==='gnd'?'GND':n==='x'?'X':'OUT',{anchor:'middle',size:11,bold:true,fill:c})}});
+   s.polys.forEach((px,i)=>{const v=val[s.p[i]],on=r?v===1:v===0;el('rect',{x:px-PW/2-8,y:yS-3,width:PW+16,height:3,fill:'#e9c23f'},P);el('rect',{x:px-PW/2-8,y:yS-27,width:PW+16,height:24,fill:POLY,stroke:v?HI:LO,'stroke-width':1.5},P);
+    tx(P,px,yS-31,s.p[i],{anchor:'middle',size:12,bold:true,fill:v?HI:LO});if(on){el('rect',{x:px-PW/2-8,y:yS,width:PW+16,height:4,fill:r?'#1f5fbf':'#d9261f'},P);tx(P,px,yS+44,r?'e⁻ channel':'h⁺ channel',{anchor:'middle',size:10,bold:true,fill:r?'#1f5fbf':'#d9261f'})}})});
+  tx(P,xEnd+56,yS+16,r?'p-Si':'n-well',{size:12,bold:true,fill:'#2b3440'})});
+ tx(P,450,795,'The output wire and the gate connections run in metal 1 and metal 2 above the plane of the cuts: see the top view.',{anchor:'middle',size:12,fill:'#3f2a56'});
+ tx(P,560,18,moving?(st.out?'switching: C_L charges through the PMOS':'switching: C_L discharges through the NMOS'):'settled: no static current from V_DD to GND',{size:13,bold:true,fill:moving?(st.out?HI:LO):'#2fad66'})}
+
+const g0=()=>G[gate];let VIEW='layout';
+function draw(){$('gp').style.display=VIEW==='layout'?'':'none';$('gv').style.display=VIEW==='layout'?'none':'';const P=$('gv');P.replaceChildren();const g=G[gate],st=state(),T=performance.now()/1000,k=Math.exp(-(T-t0)/TAU),
+ vo=st.out+(v0-st.out)*k,vxx=st.X+(vx0-st.X)*k,moving=k>0.02&&(Math.abs(v0-st.out)>0.01||Math.abs(vx0-st.X)>0.01);
  const lev=v=>v>0.66?HI:v<0.34?LO:'#8a5cc2';
  const netc={vdd:HI,gnd:LO,out:lev(vo),x:lev(vxx)};let m=g.mid?g.mid(st.on):undefined;netc.m=m===1?HI:m===0?LO:m==='out'?netc.out:m==='x'?netc.x:FL;
  el('line',{x1:120,y1:VDDY,x2:720,y2:VDDY,stroke:HI,'stroke-width':4},P);tx(P,728,VDDY+5,'V_DD = 1 V',{bold:true,fill:HI});
@@ -483,12 +544,13 @@ function draw(){const P=$('gv');P.replaceChildren();const g=G[gate],st=state(),T
  // truth table
  const tb=$('tt');const rows=g.tt.map(r=>{const o=gate==='NOT'?g.f(r[0]):g.f(r[0],r[1]);const cur=gate==='NOT'?r[0]===inp.A:r[0]===inp.A&&r[1]===inp.B;return`<tr${cur?' class="cur"':''}>${r.map(v=>`<td>${v}</td>`).join('')}<td><b>${o}</b></td></tr>`}).join('');
  tb.innerHTML=`<tr>${gate==='NOT'?'<th>A</th>':'<th>A</th><th>B</th>'}<th>OUT</th></tr>`+rows;$('gwhy').innerHTML=g.why;
+ drawPhys(st,netc,vo,moving);
  if(moving)raf=requestAnimationFrame(draw)}
 function kick(){const T=performance.now()/1000,k=Math.exp(-(T-t0)/TAU),st0=lastSt;v0=st0.out+(v0-st0.out)*k;vx0=st0.X+(vx0-st0.X)*k;t0=T;lastSt=state();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
 let lastSt=state();v0=lastSt.out;vx0=lastSt.X;
-$('gv').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-in]');if(!g)return;const nm=g.dataset.in;if(nm==='B'&&gate==='NOT')return;inp[nm]^=1;kick()});
+['gv','gp'].forEach(id=>$(id).addEventListener('pointerdown',e=>{const g=e.target.closest('[data-in]');if(!g)return;const nm=g.dataset.in;if(nm==='B'&&gate==='NOT')return;inp[nm]^=1;kick()}));
 document.querySelectorAll('#gsel button').forEach(b=>b.onclick=()=>{gate=b.dataset.g;document.querySelectorAll('#gsel button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(gate==='NOT')inp.B=0;lastSt=state();v0=lastSt.out;vx0=lastSt.X;t0=0;draw()});
-$('geq').onchange=()=>{EQ=$('geq').checked;draw()};
+document.querySelectorAll('#gview button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;EQ=VIEW==='switch';document.querySelectorAll('#gview button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 window.drawGates=draw;
 }
 
@@ -501,10 +563,10 @@ const C=(re,im=0)=>({re,im}),add=(a,b)=>C(a.re+b.re,a.im+b.im),sub=(a,b)=>C(a.re
  dv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)},ab=a=>Math.hypot(a.re,a.im);
 const inv2=M=>{const det=sub(mul(M[0],M[3]),mul(M[1],M[2]));return[dv(M[3],det),dv(C(-M[1].re,-M[1].im),det),dv(C(-M[2].re,-M[2].im),det),dv(M[0],det)]};
 const W=20,RSH={poly:100,sil:8,metal:2},Z0=50;// total width µm; gate sheet resistance Ω/sq (typical)
-function par(){const L=+$('rL').value/1000,N=+$('rN').value,mat=$('rM').value,vov=+$('rV').value/100,cgdW=+$('rC').value/100;
+function par(){const L=+$('rL').value/1000,N=2,Wf=+$('rN').value,W=2*Wf,mat=$('rM').value,vov=+$('rV').value/100,cgdW=+$('rC').value/100;
  const f=Math.tanh(vov/0.25),gm=1.6e-3*Math.pow(0.04/L,0.6)*f*W,Ai=8*Math.sqrt(L/0.04),gds=Math.max(gm,1e-6)/Ai+1e-6,
-  cox=29e-15,Cgs=(2/3*cox*L+0.25e-15)*W,Cgd=cgdW*1e-15*W,Rg=2+RSH[mat]*(W/N)/(3*L*N),Rs=150/W,Rd=150/W;
- return{L,N,mat,vov,gm,gds,Cgs,Cgd,Rg,Rs,Rd,Ai}}
+  cox=29e-15,Cgs=(2/3*cox*L+0.25e-15)*W,Cgd=cgdW*1e-15*W,Rg=2+RSH[mat]*Wf/(3*L*N),Rs=150/W,Rd=150/W;
+ return{L,N,Wf,W,mat,vov,gm,gds,Cgs,Cgd,Rg,Rs,Rd,Ai}}
 function two(p,fr){const w=2*Math.PI*fr,j=x=>C(0,x);const Y=[j(w*(p.Cgs+p.Cgd)),j(-w*p.Cgd),C(p.gm,-w*p.Cgd),add(C(p.gds),j(w*p.Cgd))];
  const Zi=inv2(Y),Z=[add(Zi[0],C(p.Rg+p.Rs)),add(Zi[1],C(p.Rs)),add(Zi[2],C(p.Rs)),add(Zi[3],C(p.Rd+p.Rs))],Ye=inv2(Z);
  const h21=dv(Ye[2],Ye[0]),g11=Ye[0].re,g22=Ye[3].re,d=sub(Ye[2],Ye[1]),den=4*(g11*g22-Ye[1].re*Ye[2].re),U=den>0?(ab(d)**2)/den:NaN;
@@ -519,26 +581,38 @@ function plot(id,series,ylo,yhi,marks,lgBL){const P=$(id);P.replaceChildren();co
  el('rect',{x:X0,y:Y1,width:X1-X0,height:Y0-Y1,fill:'none',stroke:'#8a8f99'},P);tx(P,(X0+X1)/2,Y0+36,'frequency (log scale)',{anchor:'middle',size:13});
  series.forEach(([nm,arr,c],k)=>{el('polyline',{points:arr.map((v,i)=>isFinite(v)?X(FS[i]).toFixed(1)+','+Y(v).toFixed(1):'').filter(Boolean).join(' '),fill:'none',stroke:c,'stroke-width':2.5},P);const lx=lgBL?X0+12:X1-150,ly=lgBL?Y0-60:Y1+14;el('line',{x1:lx,y1:ly+k*18,x2:lx+20,y2:ly+k*18,stroke:c,'stroke-width':3},P);tx(P,lx+26,ly+4+k*18,nm,{size:13,bold:true,fill:c})});
  (marks||[]).forEach(([f,lab,c],k)=>{if(!isFinite(f)||f<1e8||f>1e12)return;el('line',{x1:X(f),y1:Y1,x2:X(f),y2:Y0,stroke:c,'stroke-width':1.5,'stroke-dasharray':'5 4'},P);tx(P,X(f)+(k%2?-4:4),Y1+18+k*18,lab+' = '+fmt(f),{anchor:k%2?'end':'start',size:13,bold:true,fill:c})})}
-function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#b08d1e',sig='#d9a520';
- el('rect',{x:0,y:0,width:900,height:330,fill:'#f4f6f8'},P);
- // ground plane (top and bottom) and pads
- el('path',{d:'M20 20 H880 V115 H640 V100 H260 V115 H20 Z',fill:g,stroke:gd},P);el('path',{d:'M20 310 H880 V215 H640 V230 H260 V215 H20 Z',fill:g,stroke:gd},P);
- el('rect',{x:20,y:140,width:200,height:50,fill:sig,stroke:gd},P);el('rect',{x:680,y:140,width:200,height:50,fill:sig,stroke:gd},P);
- [['G',60,70],['S',60,170],['G',60,262],['G',840,70],['S',840,170],['G',840,262]].forEach(([l,x,y])=>{el('rect',{x:x-28,y:y-28,width:56,height:56,fill:'#e8cf6a',stroke:gd,'stroke-dasharray':'3 2'},P);tx(P,x,y+6,l,{anchor:'middle',size:18,bold:true,fill:'#5a4500'})});
- tx(P,60,20+0,'',{});tx(P,120,170+5,'gate (port 1)',{size:13,bold:true,fill:'#5a4500'});tx(P,780,170+5,'drain (port 2)',{anchor:'end',size:13,bold:true,fill:'#5a4500'});
- // active area
- const ax0=300,ax1=600,ay0=125,ay1=205;el('rect',{x:ax0,y:ay0,width:ax1-ax0,height:ay1-ay0,fill:'#c9d3dc',stroke:'#8a99a8'},P);
- el('rect',{x:220,y:155,width:ax0-220+4,height:20,fill:sig},P);el('rect',{x:ax1-4,y:155,width:680-ax1+4,height:20,fill:sig},P);
- const n=p.N,pitch=(ax1-ax0-20)/n;for(let k=0;k<n;k++){const xs=ax0+10+k*pitch;
-  el('rect',{x:xs+pitch*0.08,y:ay0-12,width:pitch*0.28,height:ay1-ay0+24,fill:k%2?'#3f6fb8':'#7a8796',opacity:0.9},P);
-  el('rect',{x:xs+pitch*0.45,y:ay0+6,width:Math.max(1.5,pitch*0.1),height:ay1-ay0-12,fill:p.mat==='poly'?'#b48ad6':p.mat==='sil'?'#7a4fa0':'#56657f'},P)}
- el('rect',{x:ax0-8,y:ay0+6,width:8,height:ay1-ay0-12,fill:p.mat==='poly'?'#b48ad6':p.mat==='sil'?'#7a4fa0':'#56657f'},P);
- tx(P,450,ay1+40,n+' gate fingers, total W = '+W+' µm, each finger '+(W/n).toFixed(1)+' µm wide',{anchor:'middle',size:13,bold:true,fill:'#2b3440'});
- tx(P,450,48,'ground plane (coplanar G-S-G access, probe pitch ≈ 100–150 µm)',{anchor:'middle',size:13,fill:'#5a4500',bold:true});
- tx(P,450,300,'pads and lines not to scale with the transistor',{anchor:'middle',size:12,fill:'#5a4500'});
- const lg=[['#7a8796','source fingers (to ground)'],['#3f6fb8','drain fingers'],[p.mat==='poly'?'#b48ad6':p.mat==='sil'?'#7a4fa0':'#56657f','gate fingers']];lg.forEach(([c,t],k)=>{el('rect',{x:620,y:240+0*k,width:0,height:0},P)});
- const L2=el('g',{},P);lg.forEach(([c,t],k)=>{el('rect',{x:250+k*170,y:252,width:12,height:12,fill:c},L2);tx(L2,268+k*170,262,t,{size:12,fill:'#2b3440'})})}
-function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm';$('rNv').textContent=p.N;$('rVv').textContent=p.vov.toFixed(2)+' V';$('rCv').textContent=(+$('rC').value/100).toFixed(2)+' fF/µm';
+function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a5841b',sig='#d9a520',gc=p.mat==='poly'?'#b48ad6':p.mat==='sil'?'#7a4fa0':'#56657f',nn='#3f6fb8';
+ el('rect',{x:0,y:0,width:900,height:480,fill:'#f4f6f8'},P);
+ el('path',{d:'M20 20 H880 V92 H540 V100 H360 V92 H20 Z',fill:g,stroke:gd},P);el('path',{d:'M20 290 H880 V218 H540 V210 H360 V218 H20 Z',fill:g,stroke:gd},P);
+ el('rect',{x:20,y:125,width:110,height:60,fill:sig,stroke:gd},P);el('rect',{x:130,y:147,width:185,height:16,fill:sig},P);
+ el('rect',{x:770,y:125,width:110,height:60,fill:sig,stroke:gd},P);el('rect',{x:545,y:147,width:225,height:16,fill:sig},P);
+ [['G',75,56],['S',75,155],['G',75,254],['G',825,56],['S',825,155],['G',825,254]].forEach(([l,x,y])=>{el('rect',{x:x-26,y:y-26,width:52,height:52,fill:'#e8cf6a',stroke:gd,'stroke-dasharray':'3 2'},P);tx(P,x,y+6,l,{anchor:'middle',size:17,bold:true,fill:'#5a4500'})});
+ tx(P,75,205,'port 1: gate',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});tx(P,825,205,'port 2: drain',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
+ el('rect',{x:360,y:100,width:180,height:110,fill:'#c9d3dc',stroke:'#8a99a8'},P);
+ const strip=(y,c,x0,x1,h)=>el('rect',{x:x0,y:y-h/2,width:x1-x0,height:h,fill:c},P);
+ strip(110,'#7a8796',370,530,14);strip(200,'#7a8796',370,530,14);strip(155,nn,370,545,16);
+ strip(132,gc,318,536,7);strip(178,gc,318,536,7);el('rect',{x:312,y:128,width:12,height:54,fill:gc},P);
+ const via=(x,y)=>{el('rect',{x:x-4,y:y-4,width:8,height:8,fill:'#1b1b1f'},P);el('path',{d:`M${x-4} ${y-4} l8 8 m0 -8 l-8 8`,stroke:'#fff','stroke-width':0.8},P)};
+ for(let x=385;x<=515;x+=26){via(x,96);via(x,214);via(x,110);via(x,200);via(x,155)}via(318,155);
+ const lb=(x,y,t,c)=>{el('rect',{x:x-2,y:y-11,width:t.length*6.6+6,height:15,rx:3,fill:'#fff',opacity:0.85},P);tx(P,x+1,y,t,{size:12,bold:true,fill:c})};
+ lb(552,113,'source 1 → ground (vias)','#4a5260');lb(552,207,'source 2 → ground (vias)','#4a5260');lb(560,143,'drain → port 2','#1f3f7a');lb(200,128,'gate 1','#5a2d82');lb(200,190,'gate 2','#5a2d82');
+ el('line',{x1:240,y1:124,x2:330,y2:132,stroke:'#5a2d82'},P);el('line',{x1:240,y1:186,x2:330,y2:178,stroke:'#5a2d82'},P);lb(150,240,'gate bus joins the 2 fingers','#5a2d82');
+ el('line',{x1:450,y1:84,x2:450,y2:226,stroke:'#ff6140','stroke-width':1.6,'stroke-dasharray':'6 4'},P);tx(P,450,80,'A',{anchor:'middle',size:14,bold:true,fill:'#ff6140'});tx(P,450,240,'A′',{anchor:'middle',size:14,bold:true,fill:'#ff6140'});
+ tx(P,450,40,'top view: dual-gate transistor between coplanar G-S-G pads (probe pitch ≈ 100–150 µm)',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
+ tx(P,450,280,'each finger W_f = '+p.Wf.toFixed(0)+' µm wide, total W = '+p.W.toFixed(0)+' µm · pads not to scale',{anchor:'middle',size:12,fill:'#5a4500'});
+ // cross-section A-A'
+ const y0=330,yS=400,xs=[[120,'S'],[250,'G'],[380,'D'],[510,'G'],[640,'S']];
+ tx(P,80,y0-6,'cross-section A–A′ (one finger pair): source | gate 1 | drain | gate 2 | source',{size:13,bold:true,fill:'#3f2a56'});
+ el('rect',{x:60,y:yS,width:720,height:70,fill:'#c9d3dc'},P);el('rect',{x:60,y:yS,width:30,height:45,fill:'#fbeaa8'},P);el('rect',{x:750,y:yS,width:30,height:45,fill:'#fbeaa8'},P);
+ el('rect',{x:60,y:y0+14,width:720,height:yS-y0-14,fill:'#fbeaa8',opacity:0.6},P);
+ [[90,195],[305,455],[565,750]].forEach(([a,b],k)=>{el('rect',{x:a,y:yS,width:b-a,height:28,fill:nn},P);tx(P,(a+b)/2,yS+20,k===1?'n⁺ drain':'n⁺ source',{anchor:'middle',size:12,bold:true,fill:'#fff'})});
+ [[195,305],[455,565]].forEach(([a,b])=>{el('rect',{x:a+10,y:yS-5,width:b-a-20,height:5,fill:'#e9c23f'},P);el('rect',{x:a+10,y:yS-35,width:b-a-20,height:30,fill:gc},P);el('path',{d:`M${a+10} ${yS-35} q-10 6 -10 35 h10 z M${b-10} ${yS-35} q10 6 10 35 h-10 z`,fill:'#8fc78a'},P);
+  if(p.vov>0.05)el('rect',{x:a+10,y:yS,width:b-a-20,height:4,fill:'#5bc0ff'},P);tx(P,(a+b)/2,yS-15,'gate',{anchor:'middle',size:12,bold:true,fill:'#fff'})});
+ [[142,'#7a8796','to ground'],[380,nn,'to port 2'],[657,'#7a8796','to ground']].forEach(([x,c,t])=>{el('rect',{x:x-9,y:y0+30,width:18,height:yS-y0-30,fill:'#c9a227'},P);el('rect',{x:x-45,y:y0+16,width:90,height:14,fill:c},P);tx(P,x,y0+12,t,{anchor:'middle',size:12,bold:true,fill:c})});
+ tx(P,795,yS+20,'p-Si',{size:13,bold:true,fill:'#2b3440'});tx(P,795,y0+28,'metal 1',{size:12,fill:'#2b3440'});tx(P,795,y0+52,'W plugs',{size:12,fill:'#2b3440'});
+ tx(P,450,y0+148,'the two gates share the central drain: half the gate width per finger, so half the gate resistance of one wide gate, and a small drain area',{anchor:'middle',size:12,fill:'#3f2a56'})}
+
+function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm';$('rNv').textContent=p.Wf+' µm';$('rVv').textContent=p.vov.toFixed(2)+' V';$('rCv').textContent=(+$('rC').value/100).toFixed(2)+' fF/µm';
  const r=FS.map(f=>two(p,f)),H=r.map(o=>db(o.h21)),U=r.map(o=>10*Math.log10(o.U));const fT=cross(H),fM=cross(U);
  const fTa=p.gm/(2*Math.PI*(p.Cgs+p.Cgd)),fMa=fTa/(2*Math.sqrt(p.gds*(p.Rg+p.Rs)+2*Math.PI*fTa*p.Rg*p.Cgd));
  topView(p);plot('rp',[['|h₂₁|² (current gain)',H,'#1f5fbf'],['U (Mason unilateral gain)',U,'#d9261f']],-10,60,[[fT,'f_T','#1f5fbf'],[fM,'f_max','#d9261f']],true);
@@ -546,7 +620,7 @@ function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm'
  const cells=[['f_T (from |h₂₁| = 1)',fmt(fT)],['f_max (from U = 1)',isFinite(fM)?fmt(fM):'> 1 THz'],['g_m',(p.gm*1e3).toFixed(1)+' mS'],['C_GS',(p.Cgs*1e15).toFixed(1)+' fF'],['C_GD',(p.Cgd*1e15).toFixed(1)+' fF'],['R_G',p.Rg.toFixed(1)+' Ω'],['R_S = R_D',p.Rs.toFixed(1)+' Ω'],['intrinsic gain g_m/g_ds',p.Ai.toFixed(1)]];
  $('rk').innerHTML=cells.map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('');
  let m;if(p.vov<0.05)m='Below threshold: no g<sub>m</sub>, no gain. Bias the transistor first.';
- else if(fM<0.8*fT)m=`f<sub>max</sub> is below f<sub>T</sub>: the gate resistance R<sub>G</sub> = ${p.Rg.toFixed(0)} Ω and C<sub>GD</sub> eat the power gain. Use more, shorter fingers or a lower-resistance gate (silicide, metal gate).`;
+ else if(fM<0.8*fT)m=`f<sub>max</sub> is below f<sub>T</sub>: the gate resistance R<sub>G</sub> = ${p.Rg.toFixed(0)} Ω and C<sub>GD</sub> eat the power gain. Use narrower fingers (or more of them) or a lower-resistance gate (silicide, metal gate).`;
  else m=`f<sub>max</sub> above f<sub>T</sub>: the access is good. Shrinking L raises f<sub>T</sub> (more g<sub>m</sub>, less C<sub>GS</sub>), but only a low R<sub>G</sub> and a small C<sub>GD</sub> keep f<sub>max</sub> up.`;
  $('rmsg').innerHTML=m+` <span class="note">(Approximation: f<sub>T</sub> ≈ ${fmt(fTa)}, f<sub>max</sub> ≈ ${fmt(fMa)})</span>`}
 ['rL','rN','rV','rC','rM','rF'].forEach(id=>$(id).addEventListener('input',rfDraw));
