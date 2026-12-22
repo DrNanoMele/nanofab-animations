@@ -417,6 +417,14 @@ function drawDevice(P){const g=vg(),d=vd(),ov=Math.max(0,g-VT),sat=ov>0&&d>=ov,T
  const dep=8+26*Math.sqrt(Math.min(g,VT)/VT)+(ov>0?6:0);let dp=`M${Gx[0]} ${ST} L${Gx[1]} ${ST} L${Gx[1]+4} ${ST+dep+10*Math.min(d,2)} `;
  dp+=`Q400 ${ST+dep+4} ${Gx[0]-4} ${ST+dep} Z`;el('path',{d:dp,fill:'#ffffff',opacity:0.5,stroke:'#3f2a56','stroke-dasharray':'4 3'},P);
  const blab=(x,y,t,c,anc)=>{const w=t.length*7+12,x0=anc==='end'?x-w:x;el('rect',{x:x0,y:y-15,width:w,height:21,rx:4,fill:'#fff',opacity:0.92},P);tx(P,anc==='end'?x-6:x+6,y,t,{size:13,bold:true,fill:c,anchor:anc==='end'?'end':'start'})};
+ if(!$('circ').checked&&!dead){const jw=v=>4+9*Math.sqrt((0.8+v)/0.8),wd=jw(d),ws=jw(0);
+  const jpath=(gx,spx,ax,w,dir)=>`M${gx+dir*w} ${ST} L${gx+dir*w} ${ST+22+w} L${spx+dir*w} ${ST+22+w} L${spx+dir*w} ${ST+48+w} L${ax} ${ST+48+w} L${ax} ${ST+48} L${spx} ${ST+48} L${spx} ${ST+22} L${gx} ${ST+22} L${gx} ${ST} Z`;
+  el('path',{d:jpath(G[1],SP[1],A[1],wd,-1),fill:'#ffffff',opacity:0.45,stroke:'#3f2a56','stroke-dasharray':'4 3'},P);el('path',{d:jpath(G[0],SP[0],A[0],ws,1),fill:'#ffffff',opacity:0.45,stroke:'#3f2a56','stroke-dasharray':'4 3'},P);
+  if(d>0.05){const L=Math.min(44,8+14*d),k=Math.min(1,d/2);el('ellipse',{cx:G[1]-2,cy:ST+7,rx:10+14*k,ry:6+5*k,fill:'#ff3b1f',opacity:0.18+0.3*k},P);
+   for(let q=0;q<3;q++){const y=ST+3+q*5,x2=G[1]+8;el('line',{x1:x2,y1:y,x2:x2-L,y2:y,stroke:'#d9261f','stroke-width':1.8},P);el('path',{d:`M${x2-L} ${y} l6 -3 l0 6 z`,fill:'#d9261f'},P)}
+   blab(676,ST-58,'peak lateral field at the drain','#d9261f','end');el('line',{x1:560,y1:ST-52,x2:G[1]+6,y2:ST+8,stroke:'#d9261f','stroke-width':1.2},P);
+   blab(676,ST-34,'the light LDD spreads it out','#d9261f','end')}
+  blab(588,ST+132,'drain depletion grows with V_DS','#3f2a56','end');el('line',{x1:560,y1:ST+117,x2:A[1]-30,y2:ST+48+wd,stroke:'#3f2a56','stroke-width':1.2},P)}
  if(!$('circ').checked&&g>0.05){blab(470,ST+56,'depletion region (−: ionised acceptors)','#3f2a56');el('line',{x1:470,y1:ST+50,x2:436,y2:ST+dep-6,stroke:'#3f2a56','stroke-width':1.2},P);
   blab(330,ST+56,'gate field','#c00000','end');el('line',{x1:330,y1:ST+50,x2:372,y2:ST+14,stroke:'#c00000','stroke-width':1.2},P)}
  for(let j=0;j<6;j++)tx(P,368+j*13,ST+dep-4,'−',{size:14,fill:'#3f2a56',bold:true});
