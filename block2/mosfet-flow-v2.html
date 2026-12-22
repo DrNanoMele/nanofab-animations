@@ -460,15 +460,15 @@ function drawCircuit(P){const g=vg(),d=vd(),ov=g-VT,I=idt(g,d),C='#0b3d91',L=(x1
  // terminals and plugs
  term(277,ST-160,'S');L(277,ST-154,277,y);term(523,ST-160,'D');L(523,ST-154,523,y);term(400,ST-176,'G');res(400,ST-170,400,ST-110,'R_G','gate resistance');L(400,ST-110,400,ST-44);tx(P,288,ST-140,'0 V',{size:13,fill:'#2b3440',bold:true});tx(P,534,ST-140,'V_DS = '+d.toFixed(2)+' V',{size:13,fill:'#2b3440',bold:true});tx(P,410,ST-172,'V_G = '+g.toFixed(2)+' V',{size:13,fill:'#2b3440',bold:true});
  // series path
- dot(277,y);res(277,y,352,y,'R_S','≈ 150 Ω',24);dot(352,y);
+ dot(277,y);res(277,y,330,y,'R_S','≈ 150 Ω',24);dot(330,y);
  const Rch=ov>0?(d<ov?1/(KN*(ov-d/2)):d/Math.max(I,1e-12)):Infinity;
- res(352,y,448,y,'R_ch(V_G)',isFinite(Rch)?(Rch<1e4?(Rch).toFixed(0)+' Ω':(Rch/1e3).toFixed(1)+' kΩ'):'∞ (off)',24);
- el('path',{d:`M362 ${y+16} L438 ${y-16}`,stroke:C,'stroke-width':1.6},P);el('path',{d:`M438 ${y-16} l-9 1 l5 7 z`,fill:C},P);
- dot(448,y);res(448,y,523,y,'R_D','≈ 150 Ω',24);
+ res(330,y,400,y,'',null,24);res(400,y,470,y,'',null,24);dot(400,y);tx(P,400,y+24,'R_ch(V_G)',{anchor:'middle',size:14,bold:true,fill:C});tx(P,400,y+54,isFinite(Rch)?(Rch<1e4?(Rch).toFixed(0)+' Ω':(Rch/1e3).toFixed(1)+' kΩ'):'∞ (off)',{anchor:'middle',size:12,fill:'#2b3440'});
+ el('path',{d:`M345 ${y+16} L455 ${y-16}`,stroke:C,'stroke-width':1.6},P);el('path',{d:`M455 ${y-16} l-9 1 l5 7 z`,fill:C},P);
+ dot(470,y);res(470,y,523,y,'R_D','≈ 150 Ω',24);
  // gate capacitances
- dot(400,ST-44);cap(400,ST-44,y,'C_ox','',1);L(322,ST-44,478,ST-44);cap(322,ST-44,y,'C_GS','overlap',-1);cap(478,ST-44,y,'C_GD','overlap',1);
+ dot(400,ST-44);cap(400,ST-44,y,'C_ox','',1);L(330,ST-44,470,ST-44);cap(330,ST-44,y,'C_GS','overlap',-1);cap(470,ST-44,y,'C_GD','overlap',1);
  // gate leakage
- const ig=IG(g);el('circle',{cx:372,cy:ST-14,r:9,fill:'#fff',stroke:'#c00000','stroke-width':2},P);L(372,ST-44,372,ST-23);el('path',{d:`M372 ${ST-20} V${ST-6} M368 ${ST-10} L372 ${ST-5} L376 ${ST-10}`,stroke:'#c00000','stroke-width':1.8,fill:'none'},P);tx(P,X0-20,ST-60,'I_G gate leakage (tunnelling)',{size:12,fill:'#c00000',bold:true});tx(P,X0-20,ST-44,'= '+fmtI(ig),{size:12,fill:'#c00000',bold:true});tx(P,X1+20,ST-60,'C_ox = ε₀·κ/EOT',{anchor:'end',size:12,fill:C,bold:true});tx(P,X1+20,ST-44,'≈ 35 fF/µm² (EOT 1 nm)',{anchor:'end',size:12,fill:C});
+ const ig=IG(g);el('circle',{cx:362,cy:ST-14,r:9,fill:'#fff',stroke:'#c00000','stroke-width':2},P);L(362,ST-44,362,ST-23);L(362,ST-5,362,ST+4);L(362,ST+4,400,ST+4);dot(400,ST+4);el('path',{d:`M362 ${ST-20} V${ST-6} M358 ${ST-10} L362 ${ST-5} L366 ${ST-10}`,stroke:'#c00000','stroke-width':1.8,fill:'none'},P);tx(P,X0-20,ST-60,'I_G gate leakage (tunnelling)',{size:12,fill:'#c00000',bold:true});tx(P,X0-20,ST-44,'= '+fmtI(ig),{size:12,fill:'#c00000',bold:true});tx(P,X1+20,ST-60,'C_ox = ε₀·κ/EOT',{anchor:'end',size:12,fill:C,bold:true});tx(P,X1+20,ST-44,'≈ 35 fF/µm² (EOT 1 nm)',{anchor:'end',size:12,fill:C});
  // junctions to the body
  L(277,y,230,y);dot(230,y);cap(230,y,yB,'C_jS','junction',1);L(230,y,205,y);diode(205,y,yB,'leak',-1);
  L(523,y,570,y);dot(570,y);cap(570,y,yB,'C_jD','junction',-1);L(570,y,595,y);diode(595,y,yB,'leak',1);
