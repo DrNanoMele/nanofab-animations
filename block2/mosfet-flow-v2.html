@@ -286,10 +286,10 @@ function implantLoupe(V,u,light){const {cx,cy,rr,bx,by,surf}=LAT,T=u*7,[G,I]=lou
  el('circle',{cx,cy,r:rr,fill:'none',stroke:'#1f5fbf','stroke-width':4},G);
  lbl(G,768,250,light?'Implant As⁺ (light dose, LDD)':'Implant As⁺ (heavy dose, S/D)','#1f5fbf');lbl(G,768,270,'each ion zigzags: collision cascade','#2b3440');lbl(G,768,288,'Si atoms knocked off their sites','#2b3440');
  lbl(G,768,306,'vacancies (dashed) and interstitials','#2b3440');lbl(G,768,326,'As stops off-site: not active yet','#c84a26');lbl(G,768,344,light?'the lattice is damaged':'heavy dose: the top turns amorphous','#3f2a56')}
-function annealLoupe(V,u){const {cx,cy,rr,bx,by,surf}=LAT,T=u*7,[G,I]=loupeFrame(V,u,'#d9661f',[560,ST+22],'anc'),ka=ease(Math.min(1,u/0.7)),yf=surf+130-130*ka;
- el('rect',{x:bx,y:by,width:2*rr,height:surf-by,fill:'#fff4ea'},I);el('rect',{x:bx,y:surf,width:2*rr,height:2*rr,fill:'#dfe6ec'},I);el('rect',{x:bx,y:by,width:2*rr,height:2*rr,fill:'#ff7a2f',opacity:0.10+0.05*Math.sin(T*6)},I);
+function annealLoupe(V,u){const {cx,cy,rr,bx,by,surf}=LAT,T=u*7,[G,I]=loupeFrame(V,u,'#d9661f',[560,ST+22],'anc'),ka=ease(Math.min(1,Math.max(0,(u-0.08)/0.7))),yf=surf+230-230*ka;
+ el('rect',{x:bx,y:by,width:2*rr,height:surf-by,fill:'#fff4ea'},I);el('rect',{x:bx,y:surf,width:2*rr,height:2*rr,fill:'#dfe6ec'},I);el('rect',{x:bx,y:by,width:2*rr,height:2*rr,fill:'#ff7a2f',opacity:Math.min(1,u/0.08)*(0.10+0.05*Math.sin(T*6))},I);
  const st=DOP.map(d=>{const on=d.sy>=yf;return on?Math.min(1,(d.sy-yf)/20):0});
- for(let r=0;r<LAT.rows;r++)for(let c=0;c<LAT.cols;c++){const [x,y]=site(r,c),k=r+','+c,dj=DOP.findIndex(d=>d.r===r&&d.c===c);if(dj>=0&&st[dj]>0.5)continue;const am=y<yf&&(DMGJ[k]??99)<99,vib=Math.sin(T*9+r*1.3+c)*1.2;
+ for(let r=0;r<LAT.rows;r++)for(let c=0;c<LAT.cols;c++){const [x,y]=site(r,c),k=r+','+c,dj=DOP.findIndex(d=>d.r===r&&d.c===c);if(dj>=0&&st[dj]>0.5)continue;const am=y<yf&&(DMGJ[k]??99)<99,vib=Math.min(1,u/0.08)*Math.sin(T*9+r*1.3+c)*1.2;
   if(am&&LH(r+7,c)<0.22){el('circle',{cx:x,cy:y,r:4.3,fill:'none',stroke:'#8d939c','stroke-dasharray':'2 2'},I);el('circle',{cx:x+(LH(r,c+5)-0.5)*14,cy:y+(LH(c,r+5)-0.5)*14,r:4.1,fill:'#5d646e'},I);continue}
   el('circle',{cx:x+(am?(LH(r,c)-0.5)*9:0)+vib,cy:y+(am?(LH(c,r)-0.5)*9:0),r:4.3,fill:am?'#8d939c':'#7d8b99'},I)}
  DOP.forEach((d,j)=>{const p=st[j],x=d.ix+(d.sx-d.ix)*p,y=d.iy+(d.sy-d.iy)*p;
