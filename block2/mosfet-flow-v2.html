@@ -67,6 +67,7 @@ header{padding-left:max(max(4vw,16px),calc((100% - 860px)/2 + max(4vw,16px)));pa
  #vw .scrub{flex-direction:column;align-items:stretch;gap:2px;font-size:14px}#vw .scrub input{width:100%}
  #opside{position:absolute;right:1.2%;top:38%;width:19%;margin:0;padding:8px 10px;font-size:14px}#opside .ctl{grid-template-columns:1fr;gap:0}#opside .ctl input{width:100%}}
 .nav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+#v.zoomed{cursor:grab}#v.zoomed:active{cursor:grabbing}.zm{display:inline-flex;gap:4px}.zm button{min-width:34px}.zh{color:#666;font-size:12px}
 </style>
 </head>
 <body>
@@ -78,7 +79,7 @@ header{padding-left:max(max(4vw,16px),calc((100% - 860px)/2 + max(4vw,16px)));pa
 <main>
 <section>
 <div id="vw"><canvas id="c3" hidden aria-label="3D view of the device, drag to rotate"></canvas><svg id="v" viewBox="-250 0 1300 730" role="img" aria-label="Animated cross-section of the MOSFET process flow"></svg>
-<div class="nav"><button id="prev">← Step</button><button id="play">⏸ Pause</button><button id="next">Step →</button><button id="restart">↺ Restart</button><label class="scrub">within the step <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time within the current step"></label><button id="v3d" aria-pressed="false">3D view</button></div>
+<div class="nav"><button id="prev">← Step</button><button id="play">⏸ Pause</button><button id="next">Step →</button><button id="restart">↺ Restart</button><label class="scrub">within the step <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time within the current step"></label><button id="v3d" aria-pressed="false">3D view</button><span class="zm"><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="zres">Fit</button></span><small class="zh">zoom: wheel or ＋, drag to pan</small></div>
 <div id="opside" hidden>
 <b>The transistor at work.</b> Change the voltages. The slider colour tells you the stress: green rated, orange stressed, red the device dies.
 <div class="ctl"><label for="vg">Gate voltage V<sub>G</sub></label><input id="vg" type="range" min="0" max="250" value="0"><output id="vgV"></output></div>
@@ -416,7 +417,7 @@ function opText(){const g=vg(),d=vd(),ov=g-VT;if(dead==='ox')return'Destroyed: t
 function drawDevice(P){const g=vg(),d=vd(),ov=Math.max(0,g-VT),sat=ov>0&&d>=ov,T=performance.now()/1000,Gx=[360,440];
  const dep=8+26*Math.sqrt(Math.min(g,VT)/VT)+(ov>0?6:0);let dp=`M${Gx[0]} ${ST} L${Gx[1]} ${ST} L${Gx[1]+4} ${ST+dep+10*Math.min(d,2)} `;
  dp+=`Q400 ${ST+dep+4} ${Gx[0]-4} ${ST+dep} Z`;el('path',{d:dp,fill:'#ffffff',opacity:0.5,stroke:'#3f2a56','stroke-dasharray':'4 3'},P);
- const blab=(x,y,t,c,anc)=>{const w=t.length*7+12,x0=anc==='end'?x-w:x;el('rect',{x:x0,y:y-15,width:w,height:21,rx:4,fill:'#fff',opacity:0.92},P);tx(P,anc==='end'?x-6:x+6,y,t,{size:13,bold:true,fill:c,anchor:anc==='end'?'end':'start'})};
+ const zk=Math.max(0.4,window.ZS||1);const blab=(x,y,t,c,anc)=>{const w=(t.length*7+12)*zk,x0=anc==='end'?x-w:x;el('rect',{x:x0,y:y-15*zk,width:w,height:21*zk,rx:4*zk,fill:'#fff',opacity:0.92},P);tx(P,anc==='end'?x-6*zk:x+6*zk,y,t,{size:13*zk,bold:true,fill:c,anchor:anc==='end'?'end':'start'})};
  if(!$('circ').checked&&!dead){const jw=v=>4+9*Math.sqrt((0.8+v)/0.8),wd=jw(d),ws=jw(0);
   const jpath=(gx,spx,ax,w,dir)=>`M${gx+dir*w} ${ST} L${gx+dir*w} ${ST+22+w} L${spx+dir*w} ${ST+22+w} L${spx+dir*w} ${ST+48+w} L${ax} ${ST+48+w} L${ax} ${ST+48} L${spx} ${ST+48} L${spx} ${ST+22} L${gx} ${ST+22} L${gx} ${ST} Z`;
   el('path',{d:jpath(G[1],SP[1],A[1],wd,-1),fill:'#ffffff',opacity:0.45,stroke:'#3f2a56','stroke-dasharray':'4 3'},P);el('path',{d:jpath(G[0],SP[0],A[0],ws,1),fill:'#ffffff',opacity:0.45,stroke:'#3f2a56','stroke-dasharray':'4 3'},P);
@@ -433,10 +434,13 @@ function drawDevice(P){const g=vg(),d=vd(),ov=Math.max(0,g-VT),sat=ov>0&&d>=ov,T
  if(ov>0&&!dead){const ts=5+11*Math.min(ov,1.6)/1.6,te=sat?1.5:ts*Math.sqrt(Math.max(0.05,1-d/ov)),cp=`M${Gx[0]-10} ${ST} L${xp} ${ST} L${xp} ${ST+te} L${Gx[0]-10} ${ST+ts} Z`;
   el('path',{d:cp,fill:'none',stroke:'#00c2ff','stroke-width':8,opacity:0.35,'stroke-linejoin':'round'},P);el('path',{d:cp,fill:'#00a2ff',opacity:0.85},P);
   el('line',{x1:400,y1:ST+ts+4,x2:400,y2:ST+84,stroke:'#0b3d91','stroke-width':1.5},P);
-  if(!$('circ').checked){const cl=sat?'n-channel, pinched off near the drain':'n-channel (inversion layer)',cw=cl.length*7.2+14;el('rect',{x:400-cw/2,y:ST+84,width:cw,height:22,rx:4,fill:'#fff',opacity:0.92},P);tx(P,400,ST+100,cl,{anchor:'middle',size:14,bold:true,fill:'#0b3d91'})}
+  if(!$('circ').checked){const cl=sat?'n-channel, pinched off near the drain':'n-channel (inversion layer)',cw=(cl.length*7.2+14)*zk;el('rect',{x:400-cw/2,y:ST+84,width:cw,height:22*zk,rx:4,fill:'#fff',opacity:0.92},P);tx(P,400,ST+84+16*zk,cl,{anchor:'middle',size:14*zk,bold:true,fill:'#0b3d91'})}
+  if(sat&&!$('circ').checked){el('line',{x1:xp,y1:ST-6,x2:xp,y2:ST+16,stroke:'#0b3d91','stroke-width':2},P);el('circle',{cx:xp,cy:ST+1.5,r:3.5,fill:'#ffd400',stroke:'#0b3d91','stroke-width':1.2},P);
+   if(Gx[1]-xp>3){el('line',{x1:xp,y1:ST+20,x2:Gx[1],y2:ST+20,stroke:'#0b3d91','stroke-width':1.2,'marker-end':'none'},P);tx(P,(xp+Gx[1])/2,ST+20+11*zk,'ΔL',{anchor:'middle',size:11*zk,bold:true,fill:'#0b3d91'})}
+   blab(474,ST+31,'pinch-off point','#0b3d91');el('line',{x1:474,y1:ST+25,x2:xp,y2:ST+4,stroke:'#0b3d91','stroke-width':1.2},P)}
   const n=Math.round(6+14*Math.min(ov,1.6)/1.6),sp=0.25+0.9*Math.min(d,2);for(let j=0;j<n;j++){const f=((T*sp+j/n)%1),x=Gx[0]-20+f*(Gx[1]+40-Gx[0]),past=x>xp;el('circle',{cx:x,cy:ST+3+(j%3)*3+(past?(x-xp)*0.35*((j%5)/4):0),r:3.2,fill:'#fff',stroke:'#0b3d91','stroke-width':1.2},P)}}
  if($('circ').checked){}else if(!dead&&g>0.05&&ov<=0){el('rect',{x:400-112,y:ST+84,width:224,height:22,rx:4,fill:'#fff',opacity:0.92},P);tx(P,400,ST+100,'depletion only, no channel yet',{anchor:'middle',size:14,bold:true,fill:'#3f2a56'})}
- if(!$('circ').checked){const lab=(x,y,t,c)=>{const w=t.length*8+12;el('rect',{x:x-w/2,y:y-15,width:w,height:21,rx:4,fill:'#fff',opacity:0.9},P);tx(P,x,y,t,{anchor:'middle',size:15,bold:true,fill:c})};
+ if(!$('circ').checked){const lab=(x,y,t,c)=>{const w=(t.length*8+12)*zk;el('rect',{x:x-w/2,y:y-15*zk,width:w,height:21*zk,rx:4,fill:'#fff',opacity:0.9},P);tx(P,x,y,t,{anchor:'middle',size:15*zk,bold:true,fill:c})};
  lab(400,ST-128,'V_G = '+g.toFixed(2)+' V','#c00000');lab(523,ST-128,'V_DS = '+d.toFixed(2)+' V','#c00000');lab(277,ST-128,'0 V','#3f2a56');
  if(!dead&&ov>0)lab(523,ST-100,'I_D = '+fmtI(idt(g,d)),'#1f5fbf')}
  const bolt=(x,y0,y1)=>{if(Math.floor(T*10)%4===3)return;let q=`M${x} ${y0}`;for(let i=1;i<=5;i++)q+=` L${x+(i%2?8:-8)} ${y0+(y1-y0)*i/5}`;el('path',{d:q,fill:'none',stroke:'#ffd400','stroke-width':4},P);el('path',{d:q,fill:'none',stroke:'#fff','stroke-width':1.5},P)};
@@ -502,6 +506,18 @@ const go=d=>{playing=false;$('play').textContent='▶ Play';jump((i+d+S.length)%
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('restart').onclick=()=>{i=0;t0=performance.now();playing=true;$('play').textContent='⏸ Pause'};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key===' '){e.preventDefault();$('play').click()}});
 window.STEPS=S.map((x,j)=>j+':'+x.tool).join(' ');window.renderAt=(k,u)=>{playing=false;i=k;pausedU=u;OPON=!!S[k].final;render(k,u)};window.NSTEPS=S.length;
+const VB0={x:-250,y:0,w:1300,h:730};let VB={...VB0};
+function setVB(){V.setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);V.classList.toggle('zoomed',VB.w<VB0.w-1);window.ZS=VB.w/VB0.w}
+function zoomAt(f,cx,cy){const w=Math.max(VB0.w/8,Math.min(VB0.w,VB.w*f)),h=w*VB0.h/VB0.w;if(cx==null){cx=VB.x+VB.w/2;cy=VB.y+VB.h/2}
+ VB.x=cx-(cx-VB.x)*w/VB.w;VB.y=cy-(cy-VB.y)*h/VB.h;VB.w=w;VB.h=h;clampVB();setVB()}
+function clampVB(){VB.x=Math.max(VB0.x,Math.min(VB0.x+VB0.w-VB.w,VB.x));VB.y=Math.max(VB0.y,Math.min(VB0.y+VB0.h-VB.h,VB.y))}
+function svgPt(e){const r=V.getBoundingClientRect();return[VB.x+(e.clientX-r.left)/r.width*VB.w,VB.y+(e.clientY-r.top)/r.height*VB.h]}
+V.addEventListener('wheel',e=>{if(VIEW3D)return;e.preventDefault();const[p,q]=svgPt(e);zoomAt(Math.exp(e.deltaY*0.0015),p,q)},{passive:false});
+let PAN=null;V.addEventListener('pointerdown',e=>{if(VB.w<VB0.w-1)PAN={x:e.clientX,y:e.clientY,vx:VB.x,vy:VB.y,m:false}});
+window.addEventListener('pointermove',e=>{if(!PAN)return;const dx=e.clientX-PAN.x,dy=e.clientY-PAN.y;if(Math.abs(dx)+Math.abs(dy)>4)PAN.m=true;if(!PAN.m)return;const r=V.getBoundingClientRect();VB.x=PAN.vx-dx/r.width*VB.w;VB.y=PAN.vy-dy/r.height*VB.h;clampVB();setVB()});
+window.addEventListener('pointerup',()=>{PAN=null});V.addEventListener('dblclick',()=>{VB={...VB0};setVB()});
+$('zin').onclick=()=>zoomAt(1/1.5);$('zout').onclick=()=>zoomAt(1.5);$('zres').onclick=()=>{VB={...VB0};setVB()};
+window.zoomTo=(x,y,w)=>{VB.w=w;VB.h=w*VB0.h/VB0.w;VB.x=x-VB.w/2;VB.y=y-VB.h/2;clampVB();setVB()};
 $('v3d').onclick=()=>{VIEW3D=!VIEW3D;$('c3').hidden=!VIEW3D;$('vw').classList.toggle('d3',VIEW3D);$('v3d').setAttribute('aria-pressed',VIEW3D);$('v3d').textContent=VIEW3D?'2D view':'3D view'};window.set3D=b=>{VIEW3D=b;$('c3').hidden=!b;$('vw').classList.toggle('d3',b)};
 window.setOp=(g,d,circ)=>{$('vg').value=g*100;$('vd').value=d*100;$('circ').checked=!!circ;opUpdate()};
 requestAnimationFrame(frame);
