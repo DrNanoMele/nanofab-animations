@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devices at work</title>
+<meta name="claude:search" content="Devices at work: interactive MOSFET (channel, pinch-off, breakdown), CMOS logic gates (NOT, NAND, NOR, OR) with switch equivalent circuit, RF transistor (coplanar GSG access, gate fingers, fT, fmax, S-parameters), blue LED and laser diode band diagrams with electrons and holes in the heterostructure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15121a);--ink:light-dark(#1b1b1f,#ece9f1);--mute:light-dark(#595959,#a9a3b3);
+--pur:light-dark(#3f2a56,#c7b3e6);--org:#ff6140;--rule:light-dark(#d9d9d9,#3a3442);--key:light-dark(#fff2cc,#3a3320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Carlito,Calibri,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+header{background:#3f2a56;color:#fff;padding:16px max(4vw,16px) 14px}
+header h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.05;font-variant:small-caps}
+header p{margin:6px 0 0;color:#e6dcf2;max-width:85ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;padding:20px max(4vw,16px);max-width:1360px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}
+#wafer{max-width:460px;margin:auto}
+h2{color:var(--pur);font-size:21px;margin:14px 0 6px;font-variant:small-caps}
+.big{font-size:40px;font-weight:700;color:var(--pur);line-height:1.1}
+#name{font-size:20px;color:var(--org);font-weight:700}
+.ctl{display:grid;grid-template-columns:9em minmax(0,1fr) 5.5em;align-items:center;gap:6px 10px;margin:6px 0}
+.ctl label{font-weight:700}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;accent-color:#ff6140}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+button{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border:1.5px solid var(--pur);background:var(--bg);color:var(--pur);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:#3f2a56;color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+#strip{cursor:pointer;touch-action:none}
+.k{border:1.5px solid #c00000;background:var(--key);padding:10px 14px;margin:14px 0}
+.note{color:var(--mute);font-size:15px}
+.f{font-family:"Cambria Math","Times New Roman",serif;font-style:italic;white-space:nowrap}
+.foot{padding:0 max(4vw,16px) 28px;max-width:1360px;margin:auto}
+.foot .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px}
+svg text{font-family:Carlito,Calibri,Arial,sans-serif}
+header{position:relative}header .logo{position:absolute;right:max(4vw,16px);top:18px;height:40px;width:auto}header h1,header p{padding-right:190px}@media(max-width:600px){header .logo{position:static;display:block;height:30px;margin-bottom:8px}header h1,header p{padding-right:0}}
+.byline{text-align:center;color:var(--mute);font-size:13px;margin:0;padding:10px 16px 18px}
+
+/* header aligned with content column */
+header{padding-left:max(max(4vw,16px),calc((100% - 1360px)/2 + max(4vw,16px)));padding-right:max(max(4vw,16px),calc((100% - 1360px)/2 + max(4vw,16px)))}@media(min-width:721px){header .logo{right:max(max(4vw,16px),calc((100% - 1360px)/2 + max(4vw,16px)))}}
+
+[hidden]{display:none!important}
+main{grid-template-columns:minmax(0,1fr);max-width:1080px}
+header{padding-left:max(max(4vw,16px),calc((100% - 1080px)/2 + max(4vw,16px)));padding-right:max(max(4vw,16px),calc((100% - 1080px)/2 + max(4vw,16px)))}
+@media(min-width:721px){header .logo{right:max(max(4vw,16px),calc((100% - 1080px)/2 + max(4vw,16px)))}}
+.stage{border:1px solid var(--rule);background:#fff}
+#num{display:inline-block;background:#ff6140;color:#fff;font-weight:700;padding:0 10px;margin-right:8px;font-size:22px}
+#title{font-size:26px;font-weight:700;color:var(--pur)}
+#btag{display:inline-block;font-weight:700;font-size:15px;padding:2px 10px;border-radius:3px;margin-left:10px;vertical-align:4px}
+#short{color:var(--mute);margin:4px 0 8px}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots button{min-width:36px;padding:4px 0;font-size:15px}
+.dots button.done{background:light-dark(#ece6f3,#2b2335)}
+#why{font-size:18px;min-height:3.2em}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px;border:1px solid #0003}
+.zone{position:relative;height:6px;margin:-8px 9px 14px;border-radius:3px}.zone b{position:absolute;top:8px;font-size:12px;font-weight:400;color:var(--mute);white-space:nowrap}
+.tabs{display:flex;gap:6px;margin:10px 0 6px}.tabs button[aria-pressed=true],#gsel button[aria-pressed=true]{background:var(--pur,#3f2a56);color:#fff}
+#gsel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}.gwrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:start}
+#tt{border-collapse:collapse;font-size:16px;width:100%}#tt td,#tt th{border:1px solid var(--rule);padding:4px 8px;text-align:center}#tt tr.cur td{background:#fff3c4;font-weight:700}
+#gwhy{font-size:17px}@media(max-width:720px){.gwrap{grid-template-columns:1fr}}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:4px 18px;margin:8px 0}.kt{border-collapse:collapse;font-size:15px;width:100%}.kt td{border-bottom:1px solid var(--rule);padding:3px 4px}#rmsg{font-size:17px}#rM{min-width:260px}
+.bar{height:4px;background:var(--rule);margin-top:-1px}.bar i{display:block;height:100%;background:#ff6140;width:0}
+</style>
+</head>
+<body>
+<header>
+<img class="logo" alt="JUNIA" src="data:image/png;base64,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">
+<h1>Devices at work</h1>
+<p>Finished devices in operation: a MOSFET (channel, pinch-off, failure), CMOS logic gates, an RF transistor, and an LED and a laser diode with their electrons and holes in the heterostructure.</p>
+</header>
+<main>
+<div class="tabs" role="group" aria-label="View"><button id="tab1" aria-pressed="true">Single transistor</button><button id="tab2" aria-pressed="false">Logic gates (CMOS)</button><button id="tab3" aria-pressed="false">RF transistor</button><button id="tab4" aria-pressed="false">LED &amp; laser diode</button></div>
+<section id="sec2" hidden>
+<p>Assemble MOSFETs into logic gates. CMOS gates need a second kind of transistor, the <b>PMOS</b>: the mirror of the NMOS of the first tab, with p⁺ source/drain in an n-well. It conducts with holes and is ON when its gate is <b>low</b>. Click the inputs A and B.</p>
+<div id="gsel" role="group" aria-label="Gate"><button data-g="NOT" aria-pressed="false">NOT</button><button data-g="NAND" aria-pressed="true">NAND</button><button data-g="NOR" aria-pressed="false">NOR</button><button data-g="OR" aria-pressed="false">OR (NOR + NOT)</button>
+<label style="margin-left:12px"><input type="checkbox" id="geq"> Show the equivalent circuit (switches, R<sub>on</sub>, C<sub>L</sub>)</label></div>
+<div class="gwrap"><svg id="gv" class="stage" viewBox="0 0 900 470" role="img" aria-label="Transistor-level schematic of the selected CMOS gate"></svg><div><table id="tt" aria-label="Truth table"></table><p class="note">The current input row is highlighted.</p></div></div>
+<p id="gwhy"></p>
+<p class="note">Equivalent circuit: an ON transistor is a resistor R<sub>on</sub> (≈ 1–10 kΩ for a minimum-size device, typical), an OFF one an open switch. The output drives a load capacitance C<sub>L</sub> (a few fF). The switching time is ≈ R<sub>on</sub>C<sub>L</sub>, a few ps: the animation is slowed down about 10<sup>11</sup> times. V<sub>DD</sub> = 1 V is a typical modern supply.</p>
+</section>
+<section id="sec3" hidden>
+<p>The same transistor used as an RF amplifier. The signal reaches it through <b>coplanar ground-signal-ground (G-S-G) accesses</b> where the RF probes land. The gate is split into parallel <b>fingers</b>. Two figures of merit: f<sub>T</sub>, where the current gain |h<sub>21</sub>| falls to 1, and f<sub>max</sub>, where the power gain U falls to 1.</p>
+<svg id="rv" class="stage" viewBox="0 0 900 330" role="img" aria-label="Top view of the RF transistor with coplanar access pads and gate fingers"></svg>
+<div class="rgrid">
+<div class="ctl"><label for="rL">Gate length L</label><input id="rL" type="range" min="20" max="250" value="40"><output id="rLv"></output></div>
+<div class="ctl"><label for="rN">Number of gate fingers</label><input id="rN" type="range" min="1" max="16" value="8"><output id="rNv"></output></div>
+<div class="ctl"><label for="rV">Bias: V<sub>GS</sub> − V<sub>T</sub></label><input id="rV" type="range" min="0" max="60" value="30"><output id="rVv"></output></div>
+<div class="ctl"><label for="rC">Gate–drain overlap C<sub>GD</sub> (spacer, LDD)</label><input id="rC" type="range" min="10" max="60" value="30"><output id="rCv"></output></div>
+<div class="ctl"><label for="rM">Gate material</label><select id="rM"><option value="poly">poly-Si, no silicide (≈ 100 Ω/□)</option><option value="sil" selected>silicided poly-Si (≈ 8 Ω/□)</option><option value="metal">metal gate (≈ 2 Ω/□)</option></select></div>
+</div>
+<div class="gwrap"><svg id="rp" class="stage" viewBox="0 0 620 290" aria-label="Current gain and unilateral power gain versus frequency"></svg><table id="rk" class="kt"></table></div>
+<p id="rmsg"></p>
+<h3 style="margin:14px 0 4px">The transistor as a two-port: S-parameters</h3>
+<div class="ctl"><label for="rF">Signal frequency</label><input id="rF" type="range" min="0" max="400" value="200"><output id="rFv"></output></div>
+<svg id="rq" class="stage" viewBox="0 0 900 250" role="img" aria-label="Two-port with incident, reflected and transmitted waves"></svg>
+<div><svg id="rs" class="stage" viewBox="0 0 620 290" aria-label="S-parameters versus frequency"></svg></div>
+<p class="note">A wave a<sub>1</sub> is sent into port 1 (gate) from a 50 Ω source, port 2 (drain) ends on a 50 Ω load (a<sub>2</sub> = 0). Part of it bounces back: b<sub>1</sub> = S<sub>11</sub>a<sub>1</sub>. Part comes out amplified at the drain: b<sub>2</sub> = S<sub>21</sub>a<sub>1</sub>. S<sub>12</sub> is the reverse leakage through C<sub>GD</sub>, S<sub>22</sub> the reflection seen from the output. Only magnitudes are shown, no Smith chart.</p>
+<p class="note">Formulas: f<sub>T</sub> ≈ g<sub>m</sub> / [2π(C<sub>GS</sub> + C<sub>GD</sub>)] and f<sub>max</sub> ≈ f<sub>T</sub> / [2√(g<sub>ds</sub>(R<sub>G</sub> + R<sub>S</sub>) + 2πf<sub>T</sub>R<sub>G</sub>C<sub>GD</sub>)]. The curves come from a small-signal model (C<sub>GS</sub>, C<sub>GD</sub>, g<sub>m</sub>, g<sub>ds</sub>, R<sub>G</sub>, R<sub>S</sub>, R<sub>D</sub>), so f<sub>T</sub> and f<sub>max</sub> read on the curves differ slightly from the formulas. R<sub>G</sub> ≈ R<sub>□</sub>W<sub>f</sub>/(3NL) for fingers fed from one end. Illustrative values for a 40–65 nm class bulk NMOS (EOT ≈ 1.2 nm, W = 20 µm): orders of magnitude only. Noise is left out.</p>
+</section>
+<section id="secOpto" hidden>
+<style>
+#secOpto .ldtop{display:flex;flex-wrap:wrap;gap:8px 28px;margin:8px 0}
+#secOpto .ldtop div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#secOpto .ldtop button[aria-pressed=true]{background:#3f2a56;color:#fff}
+#secOpto h3{margin:16px 0 4px;color:var(--pur)}
+#secOpto .ldch{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:8px 0}
+#secOpto .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:4px 24px;margin:8px 0}
+#ldlay{min-height:3.1em;margin:6px 0}
+#ldreg{font-size:18px;min-height:3.1em;margin:8px 0}
+#ldnum{display:flex;flex-wrap:wrap;gap:2px 22px;margin:4px 0;font-variant-numeric:tabular-nums}
+#ldnum span{white-space:nowrap}
+#ldsw{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1px solid #0004}
+#lddev [data-l]{cursor:pointer}
+</style>
+<p>Not every device wants a channel. Here electrons and holes are pushed towards each other, into a thin layer of smaller band gap, where they recombine and give light. The colour, the efficiency and the threshold are all set during <b>epitaxy</b>, by the composition and the thickness of a few layers.</p>
+<div class="ldtop">
+<div role="group" aria-label="Device"><button id="ldbL" aria-pressed="true">Blue LED (InGaN/GaN)</button><button id="ldbD" aria-pressed="false">Laser diode (GaAs/AlGaAs)</button></div>
+<div role="group" aria-label="Active region"><button id="ldbQ" aria-pressed="true">With quantum wells</button><button id="ldbH" aria-pressed="false">Plain p–n junction</button></div>
+<div><button id="ldpause" aria-pressed="false">Pause</button></div>
+</div>
+<h3 id="ldt1">The device</h3>
+<svg id="lddev" class="stage" viewBox="0 0 900 320" role="img" aria-label="Cross-section of the device with electrons, holes and photons"></svg>
+<p id="ldlay" class="note" aria-live="polite"></p>
+<h3>The band diagram: electrons and holes in the heterostructure</h3>
+<svg id="ldband" class="stage" viewBox="0 0 900 430" role="img" aria-label="Band diagram with moving electrons and holes"></svg>
+<div class="ctl"><label for="ldV">Voltage V</label><input id="ldV" type="range" min="0" max="400" value="280"><output id="ldVv"></output></div>
+<p id="ldreg"></p>
+<div id="ldnum"></div>
+<div class="row"><button id="ldreset" hidden>↺ Reset the device</button></div>
+<h3 data-for="any">What the epitaxy and the process decide</h3>
+<div class="rgrid">
+<div class="ctl" data-for="well"><label for="ldW">Well thickness</label><input id="ldW" type="range" min="20" max="50" value="30"><output id="ldWv"></output></div>
+<div class="ctl" data-for="Lwell"><label for="ldX">Indium in the wells</label><input id="ldX" type="range" min="8" max="32" value="18"><output id="ldXv"></output></div>
+<div class="ctl" data-for="D"><label for="ldR">Mirror reflectivity R</label><input id="ldR" type="range" min="5" max="95" value="32"><output id="ldRv"></output></div>
+<div class="ctl" data-for="D"><label for="ldL">Cavity length</label><input id="ldL" type="range" min="200" max="1000" step="10" value="500"><output id="ldLv"></output></div>
+<div class="ctl" data-for="D"><label for="ldT">Heat-sink temperature</label><input id="ldT" type="range" min="20" max="90" value="25"><output id="ldTv"></output></div>
+<div data-for="Lwell"><label><input type="checkbox" id="ldE" checked> Electron-blocking layer (p-AlGaN)</label></div>
+</div>
+<div class="ldch"><svg id="ldli" class="stage" viewBox="0 0 430 270" role="img" aria-label="Optical power versus current"></svg><svg id="ldsp" class="stage" viewBox="0 0 430 270" role="img" aria-label="Emission spectrum"></svg></div>
+<div class="k" id="ldkey"></div>
+<p class="note" id="ldnote"></p>
+</section>
+<section id="sec1">
+<div hidden><span id="num">1</span><span id="title"></span><span id="btag"></span></div>
+<p id="short"></p>
+<div class="stage"><svg id="v" viewBox="0 0 900 430" role="img" aria-label="Animated cross-section of the wafer"></svg><div class="bar" hidden><i id="prog"></i></div></div>
+<div class="nav" hidden><button id="prev">← Previous</button><button id="play">▶ Play this step</button><button id="next">Next →</button><button id="all">▶▶ Play all</button></div>
+<div class="dots" id="dots" role="group" aria-label="Steps" hidden></div>
+<div id="opCtl" hidden>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:8px 0"><svg id="ivd" viewBox="0 0 430 270" class="stage" aria-label="Output characteristic"></svg><svg id="ivg" viewBox="0 0 430 270" class="stage" aria-label="Transfer characteristic"></svg></div>
+<div class="ctl"><label for="vg">Gate voltage V<sub>G</sub></label><input id="vg" type="range" min="0" max="500" value="0"><output id="vgV"></output><span></span></div>
+<div class="ctl"><label for="vd">Drain voltage V<sub>DS</sub></label><input id="vd" type="range" min="0" max="500" value="50"><output id="vdV"></output><span></span></div>
+<p><b id="reg"></b> <button id="reset" hidden>↺ Reset the device</button><br><span id="idv" class="note"></span></p>
+</div>
+<p id="why"></p>
+<div class="legend" id="legend"></div>
+<p class="note">Simplified NMOS (gate first). Not to scale: the gate oxide (a few nm) and the poly-Si (≈ 100 nm) are drawn much thicker than they are. Typical values only; advanced nodes use high-k/metal gates and a replacement-gate flow. The full fabrication flow is in “MOSFET nanofabrication steps”.</p>
+</section>
+</main>
+<p class="byline">Micro &amp; nanofabrication · D. Mele</p>
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);if(p)p.appendChild(e);return e};
+const C={si:'#bfcdd6',fox:'#fbeaa8',ox:'#e9c23f',poly:'#c9a0dc',res:'#f2a6a0',resx:'#d9534f',np:'#9fc3e8',nit:'#d7dde2',met:'#c9a227',sil:'#5b4a2e',cr:'#4a4a4a',qz:'#cfe7f3',uv:'#7b3fe4',ion:'#2a7fd4',as:'#2fad66',hot:'#e06c3c',pur:'#3f2a56'};
+const BC={1:'#FFB9B5',2:'#00919B',3:'#61CAD0','2–3':'#61CAD0'};
+// ---------- geometry ----------
+const Y0=250,XL=40,XR=860,T1=150,T2=750,GX0=410,GX1=490;// wafer, STI inner edges, gate
+// ---------- process parameters (0 → 1 unless stated) ----------
+const P0={stiD:0,stiF:0,ox:0,poly:0,res:0,resR:0,exp:0,dev:0,etch:0,strip:0,np:0,spc:0,deep:0,ild:0,cont:0,met:0};
+// steps: title, short, block, why, tracks [param,to,t0,t1], fx (effect name)
+const STEPS=[
+ ['Bare p-type Si wafer','clean (100) wafer after the RCA clean',1,'Everything starts from a clean, lightly p-doped (100) silicon wafer (block 1: substrates and cleaning).',[],'none'],
+ ['Isolation (STI)','etch shallow trenches, fill them with oxide',"2–3",'Shallow trenches are etched around each transistor, then filled with oxide and polished flat (CMP). They isolate neighbouring transistors. Etch and CMP: block 3; the oxide fill is a deposition (this block).',[['stiD',1,0,.45],['stiF',1,.5,1]],'sti'],
+ ['Grow the gate oxide','thermal oxidation at 800–1000 °C',2,'Oxygen diffuses through the oxide and reacts at the Si/SiO₂ interface: the oxide grows INTO the silicon. 44 % of its thickness lies below the original surface (x_Si ≈ 0.44 x_ox). Deal-Grove gives the thickness vs time.',[['ox',1,.05,.95]],'oxid'],
+ ['Deposit poly-Si','LPCVD ≈ 620 °C, conformal',2,'SiH₄ decomposes on the hot wafer and covers it with poly-Si. The furnace is hot, so this must come before any metal (thermal budget).',[['poly',1,.05,.95]],'depo'],
+ ['Spin coat the resist','HMDS, then a few drops of resist, spun at ≈ 3000 rpm',2,'A puddle of resist is dispensed, then the wafer spins: the resist spreads and thins to ≈ 1 µm. The faster it spins, the thinner the film.',[['resR',1,.1,.75],['res',1,.1,.75]],'spin'],
+ ['Soft bake','hotplate ≈ 100 °C, 1 min',2,'The bake drives out the solvent. Without it the resist stays soft, sticks to the mask and develops unevenly.',[],'bake'],
+ ['Align and expose','UV light through the mask',2,'The mask is aligned to the previous level (overlay). UV light passes through the openings in the chrome: in a positive resist, the exposed areas become soluble. Chrome protects the gate area.',[['exp',1,.35,.9]],'uv'],
+ ['Develop','alkaline developer (TMAH)',2,'The developer dissolves the exposed resist. A resist line is left over the future gate: a copy of the chrome pattern. Inspect under the microscope before etching.',[['dev',1,.15,.9]],'devl'],
+ ['Etch the poly-Si','anisotropic plasma etch (Cl₂/HBr)',3,'Ions accelerated towards the wafer remove the unprotected poly-Si with vertical walls. The etch stops on the thin gate oxide thanks to its selectivity (block 3).',[['etch',1,.1,.9]],'etch'],
+ ['Strip the resist','O₂ plasma or solvent',2,'The resist has done its job: it is removed. The poly-Si gate is in place.',[['strip',1,.1,.85]],'strip'],
+ ['Implant source and drain','As⁺ ions, ≈ 10–50 keV',3,'Arsenic ions are shot into the wafer on both sides of the gate. The gate itself blocks them: source and drain are automatically aligned to it (self-aligned). Block 3: implantation.',[['np',1,.15,.9]],'imp'],
+ ['Spacers and anneal','nitride spacers, deeper implant, rapid anneal',3,'Nitride spacers are deposited and etched back on the gate sides; a deeper implant follows, then a rapid anneal (≈ 1000 °C, seconds) activates the dopants and repairs the crystal.',[['spc',1,.05,.45],['deep',1,.5,.95]],'anneal'],
+ ['Contacts and metal','silicide, dielectric, W plugs, first metal',3,'A silicide lowers the contact resistance; a dielectric covers everything; contact holes are filled with tungsten, then metal lines connect source, gate and drain (block 3). Packaging: block 5.',[['ild',1,.0,.35],['cont',1,.4,.7],['met',1,.72,.97]],'metal'],
+];
+const REC={"0": ["p-type (100), 1–10 Ω·cm", "Ø 200–300 mm, ≈ 750 µm thick"], "1": ["etch: Cl₂/HBr plasma, ≈ 300 nm deep", "fill: HDP-CVD SiO₂, then CMP"], "2": ["dry O₂, 900–1000 °C", "a few nm in ≈ 10–30 min", "x_Si = 0.44 x_ox"], "3": ["LPCVD SiH₄, ≈ 620 °C, ≈ 0.3 Torr", "≈ 100 nm at ≈ 5–10 nm/min"], "4": ["HMDS vapour prime", "positive resist, 3000 rpm, 30 s", "thickness ≈ 1 µm"], "5": ["hotplate 90–110 °C, 60 s"], "6": ["i-line 365 nm stepper (4×)", "dose ≈ 100–200 mJ/cm²", "aligned to the STI level"], "7": ["TMAH 2.38 %, ≈ 60 s", "DI-water rinse, spin dry"], "8": ["Cl₂/HBr/O₂ plasma (ICP-RIE)", "selectivity poly:SiO₂ > 100:1", "optical end-point"], "9": ["O₂ plasma ash", "+ wet clean (SPM)"], "10": ["As⁺, ≈ 10–50 keV", "dose ≈ 10¹⁵ cm⁻²", "R_p ≈ 10–35 nm (typical)"], "11": ["Si₃N₄ deposition + etch-back", "deep As⁺ implant", "RTA ≈ 1050 °C, a few s"], "12": ["NiSi silicide", "SiO₂ dielectric + CMP, CVD W plugs", "Al or Cu metal 1"]};
+const OP=['The transistor at work','the finished NMOS: play with the voltages, and push it too far',0,'Raise V_G: the gate field pushes holes away and leaves a depletion region of fixed negative ions. Above the threshold V_T ≈ 0.7 V an inversion layer of electrons links source and drain. Raise V_DS: electrons flow from source to drain; when V_DS > V_G − V_T the channel pinches off near the drain and the current saturates. Push it beyond its rating: too much V_G breaks the thin gate oxide (≈ 10 MV/cm); too much V_DS triggers avalanche at the drain and self-heating (P = I_D·V_DS) until burn-out. Typical orders of magnitude, simplified model.'];
+const N=STEPS.length;
+// state at the start of each step
+const START=[];{let s={...P0};for(let i=0;i<N;i++){START.push({...s});STEPS[i][4].forEach(([k,to])=>s[k]=to)}START.push({...s})}
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+function stateAt(i,t){const s={...START[i]};STEPS[i][4].forEach(([k,to,a,b])=>{s[k]=START[i][k]+(to-START[i][k])*ease((t-a)/(b-a))});return s}
+// ---------- drawing ----------
+const v=$('v');
+function rnd(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return(x-1)/2147483646}}
+function draw(i,t){const s=stateAt(i,t),fx=STEPS[i][5];v.replaceChildren();const g=el('g',{},v);
+  const OXT=14,PT=34,RT=40;// drawn thicknesses (px)
+  const ox=s.ox*OXT,siTop=Y0+0.44*ox,oxTop=Y0-0.56*ox;// oxide grows into the Si
+  const sd=s.stiD*70;
+  // --- silicon with trenches
+  let d=`M${XL} ${Y0+(sd>0?sd:0)} `;
+  d=`M${XL} 430 V${Y0+sd} H${T1} V${siTop} H${T2} V${Y0+sd} H${XR} V430 Z`;
+  el('path',{d,fill:C.si},g);
+  // --- STI fill (from trench bottom up)
+  if(s.stiF>0){const fh=70*s.stiF;el('rect',{x:XL,y:Y0+70-fh,width:T1-XL,height:fh,fill:C.fox},g);el('rect',{x:T2,y:Y0+70-fh,width:XR-T2,height:fh,fill:C.fox},g)}
+  // --- n+ source/drain
+  if(s.np>0){const dsh=22*s.np,ddp=22*s.np+26*s.deep,sw=16*s.spc;
+    el('path',{d:`M${T1} ${siTop} V${siTop+ddp} H${GX0-sw} V${siTop+dsh} H${GX0} V${siTop} Z`,fill:C.np},g);
+    el('path',{d:`M${T2} ${siTop} V${siTop+ddp} H${GX1+sw} V${siTop+dsh} H${GX1} V${siTop} Z`,fill:C.np},g)}
+  // --- gate oxide
+  if(ox>0.2){const w=16*s.spc,ho=ox*(1-s.spc);el('rect',{x:GX0-w,y:oxTop,width:GX1-GX0+2*w,height:ox,fill:C.ox},g);if(ho>0.2){el('rect',{x:T1,y:siTop-ho,width:GX0-w-T1,height:ho,fill:C.ox},g);el('rect',{x:GX1+w,y:siTop-ho,width:T2-GX1-w,height:ho,fill:C.ox},g)}if(s.stiF>0){el('rect',{x:XL,y:oxTop,width:T1-XL,height:Y0-oxTop,fill:C.fox},g);el('rect',{x:T2,y:oxTop,width:XR-T2,height:Y0-oxTop,fill:C.fox},g)}}
+  if(i===2){el('line',{x1:T1,y1:Y0,x2:T2,y2:Y0,stroke:C.pur,'stroke-width':1.3,'stroke-dasharray':'6 4'},g);lab(g,T2-6,Y0-6,'original Si surface','end',C.pur)}
+  const base=ox>0.2?oxTop:Y0;// top of the stack below poly
+  // --- poly (full, then etched outside the gate)
+  const pt=s.poly*PT,pOut=pt*(1-s.etch),pTop=base-pt;
+  if(pt>0.2){el('rect',{x:GX0,y:pTop,width:GX1-GX0,height:pt,fill:C.poly},g);
+    if(pOut>0.2){el('rect',{x:XL,y:base-pOut,width:GX0-XL,height:pOut,fill:C.poly},g);el('rect',{x:GX1,y:base-pOut,width:XR-GX1,height:pOut,fill:C.poly},g)}}
+  // poly sits on STI too: outside active area the base is the STI top (Y0)
+  // --- resist
+  const rt=s.res*RT;
+  if(rt>0.2){const out=(1-s.dev),col=mix(C.res,C.resx,s.exp),half=(XR-XL)/2*s.resR,cx=(XL+XR)/2;
+    // spin: thick puddle in the centre that spreads and thins
+    if(s.resR<1){const hc=RT*(1+2.2*(1-s.resR));el('path',{d:`M${cx-half} ${pTop} Q${cx} ${pTop-hc*2} ${cx+half} ${pTop} Z`,fill:C.res},g)}
+    else{const rg=Math.max(0,rt*(1-s.strip));if(rg>0.2)el('rect',{x:GX0,y:pTop-rg,width:GX1-GX0,height:rg,fill:C.res},g);
+      if(out>0.01){const ro=rt*out;el('rect',{x:XL,y:pTop-ro,width:GX0-XL,height:ro,fill:col},g);el('rect',{x:GX1,y:pTop-ro,width:XR-GX1,height:ro,fill:col},g)}}}
+  // --- ILD, silicide, plugs, metal
+  if(s.ild>0){const top=pTop-60*s.ild;
+    const yS=siTop-ox*(1-s.spc);el('path',{d:`M${XL} ${top} H${XR} V${Y0} H${T2} V${yS} H${GX1} V${pTop} H${GX0} V${yS} H${T1} V${Y0} H${XL} Z`,fill:C.fox,opacity:0.75},g);
+    if(s.cont>0){el('rect',{x:T1,y:siTop-3,width:GX0-16-T1,height:3,fill:C.sil},g);el('rect',{x:GX1+16,y:siTop-3,width:T2-GX1-16,height:3,fill:C.sil},g);el('rect',{x:GX0,y:pTop-3,width:GX1-GX0,height:3,fill:C.sil},g)}
+    const plugs=[[280,siTop-3],[450,pTop-3],[620,siTop-3]];
+    plugs.forEach(([x,bot])=>{if(s.cont>0){const full=bot-top,h=full*s.cont;el('rect',{x:x-14,y:bot-h,width:28,height:h,fill:C.met},g)}});
+    if(s.met>0)plugs.forEach(([x],k)=>{el('rect',{x:x-50*s.met,y:top-16,width:100*s.met,height:16,fill:C.met},g);if(s.met>0.9)lab(g,x,top-24,['Source','Gate','Drain'][k],'middle',C.pur,16,true)});}
+  // --- spacers
+  if(s.spc>0){const w=16*s.spc;[[GX0,-1],[GX1,1]].forEach(([x,sg])=>el('path',{d:`M${x} ${base} H${x+sg*w} Q${x+sg*w} ${pTop+4} ${x} ${pTop} Z`,fill:C.nit,stroke:'#99a','stroke-width':0.8},g))}
+  // --- effects
+  fxDraw(g,fx,t,s,{oxTop,base,pTop,rt,siTop});
+  // recipe card (typical values)
+  if(i<N&&REC[i]){const L=REC[i],w=290,h=24+L.length*21,x0=XR-w-8,y0=430-h-8;el('rect',{x:x0,y:y0,width:w,height:h,fill:'#fff',stroke:'#ff6140','stroke-width':1.5,opacity:0.95},g);
+    lab(g,x0+10,y0+17,'Typical recipe','start','#ff6140',13,true);L.forEach((t,k)=>lab(g,x0+10,y0+38+k*21,t,'start','#1b1b1f',15))}
+  // body label
+  lab(g,XL+8,420,'p-type Si','start','#3f2a56',15);
+  if(s.stiF>0.6)lab(g,(XL+T1)/2,Y0+44,'STI','middle','#8a7a3a',14,true);
+}
+function mix(a,b,t){const h=x=>[1,3,5].map(k=>parseInt(x.substr(k,2),16));const A=h(a),B=h(b);return'#'+A.map((v,k)=>Math.round(v+(B[k]-v)*t).toString(16).padStart(2,'0')).join('')}
+function lab(p,x,y,t,anchor='start',fill='#595959',size=14,bold=false){const e=el('text',{x,y,'font-size':size,fill,'text-anchor':anchor,'font-weight':bold?700:400},p);e.textContent=t;return e}
+function arrowDown(p,x,y1,y2,c,w=2){el('line',{x1:x,y1,x2:x,y2:y2-6,stroke:c,'stroke-width':w},p);el('path',{d:`M${x-4} ${y2-8} L${x+4} ${y2-8} L${x} ${y2} Z`,fill:c},p)}
+function fxDraw(g,fx,t,s,y){const r=rnd(11);
+  if(fx==='sti'){if(t<0.45)for(let k=0;k<10;k++){const x=k<5?XL+10+k*22:T2+10+(k-5)*22,ph=(t*3+k*0.13)%1;el('circle',{cx:x,cy:Y0-80+ph*(80+70*s.stiD),r:3,fill:C.ion},g)}
+    else if(t<1)for(let k=0;k<12;k++){const x=k<6?XL+8+k*19:T2+8+(k-6)*19,ph=(t*4+k*0.17)%1;el('circle',{cx:x,cy:Y0-90+ph*90,r:3,fill:'#c9b36a'},g)}
+    lab(g,450,40,t<0.45?'1. plasma etch of the trenches':'2. oxide fill (CVD), then CMP polish','middle',C.pur,17,true)}
+  if(fx==='oxid'&&t<1){for(let k=0;k<16;k++){const x=T1+20+k*37,ph=(t*2.2+r())%1,yy=40+ph*(y.oxTop-40);el('text',{x,y:yy,'font-size':13,fill:'#c00000','text-anchor':'middle'},g).textContent='O₂'}
+    lab(g,450,30,'furnace ≈ 1000 °C: O₂ (dry) or H₂O (wet)','middle',C.hot,17,true)}
+  if((fx==='depo'||fx==='metal'&&t<0.35)&&t<1){for(let k=0;k<24;k++){const x=XL+15+k*34,ph=(t*2.5+r())%1;el('circle',{cx:x,cy:30+ph*(y.pTop-30),r:3,fill:fx==='depo'?'#8e5fb0':'#c9b36a'},g)}
+    lab(g,450,24,fx==='depo'?'SiH₄ → Si (poly) + 2 H₂ on the hot surface':'dielectric deposition (CVD)','middle',C.pur,17,true)}
+  if(fx==='spin'){const a=t*40;const cx=450;
+    el('path',{d:`M${cx-150} 70 A150 26 0 1 0 ${cx+150} 70`,fill:'none',stroke:'#595959','stroke-width':2.5,transform:`rotate(${Math.sin(a)*2} ${cx} 70)`},g);
+    el('path',{d:`M${cx+146} 62 L${cx+160} 70 L${cx+144} 78 Z`,fill:'#595959'},g);
+    if(t<0.25){const dy=40+t/0.25*(y.pTop-60);el('circle',{cx,cy:dy,r:9,fill:C.res},g);el('rect',{x:cx-5,y:0,width:10,height:30,fill:'#999'},g)}
+    lab(g,450,130,t<0.25?'resist is dispensed':'spinning ≈ 3000 rpm: the resist spreads and thins','middle',C.pur,17,true)}
+  if(fx==='bake'||fx==='anneal'&&t>0.5){if(fx==='bake')el('rect',{x:XL,y:418,width:XR-XL,height:12,fill:C.hot},g);
+    const top=fx==='bake'?y.pTop-y.rt:y.pTop;for(let k=0;k<7;k++){const x=XL+60+k*120,ph=(t*3+k*0.21)%1;el('path',{d:`M${x} ${top-8-ph*60} q 7 -10 0 -20 q -7 -10 0 -20`,fill:'none',stroke:C.hot,'stroke-width':2,opacity:1-ph},g)}
+    lab(g,450,40,fx==='bake'?'hotplate ≈ 100 °C: the solvent evaporates':'rapid anneal ≈ 1000 °C: dopants activated','middle',C.hot,17,true)}
+  if(fx==='anneal'&&t<=0.5){for(let k=0;k<20;k++){const x=XL+20+k*42,ph=(t*3+r())%1;el('circle',{cx:x,cy:30+ph*(y.pTop-30),r:3,fill:'#99a'},g)}lab(g,450,24,'nitride deposition, then etch-back: spacers','middle',C.pur,17,true)}
+  if(fx==='uv'){const my=y.pTop-y.rt-70,drop=Math.min(1,t/0.3);const mY=20+(my-20)*drop;
+    el('rect',{x:XL,y:mY-14,width:XR-XL,height:14,fill:C.qz,stroke:'#7aa'},g);el('rect',{x:GX0,y:mY,width:GX1-GX0,height:6,fill:C.cr},g);
+    lab(g,XR,mY-20,'mask: chrome on quartz','end','#4a4a4a',14);
+    if(t>0.3)for(let k=0;k<16;k++){const x=XL+25+k*52;arrowDown(g,x,mY-60,mY-18,C.uv);if(x<GX0-6||x>GX1+6){const ph=((t-0.3)*4+k*0.07)%1;arrowDown(g,x,mY+8,mY+8+ph*(y.pTop-y.rt-mY-8)+0.1,C.uv)}}
+    lab(g,450,22,'UV (365 nm) through the mask','middle',C.uv,17,true)}
+  if(fx==='devl'&&t<1){el('rect',{x:XL,y:y.pTop-y.rt-28,width:XR-XL,height:28,fill:'#7fb8e8',opacity:0.35*Math.sin(Math.PI*Math.min(1,t*1.1))},g);lab(g,450,40,'developer: the exposed resist dissolves','middle',C.ion,17,true)}
+  if(fx==='etch'&&t<1){for(let k=0;k<22;k++){const x=XL+20+k*38,ph=(t*4+r())%1,stop=(x>GX0-4&&x<GX1+4)?y.pTop-y.rt:y.base-(y.pTop<y.base?0:0);const yy=40+ph*(stop-40);el('circle',{cx:x,cy:yy,r:2.6,fill:C.ion},g)}
+    el('rect',{x:XL,y:0,width:XR-XL,height:30,fill:'#c9d8ff',opacity:0.6},g);lab(g,450,22,'plasma: ions accelerated towards the wafer','middle',C.ion,17,true)}
+  if(fx==='strip'&&t<1){for(let k=0;k<12;k++){const ph=(t*2+r())%1;el('text',{x:GX0-30+r()*140,y:y.pTop-40-ph*120,'font-size':13,fill:'#888'},g).textContent='CO₂'}lab(g,450,40,'O₂ plasma burns the resist away','middle','#595959',17,true)}
+  if(fx==='imp'&&t<1){for(let k=0;k<26;k++){const x=XL+120+k*24,ph=(t*3+r())%1,inG=x>GX0-2&&x<GX1+2,stop=inG?y.pTop+6:y.siTop+18+6*r();if(x>T2-4)continue;el('circle',{cx:x,cy:30+ph*(stop-30),r:3,fill:C.as},g)}
+    lab(g,450,22,'As⁺ ion beam (the gate blocks it)','middle',C.as,17,true)}
+}
+// ---------- legend ----------
+$('legend').innerHTML=[[C.si,'p-type Si'],[C.fox,'oxide (STI, dielectric)'],[C.ox,'gate oxide'],[C.poly,'poly-Si'],[C.res,'resist'],[C.resx,'exposed resist'],[C.np,'n⁺ source/drain'],[C.nit,'nitride spacer'],[C.met,'tungsten / metal']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+// ---------- player ----------
+let cur=0,tt=1,anim=0,auto=false;const DUR=4200;
+const dots=$('dots');for(let i=0;i<=N;i++){const b=document.createElement('button');b.textContent=i<N?i+1:'Final device ★';if(i===N)b.style.padding='4px 10px';b.title=i<N?STEPS[i][0]:OP[0];b.onclick=()=>{auto=false;go(i,false)};dots.appendChild(b)}
+function header(i){const st=i<N?STEPS[i]:OP;$('num').textContent=i<N?i+1:'★';$('title').textContent=st[0];$('short').textContent=st[1];$('why').textContent=st[3];
+  const bt=$('btag');if(st[2]){bt.textContent=(typeof st[2]==='string'?'Blocks ':'Block ')+st[2];bt.style.background=BC[st[2]];bt.style.color=st[2]===2?'#fff':'#3f2a56'}else{bt.textContent='Teaser';bt.style.background='#ff6140';bt.style.color='#fff'}
+  [...dots.children].forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);b.classList.toggle('done',j<i)});
+  $('prev').disabled=i===0;$('next').disabled=i===N;$('next').textContent=i===N-1?'Final device →':'Next →';$('play').disabled=i===N;
+  const isOp=i===N;$('opCtl').hidden=!isOp;$('legend').style.display=isOp?'none':'flex';if(isOp)OPM.startOp();else OPM.stopOp()}
+function go(i,play=true){cancelAnimationFrame(anim);cur=Math.max(0,Math.min(N,i));header(cur);
+  if(cur===N){$('prog').style.width='100%';drawOp();return}
+  if(!play){tt=1;draw(cur,1);$('prog').style.width='100%';return}
+  const t0=performance.now();const step=now=>{tt=Math.min(1,(now-t0)/DUR);draw(cur,tt);$('prog').style.width=(tt*100)+'%';
+    if(tt<1)anim=requestAnimationFrame(step);else if(auto&&cur<N)setTimeout(()=>{if(auto)go(cur+1)},700)};anim=requestAnimationFrame(step)}
+$('prev').onclick=()=>{auto=false;go(cur-1,false)};$('next').onclick=()=>{auto=false;go(cur+1)};$('play').onclick=()=>{auto=false;go(cur)};
+$('all').onclick=()=>{auto=true;go(0)};
+document.addEventListener('keydown',e=>{return;if(e.key==='ArrowRight'){auto=false;go(cur+1)}if(e.key==='ArrowLeft'){auto=false;go(cur-1,false)}});
+
+// ---------- teaser: transistor at work, drawn on the final cross-section ----------
+const VT=0.7,KN=1;// mA/V² (arbitrary scale)
+const TOX=4,EBD=10,VBD=TOX*EBD/10,VNOM=3,BV=6,RTH=2e4,TMAX=300;// nm, MV/cm, V, V, V, K/W, °C (typical orders of magnitude)
+let raf=0,parts=[],holes=[],last=0,dead=null,deadAt=0;
+const vg=()=>+$('vg').value/100,vd=()=>+$('vd').value/100;
+const idf=(g,d)=>{const ov=g-VT;if(ov<=0)return 0;return d<ov?KN*(ov*d-d*d/2):KN*ov*ov/2};
+const Mf=d=>1/(1-Math.pow(Math.min(d,BV*0.98)/BV,4));// avalanche multiplication at the drain
+const idt=(g,d)=>idf(g,d)*Mf(d);
+const temp=(g,d)=>25+RTH*idt(g,d)*d*1e-3;// °C, P in W
+function opGeom(){const g=vg(),d=vd(),ov=Math.max(0,g-VT),sat=ov>0&&d>=ov;
+  const siTop=Y0+0.44*14,oxTop=Y0-0.56*14;
+  return{g,d,ov,sat,siTop,oxTop,dep:6+46*Math.sqrt(Math.min(g,VT)/VT),ts:ov>0?4+8*Math.min(ov,2.3)/2.3:0,xp:sat?GX1-26*Math.min(1,(d-ov)/1.2):GX1,
+    eox:g/TOX*10,P:idt(g,d)*d,T:temp(g,d),M:Mf(d)}}
+function banner(g,t1,t2){el('rect',{x:250,y:20,width:400,height:58,fill:'#fff',stroke:'#c00000','stroke-width':2},g);lab(g,450,44,t1,'middle','#c00000',19,true);lab(g,450,66,t2,'middle','#595959',13)}
+function drawOp(){draw(N-1,1);const o=opGeom(),g=el('g',{},v);
+  // hide the recipe card, show voltages
+  [...v.querySelectorAll('rect')].filter(r=>r.getAttribute('stroke')==='#ff6140').forEach(r=>r.remove());
+  [...v.querySelectorAll('text')].filter(t=>/Typical recipe/.test(t.textContent)||(REC[N-1]||[]).includes(t.textContent)).forEach(t=>t.remove());
+  [[280,'0 V'],[450,o.g.toFixed(1)+' V'],[620,o.d.toFixed(1)+' V']].forEach(([x,t])=>lab(g,x,104,t,'middle','#c00000',17,true));
+  // failure check (latched until reset)
+  if(!dead){if(o.g>=VBD)dead='ox';else if(o.T>=TMAX)dead='heat';if(dead)deadAt=performance.now()}
+  const age=dead?(performance.now()-deadAt)/1000:0;
+  if(dead==='ox'){// gate shorted to the substrate through the oxide
+    const x=GX0+28,y0=o.oxTop-2,y1=o.siTop+30;
+    el('ellipse',{cx:x,cy:o.oxTop+7,rx:14,ry:9,fill:'#2b1d12',opacity:0.9},g);
+    if(age<1.2||Math.floor(age*6)%5===0)el('path',{d:`M${x-4} ${y0-26} L${x+6} ${y0-8} L${x-5} ${y0+4} L${x+7} ${y0+14} L${x-3} ${y1}`,fill:'none',stroke:'#ffd400','stroke-width':4,'stroke-linejoin':'round'},g);
+    for(let k=0;k<5;k++){const ph=(age*1.5+k/5)%1;el('circle',{cx:x+(k-2)*3,cy:o.oxTop-20+ph*60,r:2.4,fill:'#c00000'},g)}
+    banner(g,'Gate oxide breakdown','E_ox = V_G / t_ox ≥ ~10 MV/cm: the gate is now shorted. Reset the device.');
+  }else if(dead==='heat'){
+    const gr=el('radialGradient',{id:'burn'},g);el('stop',{offset:'0','stop-color':'#1a120c'},gr);el('stop',{offset:'0.6','stop-color':'#3a2414','stop-opacity':0.85},gr);el('stop',{offset:'1','stop-color':'#3a2414','stop-opacity':0},gr);
+    el('ellipse',{cx:GX1+6,cy:o.siTop+14,rx:46,ry:30,fill:'url(#burn)'},g);
+    for(let k=0;k<6;k++){const ph=(age*0.6+k/6)%1;el('circle',{cx:GX1-20+k*9+Math.sin(ph*6+k)*6,cy:o.oxTop-30-ph*90,r:5+ph*10,fill:'#888',opacity:0.45*(1-ph)},g)}
+    banner(g,'Thermal burn-out','P = I_D·V_DS too high: the drain end of the channel overheated. Reset the device.');
+  }else{
+    // depletion (fixed − ions) under the gate and around the drain
+    const band=(x0,sg,w)=>{const a=x0,b=x0+sg*16,c=sg>0?T2:T1,y1=o.siTop+22,y2=o.siTop+48;
+      return `M${a} ${y1} H${b} V${y2} H${c} V${y2+w} H${b-sg*w*0.6} V${y1+w} H${a} Z`};
+    const wS=8,wD=8+14*Math.sqrt(o.d/2);
+    [[GX0,-1,wS],[GX1,1,wD]].forEach(([x,sg,w])=>el('path',{d:band(x,sg,w),fill:'#ffffff',opacity:0.6},g));
+    el('rect',{x:GX0,y:o.siTop,width:GX1-GX0,height:o.dep,fill:'#ffffff',opacity:0.6},g);
+    for(let x=GX0+9;x<GX1;x+=16)for(let y=o.siTop+12;y<o.siTop+o.dep-2;y+=13)lab(g,x,y+4,'−','middle','#5d6b76',15);
+    for(let x=GX1+40;x<T2-10;x+=40)lab(g,x,o.siTop+48+wD/2+5,'−','middle','#5d6b76',15);
+    lab(g,450,o.siTop+48+Math.max(wD,o.dep-48)+20,'depletion: fixed − ions (white)','middle','#5d6b76',13);
+    // oxide under stress
+    if(o.g>VNOM){const a=(o.g-VNOM)/(VBD-VNOM);el('rect',{x:GX0,y:o.oxTop,width:GX1-GX0,height:14,fill:'#ff3b1f',opacity:0.25+0.6*a*(0.6+0.4*Math.sin(performance.now()/90))},g)}
+    // gate field
+    if(o.g>0.05){const a=Math.min(1,o.g/1.5);for(let x=GX0+12;x<GX1;x+=19){el('line',{x1:x,y1:o.oxTop-28,x2:x,y2:o.siTop+o.dep-8,stroke:'#c00000','stroke-width':1.6,opacity:a,'stroke-dasharray':'5 3'},g);el('path',{d:`M${x-4} ${o.siTop+o.dep-10} L${x+4} ${o.siTop+o.dep-10} L${x} ${o.siTop+o.dep-2} Z`,fill:'#c00000',opacity:a},g)}}
+    // inversion channel
+    if(o.ov>0){const pts=[];for(let k=0;k<=20;k++){const f=k/20,x=GX0-8+(o.xp-GX0+8)*f,t=o.sat?o.ts*Math.sqrt(Math.max(0,1-f)):o.ts*(1-f*(1-Math.sqrt(Math.max(0,1-o.d/o.ov))));pts.push(`L${x} ${o.siTop+t}`)}
+      el('path',{d:`M${GX0-8} ${o.siTop} ${pts.join(' ')} L${o.xp} ${o.siTop} Z`,fill:'#1d5fbf',opacity:0.85},g)}
+    // self-heating hot spot at the drain end of the channel
+    if(o.T>60){const a=Math.min(1,(o.T-60)/(TMAX-60));const gr=el('radialGradient',{id:'hot'},g);el('stop',{offset:'0','stop-color':'#ff2a00','stop-opacity':0.9},gr);el('stop',{offset:'1','stop-color':'#ffb000','stop-opacity':0},gr);
+      el('ellipse',{cx:GX1,cy:o.siTop+10,rx:20+60*a,ry:12+34*a,fill:'url(#hot)',opacity:0.25+0.75*a},g)}
+    // electrons, and holes from impact ionisation at the drain (avalanche)
+    parts.forEach(p=>el('circle',{cx:p.x,cy:p.y,r:2.4,fill:'#0b3d91'},g));
+    holes.forEach(h=>{el('circle',{cx:h.x,cy:h.y,r:4,fill:'#fff',stroke:'#c00000','stroke-width':1.2},g);lab(g,h.x,h.y+3.5,'+','middle','#c00000',10,true)});
+    if(o.M>1.15)lab(g,GX1+40,Y0+130,'avalanche: impact ionisation creates extra e⁻/h⁺ pairs','start','#c00000',13);
+  }
+  // readouts + charts
+  $('vgV').textContent=o.g.toFixed(2)+' V';$('vdV').textContent=o.d.toFixed(2)+' V';
+  $('reset').hidden=!dead;
+  const reg=dead==='ox'?'Destroyed: gate oxide broke down (V_G ≥ '+VBD.toFixed(0)+' V for t_ox = '+TOX+' nm).':dead==='heat'?'Destroyed: thermal burn-out at the drain.':
+    o.ov<=0?(o.g<0.05?'Off: no field, no channel.':'Off (V_G < V_T): depletion only, no free electrons under the gate.'):o.sat?'Saturation (V_DS > V_G − V_T): the channel pinches off near the drain, I_D stops rising.':'Linear regime: the channel behaves like a resistor controlled by V_G.';
+  $('reg').textContent=reg+(dead?'':o.g>VNOM?' Warning: oxide overstressed.':'')+(dead?'':o.d>VNOM?' Warning: V_DS above rating.':'');
+  $('idv').textContent=dead?'':'I_D ≈ '+idt(o.g,o.d).toFixed(2)+' mA · E_ox ≈ '+o.eox.toFixed(1)+' MV/cm · P ≈ '+o.P.toFixed(1)+' mW · T_channel ≈ '+o.T.toFixed(0)+' °C';
+  charts(o)}
+function axes(svg,W,H,xl,yl,xmax,ymax,xt,yt){const g=el('g',{},svg),X=x=>50+x/xmax*(W-70),Y=y=>H-40-y/ymax*(H-60);
+  el('line',{x1:50,y1:H-40,x2:W-15,y2:H-40,stroke:'#595959'},g);el('line',{x1:50,y1:H-40,x2:50,y2:15,stroke:'#595959'},g);
+  xt.forEach(t=>{el('line',{x1:X(t),y1:H-40,x2:X(t),y2:H-35,stroke:'#595959'},g);lab(g,X(t),H-22,String(t),'middle','#595959',13)});
+  yt.forEach(t=>{el('line',{x1:45,y1:Y(t),x2:50,y2:Y(t),stroke:'#595959'},g);lab(g,42,Y(t)+4,String(t),'end','#595959',13)});
+  lab(g,(W+35)/2,H-4,xl,'middle','#1b1b1f',14,true);const yl_=lab(g,14,(H-40)/2+10,yl,'middle','#1b1b1f',14,true);yl_.setAttribute('transform',`rotate(-90 14 ${(H-40)/2+10})`);return{X,Y,g}}
+const curve=(ax,f,x0,x1,n=80)=>{let d='';for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,y=f(x);if(y>6.05)break;d+=(k?'L':'M')+ax.X(x).toFixed(1)+' '+ax.Y(y).toFixed(1)}return d};
+function zone(ax,x0,x1,col,ymax){el('rect',{x:ax.X(x0),y:ax.Y(ymax),width:ax.X(x1)-ax.X(x0),height:ax.Y(0)-ax.Y(ymax),fill:col,opacity:0.12},ax.g)}
+function charts(o){const W=430,H=270,ymax=6,XM=5;
+  const A=$('ivd');A.replaceChildren();let ax=axes(A,W,H,'V_DS (V)','I_D (mA)',XM,ymax,[0,1,2,3,4,5],[0,2,4,6]);
+  zone(ax,VNOM,XM,'#c00000',ymax);lab(ax.g,ax.X(XM)-4,ax.Y(0)-8,'above rating','end','#c00000',11);
+  const Pm=(TMAX-25)/RTH*1e3;// mW
+  el('path',{d:curve(ax,x=>Pm/x,Pm/6,XM),fill:'none',stroke:'#c00000','stroke-width':1.5,'stroke-dasharray':'6 4'},ax.g);
+  [1.5,2,2.5,3].forEach(gv=>{el('path',{d:curve(ax,x=>idt(gv,x),0,XM),fill:'none',stroke:'#c7c0d0','stroke-width':1.5},ax.g)});
+  if(!dead&&o.g<VBD){el('path',{d:curve(ax,x=>idt(o.g,x),0,XM),fill:'none',stroke:'#ff6140','stroke-width':2.5},ax.g);
+    el('circle',{cx:ax.X(o.d),cy:ax.Y(Math.min(idt(o.g,o.d),6.2)),r:6,fill:'#3f2a56'},ax.g)}
+  lab(ax.g,60,26,'output: I_D(V_DS) at V_G = '+o.g.toFixed(1)+' V','start','#3f2a56',14,true);lab(ax.g,60,42,'grey: V_G = 1.5, 2, 2.5, 3 V · red dashed: burn-out, P ≈ '+((TMAX-25)/RTH*1e3).toFixed(0)+' mW','start','#595959',11);
+  if(dead)lab(ax.g,W/2+20,H/2,'device destroyed','middle','#c00000',20,true);
+  const B=$('ivg');B.replaceChildren();ax=axes(B,W,H,'V_G (V)','I_D (mA)',XM,ymax,[0,0.7,2,3,4,5],[0,2,4,6]);
+  zone(ax,VNOM,VBD,'#ff9900',ymax);zone(ax,VBD,XM,'#c00000',ymax);
+  el('line',{x1:ax.X(VBD),y1:ax.Y(0),x2:ax.X(VBD),y2:ax.Y(ymax),stroke:'#c00000','stroke-width':1.5},ax.g);lab(ax.g,ax.X(VBD)+4,ax.Y(ymax)+60,'oxide','start','#c00000',11,true);lab(ax.g,ax.X(VBD)+4,ax.Y(ymax)+74,'breakdown','start','#c00000',11,true);
+  lab(ax.g,ax.X(VNOM)+4,ax.Y(ymax)+60,'stress','start','#b36b00',11,true);
+  if(!dead){el('path',{d:curve(ax,x=>idt(x,o.d),0,VBD),fill:'none',stroke:'#ff6140','stroke-width':2.5},ax.g);if(o.g<VBD)el('circle',{cx:ax.X(o.g),cy:ax.Y(Math.min(idt(o.g,o.d),6.2)),r:6,fill:'#3f2a56'},ax.g)}
+  el('line',{x1:ax.X(VT),y1:ax.Y(0),x2:ax.X(VT),y2:ax.Y(ymax),stroke:'#2a7fd4','stroke-dasharray':'4 4'},ax.g);lab(ax.g,ax.X(VT)-5,ax.Y(3),'V_T','end','#2a7fd4',13,true);
+  lab(ax.g,60,26,'transfer: I_D(V_G) at V_DS = '+o.d.toFixed(1)+' V','start','#3f2a56',14,true);lab(ax.g,60,42,'t_ox = '+TOX+' nm, breakdown at E_ox ≈ '+EBD+' MV/cm','start','#595959',11);
+  if(dead)lab(ax.g,W/2+20,H/2,'device destroyed','middle','#c00000',20,true)}
+function stepOp(t){const dt=Math.min(50,t-(last||t));last=t;const o=opGeom();
+  if(!dead&&o.ov>0&&o.d>0.01){const rate=Math.min(0.08,idt(o.g,o.d)*0.012);if(Math.random()<rate*dt)parts.push({x:GX0-14,y:o.siTop+1+Math.random()*Math.max(1,o.ts-1)})}
+  parts.forEach(p=>{p.x+=(0.03+0.04*Math.min(o.d,3))*(p.x>o.xp?2.5:1)*dt;if(o.sat&&p.x>o.xp)p.y+=0.02*dt});
+  if(!dead&&o.ov>0&&o.M>1.15&&Math.random()<(o.M-1.1)*0.01*dt)holes.push({x:GX1+4+Math.random()*16,y:o.siTop+8});
+  holes.forEach(h=>{h.y+=0.05*dt;h.x+=0.01*dt});holes=holes.filter(h=>h.y<Y0+150);
+  parts=parts.filter(p=>p.x<GX1+24);if(o.ov<=0||dead){parts=[];holes=[]}drawOp();raf=requestAnimationFrame(stepOp)}
+const OPM={startOp(){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(stepOp)},stopOp(){cancelAnimationFrame(raf)}};
+const zc=(v,a,b)=>v<a?'#2fad66':v<b?'#ff9900':'#c00000',acc=()=>{$('vg').style.accentColor=zc(vg(),VNOM,VBD);$('vd').style.accentColor=zc(vd(),VNOM,VNOM+0.01)};acc();
+['vg','vd'].forEach(id=>$(id).addEventListener('input',()=>{acc();if(cur===N)drawOp()}));
+$('reset').onclick=()=>{dead=null;parts=[];holes=[];$('vg').value=200;$('vd').value=100;acc();drawOp()};
+go(N,false);
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);if(p)p.appendChild(e);return e};
+const tx=(p,x,y,s,o={})=>{const e=el('text',{x,y,'font-size':o.size||15,'font-weight':o.bold?700:400,fill:o.fill||'#1b1b1f','text-anchor':o.anchor||'start','font-family':'Carlito,Calibri,sans-serif'},p);e.textContent=s;return e};
+const HI='#d9261f',LO='#1f5fbf',FL='#9aa0aa',ON='#2fad66',OFF='#b0b6bf',VDDY=60,GNDY=420;
+// transistor: x,y = centre of the channel bar; terminals top (x+20,y-30), bottom (x+20,y+30), gate (x-30,y)
+const G={
+ NOT:{T:[{id:'P',t:'p',x:320,y:150,in:'A'},{id:'N',t:'n',x:320,y:330,in:'A'}],
+  W:[[[340,VDDY],[340,120],'vdd'],[[340,180],[340,300],'out'],[[340,360],[340,GNDY],'gnd'],[[340,240],[640,240],'out']],
+  bus:{A:200},pins:{A:240},out:[640,240],f:(a)=>1-a,tt:[[0],[1]],
+  why:'<b>NOT (inverter).</b> One PMOS on top, one NMOS below, gates tied together. Input 0: the PMOS is on and pulls the output to V<sub>DD</sub>. Input 1: the NMOS is on and pulls it to ground. One of the two is always off, so no current flows once the output has settled.'},
+ NAND:{T:[{id:'P1',t:'p',x:280,y:150,in:'A'},{id:'P2',t:'p',x:420,y:150,in:'B',ry:95},{id:'N1',t:'n',x:320,y:270,in:'A'},{id:'N2',t:'n',x:320,y:355,in:'B'}],
+  W:[[[300,VDDY],[300,120],'vdd'],[[440,VDDY],[440,120],'vdd'],[[300,180],[300,205],[440,205],[440,180],'out'],[[340,205],[340,240],'out'],[[340,300],[340,325],'m'],[[340,385],[340,GNDY],'gnd'],[[340,215],[640,215],'out']],
+  bus:{A:170,B:210},pins:{A:180,B:300},out:[640,215],f:(a,b)=>1-(a&b),tt:[[0,0],[0,1],[1,0],[1,1]],
+  mid:(s)=>s.N2?0:s.N1?'out':null,
+  why:'<b>NAND.</b> Two PMOS in parallel on top, two NMOS in series below. The output goes low only if A <i>and</i> B are 1, because both series NMOS must conduct. If either input is 0, one PMOS is on and pulls the output high. NAND is the workhorse of CMOS logic: any function can be built from it.'},
+ NOR:{T:[{id:'P1',t:'p',x:320,y:130,in:'A'},{id:'P2',t:'p',x:320,y:210,in:'B'},{id:'N1',t:'n',x:280,y:340,in:'A'},{id:'N2',t:'n',x:420,y:340,in:'B',ry:400}],
+  W:[[[340,VDDY],[340,100],'vdd'],[[340,160],[340,180],'m'],[[340,240],[340,285],'out'],[[300,310],[300,285],[440,285],[440,310],'out'],[[300,370],[300,GNDY],'gnd'],[[440,370],[440,GNDY],'gnd'],[[340,265],[640,265],'out']],
+  bus:{A:170,B:210},pins:{A:150,B:250},out:[640,265],f:(a,b)=>1-(a|b),tt:[[0,0],[0,1],[1,0],[1,1]],
+  mid:(s)=>s.P1?1:s.P2?'out':null,
+  why:'<b>NOR.</b> Two PMOS in series on top, two NMOS in parallel below: the mirror of the NAND. The output is high only if A <i>and</i> B are 0. Series PMOS are slow (holes are about 2 to 3 times less mobile than electrons), so designers prefer NAND to NOR.'},
+ OR:{T:[{id:'P1',t:'p',x:320,y:130,in:'A'},{id:'P2',t:'p',x:320,y:210,in:'B'},{id:'N1',t:'n',x:280,y:340,in:'A'},{id:'N2',t:'n',x:420,y:340,in:'B',ry:400},{id:'P3',t:'p',x:560,y:150,in:'X'},{id:'N3',t:'n',x:560,y:330,in:'X'}],
+  W:[[[340,VDDY],[340,100],'vdd'],[[340,160],[340,180],'m'],[[340,240],[340,285],'x'],[[300,310],[300,285],[440,285],[440,310],'x'],[[300,370],[300,GNDY],'gnd'],[[440,370],[440,GNDY],'gnd'],[[340,265],[490,265],'x'],
+   [[580,VDDY],[580,120],'vdd'],[[580,180],[580,300],'out'],[[580,360],[580,GNDY],'gnd'],[[580,240],[680,240],'out']],
+  bus:{A:170,B:210,X:490},pins:{A:150,B:250},out:[680,240],f:(a,b)=>a|b,tt:[[0,0],[0,1],[1,0],[1,1]],
+  mid:(s)=>s.P1?1:s.P2?'x':null,
+  why:'<b>OR.</b> CMOS cannot make OR in one stage: a single stage always inverts. So OR = NOR followed by an inverter (6 transistors). The same holds for AND = NAND + NOT. This is why real libraries are built around NAND, NOR and NOT.'}
+};
+let gate='NAND',inp={A:0,B:0},EQ=false,vout=1,vx=0,t0=0,v0=1,vx0=0,raf=0;
+const RON=1,CL=10,TAU=0.45;// kΩ, fF (typical orders of magnitude), animation time constant in s
+function state(){const g=G[gate],X=gate==='OR'?1-(inp.A|inp.B):0,val={A:inp.A,B:inp.B,X},on={};
+ g.T.forEach(t=>{const v=val[t.in];on[t.id]=t.t==='n'?v===1:v===0});return{on,X,out:g.f(inp.A,inp.B)}}
+function draw(){const P=$('gv');P.replaceChildren();const g=G[gate],st=state(),T=performance.now()/1000,k=Math.exp(-(T-t0)/TAU),
+ vo=st.out+(v0-st.out)*k,vxx=st.X+(vx0-st.X)*k,moving=k>0.02;
+ const lev=v=>v>0.66?HI:v<0.34?LO:'#8a5cc2';
+ const netc={vdd:HI,gnd:LO,out:lev(vo),x:lev(vxx)};let m=g.mid?g.mid(st.on):undefined;netc.m=m===1?HI:m===0?LO:m==='out'?netc.out:m==='x'?netc.x:FL;
+ el('line',{x1:120,y1:VDDY,x2:720,y2:VDDY,stroke:HI,'stroke-width':4},P);tx(P,728,VDDY+5,'V_DD = 1 V',{bold:true,fill:HI});
+ el('line',{x1:120,y1:GNDY,x2:720,y2:GNDY,stroke:LO,'stroke-width':4},P);tx(P,728,GNDY+5,'GND',{bold:true,fill:LO});
+ g.W.forEach(w=>{const n=w[w.length-1],pts=w.slice(0,-1);el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:netc[n],'stroke-width':3},P)});
+ // inputs
+ const busTop={},busBot={};g.T.forEach(t=>{const y=t.ry||t.y;busTop[t.in]=Math.min(busTop[t.in]??1e9,y);busBot[t.in]=Math.max(busBot[t.in]??-1e9,y)});
+ Object.entries(g.bus).forEach(([nm,bx])=>{const c=nm==='X'?netc.x:inp[nm]?HI:LO;
+  if(nm!=='X'){const py=g.pins[nm];busTop[nm]=Math.min(busTop[nm],py);busBot[nm]=Math.max(busBot[nm],py);el('line',{x1:110,y1:py,x2:bx,y2:py,stroke:c,'stroke-width':3},P)}
+  else{busTop.X=Math.min(busTop.X,265);busBot.X=Math.max(busBot.X,265)}
+  el('line',{x1:bx,y1:busTop[nm],x2:bx,y2:busBot[nm],stroke:c,'stroke-width':3},P);
+  g.T.filter(t=>t.in===nm).forEach(t=>{const gx=t.x-30,y=t.y,yy=t.ry||y;el('polyline',{points:`${bx},${yy} ${t.ry?gx-8:gx},${yy} ${t.ry?gx-8+','+y+' '+gx+','+y:''}`,fill:'none',stroke:c,'stroke-width':3},P)})});
+ Object.entries(g.pins).forEach(([nm,py])=>{const gg=el('g',{'data-in':nm,style:'cursor:pointer'},P);el('rect',{x:50,y:py-20,width:60,height:40,rx:8,fill:inp[nm]?'#ffe3dc':'#dfe9f7',stroke:inp[nm]?HI:LO,'stroke-width':2},gg);
+  tx(gg,80,py+6,nm+' = '+inp[nm],{anchor:'middle',size:16,bold:true,fill:inp[nm]?HI:LO})});
+ tx(P,80,GNDY+38,'click A / B',{anchor:'middle',size:12,fill:'#6b7480'});
+ // transistors
+ g.T.forEach(t=>{const on=st.on[t.id],x=t.x,y=t.y,c=on?ON:OFF;
+  if(!EQ){
+   el('line',{x1:x-30,y1:y,x2:t.t==='p'?x-15:x-6,y2:y,stroke:'#2b3440','stroke-width':2.5},P);if(t.t==='p')el('circle',{cx:x-10,cy:y,r:5,fill:'#fff',stroke:'#2b3440','stroke-width':2},P);
+   el('line',{x1:x-4,y1:y-20,x2:x-4,y2:y+20,stroke:'#2b3440','stroke-width':3},P);
+   el('line',{x1:x+6,y1:y-22,x2:x+6,y2:y+22,stroke:c,'stroke-width':on?6:3,'stroke-dasharray':on?'':'5 4'},P);
+   el('polyline',{points:`${x+6},${y-14} ${x+20},${y-14} ${x+20},${y-30}`,fill:'none',stroke:'#2b3440','stroke-width':2.5},P);el('polyline',{points:`${x+6},${y+14} ${x+20},${y+14} ${x+20},${y+30}`,fill:'none',stroke:'#2b3440','stroke-width':2.5},P);
+   el('path',{d:t.t==='n'?`M${x+12} ${y+14} l6 -4 l0 8 z`:`M${x+14} ${y-14} l-6 -4 l0 8 z`,fill:'#2b3440'},P)}
+  else{const X=x+20;el('rect',{x:X-3,y:y-29,width:6,height:58,fill:'#fff'},P);
+   if(on){el('line',{x1:X,y1:y-30,x2:X,y2:y-20,stroke:'#2b3440','stroke-width':2.5},P);let q=`M${X} ${y-20}`;for(let i=0;i<6;i++)q+=` L${X+(i%2?-6:6)} ${y-20+(i+0.5)*40/6}`;q+=` L${X} ${y+20} L${X} ${y+30}`;el('path',{d:q,fill:'none',stroke:ON,'stroke-width':2.5},P);tx(P,X+10,y+4,'R_on',{size:12,bold:true,fill:ON})}
+   else{el('line',{x1:X,y1:y-30,x2:X,y2:y-12,stroke:'#2b3440','stroke-width':2.5},P);el('line',{x1:X,y1:y+30,x2:X,y2:y+12,stroke:'#2b3440','stroke-width':2.5},P);el('line',{x1:X,y1:y+12,x2:X+14,y2:y-8,stroke:OFF,'stroke-width':3},P);el('circle',{cx:X,cy:y-12,r:2.5,fill:'#2b3440'},P);el('circle',{cx:X,cy:y+12,r:2.5,fill:'#2b3440'},P);tx(P,X+12,y+18,'open',{size:12,fill:'#6b7480'})}
+   el('line',{x1:x-30,y1:y,x2:x+4,y2:y,stroke:'#2b3440','stroke-width':1.5,'stroke-dasharray':'2 3'},P)}
+  tx(P,x-36,y-24,(t.t==='p'?'PMOS ':'NMOS ')+t.id,{anchor:'end',size:12,fill:'#6b7480'});tx(P,x-36,y+38,on?'ON':'OFF',{anchor:'end',size:13,bold:true,fill:on?ON:'#6b7480'})});
+ // output
+ const [ox,oy]=g.out;if(EQ){el('line',{x1:ox-30,y1:oy,x2:ox-30,y2:oy+60,stroke:netc.out,'stroke-width':2.5},P);el('line',{x1:ox-42,y1:oy+60,x2:ox-18,y2:oy+60,stroke:'#2b3440','stroke-width':3},P);el('line',{x1:ox-42,y1:oy+68,x2:ox-18,y2:oy+68,stroke:'#2b3440','stroke-width':3},P);el('line',{x1:ox-30,y1:oy+68,x2:ox-30,y2:GNDY,stroke:LO,'stroke-width':2.5},P);tx(P,ox-14,oy+70,'C_L (next gates + wires)',{size:12,bold:true,fill:'#2b3440'})}
+ el('circle',{cx:ox+22,cy:oy,r:20,fill:vo>0.5?'#ffd27a':'#e6e9ee',stroke:netc.out,'stroke-width':3},P);tx(P,ox+22,oy+6,vo>0.5?'1':'0',{anchor:'middle',size:18,bold:true,fill:netc.out});
+ tx(P,ox+50,oy+6,'OUT = '+vo.toFixed(2)+' V',{size:15,bold:true,fill:netc.out});
+ // charges moving during switching only
+ if(moving){const up=st.out>v0||(gate==='OR'&&st.out===1&&v0<1);const n=10;for(let j=0;j<n;j++){const f=((T*1.5)+j/n)%1;const x0=ox-60+0*f;}
+  const pathPts=st.out===1?[[g.out[0]-300+20*(gate==='OR'?12:0),VDDY]]:null;
+  const P2=el('g',{opacity:Math.min(1,k*3)},P);for(let j=0;j<8;j++){const f0=((T*1.4)+j/8)%1,f=st.out?f0:1-f0;const x=g.out[0]-200+200*f;el('circle',{cx:x,cy:g.out[1],r:4,fill:st.out?HI:LO},P2)}
+  tx(P,470,GNDY+38,st.out?'switching: charging C_L through the PMOS':'switching: discharging C_L through the NMOS',{size:14,bold:true,fill:st.out?HI:LO})}
+ else tx(P,470,GNDY+38,'settled: no static current from V_DD to GND',{size:14,bold:true,fill:'#2fad66'});
+ // truth table
+ const tb=$('tt');const rows=g.tt.map(r=>{const o=gate==='NOT'?g.f(r[0]):g.f(r[0],r[1]);const cur=gate==='NOT'?r[0]===inp.A:r[0]===inp.A&&r[1]===inp.B;return`<tr${cur?' class="cur"':''}>${r.map(v=>`<td>${v}</td>`).join('')}<td><b>${o}</b></td></tr>`}).join('');
+ tb.innerHTML=`<tr>${gate==='NOT'?'<th>A</th>':'<th>A</th><th>B</th>'}<th>OUT</th></tr>`+rows;$('gwhy').innerHTML=g.why;
+ if(moving)raf=requestAnimationFrame(draw)}
+function kick(){const T=performance.now()/1000,k=Math.exp(-(T-t0)/TAU),st0=lastSt;v0=st0.out+(v0-st0.out)*k;vx0=st0.X+(vx0-st0.X)*k;t0=T;lastSt=state();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
+let lastSt=state();v0=lastSt.out;vx0=lastSt.X;
+$('gv').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-in]');if(!g)return;const nm=g.dataset.in;if(nm==='B'&&gate==='NOT')return;inp[nm]^=1;kick()});
+document.querySelectorAll('#gsel button').forEach(b=>b.onclick=()=>{gate=b.dataset.g;document.querySelectorAll('#gsel button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(gate==='NOT')inp.B=0;lastSt=state();v0=lastSt.out;vx0=lastSt.X;t0=0;draw()});
+$('geq').onchange=()=>{EQ=$('geq').checked;draw()};
+window.drawGates=draw;
+}
+
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);if(p)p.appendChild(e);return e};
+const tx=(p,x,y,s,o={})=>{const e=el('text',{x,y,'font-size':o.size||14,'font-weight':o.bold?700:400,fill:o.fill||'#1b1b1f','text-anchor':o.anchor||'start','font-family':'Carlito,Calibri,sans-serif'},p);e.textContent=s;return e};
+// complex helpers
+const C=(re,im=0)=>({re,im}),add=(a,b)=>C(a.re+b.re,a.im+b.im),sub=(a,b)=>C(a.re-b.re,a.im-b.im),mul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re),
+ dv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)},ab=a=>Math.hypot(a.re,a.im);
+const inv2=M=>{const det=sub(mul(M[0],M[3]),mul(M[1],M[2]));return[dv(M[3],det),dv(C(-M[1].re,-M[1].im),det),dv(C(-M[2].re,-M[2].im),det),dv(M[0],det)]};
+const W=20,RSH={poly:100,sil:8,metal:2},Z0=50;// total width µm; gate sheet resistance Ω/sq (typical)
+function par(){const L=+$('rL').value/1000,N=+$('rN').value,mat=$('rM').value,vov=+$('rV').value/100,cgdW=+$('rC').value/100;
+ const f=Math.tanh(vov/0.25),gm=1.6e-3*Math.pow(0.04/L,0.6)*f*W,Ai=8*Math.sqrt(L/0.04),gds=Math.max(gm,1e-6)/Ai+1e-6,
+  cox=29e-15,Cgs=(2/3*cox*L+0.25e-15)*W,Cgd=cgdW*1e-15*W,Rg=2+RSH[mat]*(W/N)/(3*L*N),Rs=150/W,Rd=150/W;
+ return{L,N,mat,vov,gm,gds,Cgs,Cgd,Rg,Rs,Rd,Ai}}
+function two(p,fr){const w=2*Math.PI*fr,j=x=>C(0,x);const Y=[j(w*(p.Cgs+p.Cgd)),j(-w*p.Cgd),C(p.gm,-w*p.Cgd),add(C(p.gds),j(w*p.Cgd))];
+ const Zi=inv2(Y),Z=[add(Zi[0],C(p.Rg+p.Rs)),add(Zi[1],C(p.Rs)),add(Zi[2],C(p.Rs)),add(Zi[3],C(p.Rd+p.Rs))],Ye=inv2(Z);
+ const h21=dv(Ye[2],Ye[0]),g11=Ye[0].re,g22=Ye[3].re,d=sub(Ye[2],Ye[1]),den=4*(g11*g22-Ye[1].re*Ye[2].re),U=den>0?(ab(d)**2)/den:NaN;
+ const A=[sub(Z[0],C(Z0)),Z[1],Z[2],sub(Z[3],C(Z0))],B=inv2([add(Z[0],C(Z0)),Z[1],Z[2],add(Z[3],C(Z0))]),S=[add(mul(A[0],B[0]),mul(A[1],B[2])),add(mul(A[0],B[1]),mul(A[1],B[3])),add(mul(A[2],B[0]),mul(A[3],B[2])),add(mul(A[2],B[1]),mul(A[3],B[3]))];
+ return{h21:ab(h21),U,S:S.map(ab)}}
+const FS=[];for(let i=0;i<=240;i++)FS.push(1e8*Math.pow(1e4,i/240));
+const db=x=>20*Math.log10(x),fmt=f=>f>=1e12?(f/1e12).toFixed(2)+' THz':f>=1e9?(f/1e9).toFixed(0)+' GHz':(f/1e6).toFixed(0)+' MHz';
+function cross(arr){for(let i=1;i<arr.length;i++)if(arr[i-1]>=0&&arr[i]<0){const t=arr[i-1]/(arr[i-1]-arr[i]);return FS[i-1]*Math.pow(FS[i]/FS[i-1],t)}return arr[arr.length-1]>0?Infinity:NaN}
+function plot(id,series,ylo,yhi,marks,lgBL){const P=$(id);P.replaceChildren();const X0=60,X1=600,Y0=250,Y1=20,X=f=>X0+(Math.log10(f)-8)/4*(X1-X0),Y=v=>Y0-(Math.max(ylo,Math.min(yhi,v))-ylo)/(yhi-ylo)*(Y0-Y1);
+ for(let e=8;e<=12;e++){el('line',{x1:X(10**e),y1:Y1,x2:X(10**e),y2:Y0,stroke:'#e3e6ea'},P);tx(P,X(10**e),Y0+18,e===8?'100 MHz':e===9?'1 GHz':e===10?'10 GHz':e===11?'100 GHz':'1 THz',{anchor:'middle',size:12,fill:'#595959'})}
+ for(let v=ylo;v<=yhi;v+=10){el('line',{x1:X0,y1:Y(v),x2:X1,y2:Y(v),stroke:v===0?'#8a8f99':'#eef0f2'},P);tx(P,X0-6,Y(v)+4,v+' dB',{anchor:'end',size:11,fill:'#595959'})}
+ el('rect',{x:X0,y:Y1,width:X1-X0,height:Y0-Y1,fill:'none',stroke:'#8a8f99'},P);tx(P,(X0+X1)/2,Y0+36,'frequency (log scale)',{anchor:'middle',size:13});
+ series.forEach(([nm,arr,c],k)=>{el('polyline',{points:arr.map((v,i)=>isFinite(v)?X(FS[i]).toFixed(1)+','+Y(v).toFixed(1):'').filter(Boolean).join(' '),fill:'none',stroke:c,'stroke-width':2.5},P);const lx=lgBL?X0+12:X1-150,ly=lgBL?Y0-60:Y1+14;el('line',{x1:lx,y1:ly+k*18,x2:lx+20,y2:ly+k*18,stroke:c,'stroke-width':3},P);tx(P,lx+26,ly+4+k*18,nm,{size:13,bold:true,fill:c})});
+ (marks||[]).forEach(([f,lab,c],k)=>{if(!isFinite(f)||f<1e8||f>1e12)return;el('line',{x1:X(f),y1:Y1,x2:X(f),y2:Y0,stroke:c,'stroke-width':1.5,'stroke-dasharray':'5 4'},P);tx(P,X(f)+(k%2?-4:4),Y1+18+k*18,lab+' = '+fmt(f),{anchor:k%2?'end':'start',size:13,bold:true,fill:c})})}
+function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#b08d1e',sig='#d9a520';
+ el('rect',{x:0,y:0,width:900,height:330,fill:'#f4f6f8'},P);
+ // ground plane (top and bottom) and pads
+ el('path',{d:'M20 20 H880 V115 H640 V100 H260 V115 H20 Z',fill:g,stroke:gd},P);el('path',{d:'M20 310 H880 V215 H640 V230 H260 V215 H20 Z',fill:g,stroke:gd},P);
+ el('rect',{x:20,y:140,width:200,height:50,fill:sig,stroke:gd},P);el('rect',{x:680,y:140,width:200,height:50,fill:sig,stroke:gd},P);
+ [['G',60,70],['S',60,170],['G',60,262],['G',840,70],['S',840,170],['G',840,262]].forEach(([l,x,y])=>{el('rect',{x:x-28,y:y-28,width:56,height:56,fill:'#e8cf6a',stroke:gd,'stroke-dasharray':'3 2'},P);tx(P,x,y+6,l,{anchor:'middle',size:18,bold:true,fill:'#5a4500'})});
+ tx(P,60,20+0,'',{});tx(P,120,170+5,'gate (port 1)',{size:13,bold:true,fill:'#5a4500'});tx(P,780,170+5,'drain (port 2)',{anchor:'end',size:13,bold:true,fill:'#5a4500'});
+ // active area
+ const ax0=300,ax1=600,ay0=125,ay1=205;el('rect',{x:ax0,y:ay0,width:ax1-ax0,height:ay1-ay0,fill:'#c9d3dc',stroke:'#8a99a8'},P);
+ el('rect',{x:220,y:155,width:ax0-220+4,height:20,fill:sig},P);el('rect',{x:ax1-4,y:155,width:680-ax1+4,height:20,fill:sig},P);
+ const n=p.N,pitch=(ax1-ax0-20)/n;for(let k=0;k<n;k++){const xs=ax0+10+k*pitch;
+  el('rect',{x:xs+pitch*0.08,y:ay0-12,width:pitch*0.28,height:ay1-ay0+24,fill:k%2?'#3f6fb8':'#7a8796',opacity:0.9},P);
+  el('rect',{x:xs+pitch*0.45,y:ay0+6,width:Math.max(1.5,pitch*0.1),height:ay1-ay0-12,fill:p.mat==='poly'?'#b48ad6':p.mat==='sil'?'#7a4fa0':'#56657f'},P)}
+ el('rect',{x:ax0-8,y:ay0+6,width:8,height:ay1-ay0-12,fill:p.mat==='poly'?'#b48ad6':p.mat==='sil'?'#7a4fa0':'#56657f'},P);
+ tx(P,450,ay1+40,n+' gate fingers, total W = '+W+' µm, each finger '+(W/n).toFixed(1)+' µm wide',{anchor:'middle',size:13,bold:true,fill:'#2b3440'});
+ tx(P,450,48,'ground plane (coplanar G-S-G access, probe pitch ≈ 100–150 µm)',{anchor:'middle',size:13,fill:'#5a4500',bold:true});
+ tx(P,450,300,'pads and lines not to scale with the transistor',{anchor:'middle',size:12,fill:'#5a4500'});
+ const lg=[['#7a8796','source fingers (to ground)'],['#3f6fb8','drain fingers'],[p.mat==='poly'?'#b48ad6':p.mat==='sil'?'#7a4fa0':'#56657f','gate fingers']];lg.forEach(([c,t],k)=>{el('rect',{x:620,y:240+0*k,width:0,height:0},P)});
+ const L2=el('g',{},P);lg.forEach(([c,t],k)=>{el('rect',{x:250+k*170,y:252,width:12,height:12,fill:c},L2);tx(L2,268+k*170,262,t,{size:12,fill:'#2b3440'})})}
+function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm';$('rNv').textContent=p.N;$('rVv').textContent=p.vov.toFixed(2)+' V';$('rCv').textContent=(+$('rC').value/100).toFixed(2)+' fF/µm';
+ const r=FS.map(f=>two(p,f)),H=r.map(o=>db(o.h21)),U=r.map(o=>10*Math.log10(o.U));const fT=cross(H),fM=cross(U);
+ const fTa=p.gm/(2*Math.PI*(p.Cgs+p.Cgd)),fMa=fTa/(2*Math.sqrt(p.gds*(p.Rg+p.Rs)+2*Math.PI*fTa*p.Rg*p.Cgd));
+ topView(p);plot('rp',[['|h₂₁|² (current gain)',H,'#1f5fbf'],['U (Mason unilateral gain)',U,'#d9261f']],-10,60,[[fT,'f_T','#1f5fbf'],[fM,'f_max','#d9261f']],true);
+ const fq=1e9*Math.pow(1000,+$('rF').value/400);$('rFv').textContent=fmt(fq);SQ=two(p,fq).S;{const S=[0,1,2,3].map(q=>r.map(o=>db(o.S[q])));plot('rs',[['S11',S[0],'#3f2a56'],['S21',S[2],'#2fad66'],['S12',S[1],'#ff6140'],['S22',S[3],'#1f5fbf']],-50,30,[[fq,'f','#2b3440']])}
+ const cells=[['f_T (from |h₂₁| = 1)',fmt(fT)],['f_max (from U = 1)',isFinite(fM)?fmt(fM):'> 1 THz'],['g_m',(p.gm*1e3).toFixed(1)+' mS'],['C_GS',(p.Cgs*1e15).toFixed(1)+' fF'],['C_GD',(p.Cgd*1e15).toFixed(1)+' fF'],['R_G',p.Rg.toFixed(1)+' Ω'],['R_S = R_D',p.Rs.toFixed(1)+' Ω'],['intrinsic gain g_m/g_ds',p.Ai.toFixed(1)]];
+ $('rk').innerHTML=cells.map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('');
+ let m;if(p.vov<0.05)m='Below threshold: no g<sub>m</sub>, no gain. Bias the transistor first.';
+ else if(fM<0.8*fT)m=`f<sub>max</sub> is below f<sub>T</sub>: the gate resistance R<sub>G</sub> = ${p.Rg.toFixed(0)} Ω and C<sub>GD</sub> eat the power gain. Use more, shorter fingers or a lower-resistance gate (silicide, metal gate).`;
+ else m=`f<sub>max</sub> above f<sub>T</sub>: the access is good. Shrinking L raises f<sub>T</sub> (more g<sub>m</sub>, less C<sub>GS</sub>), but only a low R<sub>G</sub> and a small C<sub>GD</sub> keep f<sub>max</sub> up.`;
+ $('rmsg').innerHTML=m+` <span class="note">(Approximation: f<sub>T</sub> ≈ ${fmt(fTa)}, f<sub>max</sub> ≈ ${fmt(fMa)})</span>`}
+['rL','rN','rV','rC','rM','rF'].forEach(id=>$(id).addEventListener('input',rfDraw));
+let qr=0,SQ=[0,0,0,0];
+function quad(){const P=$('rq');P.replaceChildren();const T=performance.now()/1000,[s11,s12,s21,s22]=SQ,y=125,A=26;
+ const wave=(x0,x1,amp,dir,c,yy,lab)=>{let d='';for(let x=x0;x<=x1;x+=3){const v=amp*A*Math.sin((x/22)-dir*T*5);d+=(d?' L':'M')+x+' '+(yy+v).toFixed(1)}el('path',{d,fill:'none',stroke:c,'stroke-width':2.6},P);
+  const ax=dir>0?x1:x0;el('path',{d:dir>0?`M${ax} ${yy} l-12 -7 l0 14 z`:`M${ax} ${yy} l12 -7 l0 14 z`,fill:c},P);tx(P,(x0+x1)/2,yy-A*Math.max(amp,0.4)-10,lab,{anchor:'middle',size:14,bold:true,fill:c})};
+ el('line',{x1:40,y1:y-40,x2:330,y2:y-40,stroke:'#c9d3dc','stroke-width':2},P);el('line',{x1:570,y1:y-40,x2:860,y2:y-40,stroke:'#c9d3dc','stroke-width':2},P);
+ el('rect',{x:340,y:y-80,width:220,height:160,rx:8,fill:'#f4eefa',stroke:'#3f2a56','stroke-width':2.5},P);tx(P,450,y-50,'two-port',{anchor:'middle',size:15,bold:true,fill:'#3f2a56'});tx(P,450,y-30,'(the transistor + access)',{anchor:'middle',size:12,fill:'#3f2a56'});
+ tx(P,350,y+6,'port 1: gate',{size:13,bold:true,fill:'#3f2a56'});tx(P,550,y+6,'port 2: drain',{anchor:'end',size:13,bold:true,fill:'#3f2a56'});tx(P,450,y+60,'source = common ground',{anchor:'middle',size:12,fill:'#6b7480'});
+ wave(40,330,1,1,'#2b3440',y-40,'a₁ (incident)');wave(40,330,Math.min(1.4,s11),-1,'#3f2a56',y+40,'b₁ = S₁₁·a₁ (reflected): |S₁₁| = '+s11.toFixed(2));
+ wave(570,860,Math.min(2.2,s21/3),1,'#2fad66',y-40,'b₂ = S₂₁·a₁ (transmitted): |S₂₁| = '+s21.toFixed(2)+' ('+(20*Math.log10(s21)).toFixed(1)+' dB)');
+ el('path',{d:`M560 ${y+40} H340`,stroke:'#ff6140','stroke-width':Math.max(0.8,8*s12),'stroke-dasharray':'6 4',fill:'none',opacity:0.9},P);tx(P,450,y+95,'reverse leakage S₁₂ via C_GD: |S₁₂| = '+s12.toFixed(3),{anchor:'middle',size:13,bold:true,fill:'#ff6140'});
+ tx(P,715,y+60,'50 Ω load (a₂ = 0)',{anchor:'middle',size:13,fill:'#6b7480'});tx(P,715,y+80,'|S₂₂| = '+s22.toFixed(2)+' (output reflection)',{anchor:'middle',size:13,fill:'#1f5fbf',bold:true});
+ tx(P,40,240,'S₂₁ is drawn at one third of its size so that it fits',{size:11,fill:'#6b7480'});
+ if(!$('sec3').hidden)qr=requestAnimationFrame(quad)}
+window.startQuad=()=>{cancelAnimationFrame(qr);qr=requestAnimationFrame(quad)};
+window.drawRF=rfDraw;
+}
+
+{const $=id=>document.getElementById(id);const sw=n=>{[1,2,3].forEach(q=>{$('sec'+q).hidden=n!==q});$('secOpto').hidden=n!==4;[1,2,3,4].forEach(q=>$('tab'+q).setAttribute('aria-pressed',n===q));if(n===2)window.drawGates();if(n===3){window.drawRF();window.startQuad()}};[1,2,3,4].forEach(q=>$('tab'+q).onclick=()=>sw(q));if(location.hash==='#gates')sw(2);if(location.hash==='#rf')sw(3);if(location.hash==='#led'||location.hash==='#laser')sw(4)}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);if(p)p.appendChild(e);return e};
+// SVG text, "E_{Fn}" gives a real subscript
+const tx=(p,x,y,s,o={})=>{if(o.halo===1)tx(p,x,y,s,{...o,halo:2});const e=el('text',{x,y,'font-size':o.size||14,'font-weight':o.bold?700:400,fill:o.fill||'#1b1b1f','text-anchor':o.anchor||'start'},p);
+ if(o.halo===2){e.setAttribute('paint-order','stroke');e.setAttribute('stroke','#fff');e.setAttribute('stroke-width',4);e.setAttribute('stroke-linejoin','round')}
+ let down=false;s.split(/(_\{[^}]+\})/).forEach(q=>{if(!q)return;const sub=q.startsWith('_{'),n=el('tspan',{},e);if(sub){n.setAttribute('dy','0.28em');n.setAttribute('font-size','74%');down=true}else if(down){n.setAttribute('dy','-0.21em');down=false}n.textContent=sub?q.slice(2,-1):q});return e};
+const E_='#0b3d91',H_='#c00000',GREY='#595959',PUR='#3f2a56',ORG='#ff6140';
+const KT=0.02585,Q=1.602e-19;
+
+// ================= physics =================
+// Band edges: E_C = ec0 − φ, E_V = ev0 − φ (eV). Lengths in nm.
+const gan=x=>3.42*(1-x)+0.7*x-1.4*x*(1-x),algan=x=>3.42*(1-x)+6.1*x-0.7*x*(1-x);
+const algaas=x=>x<0.45?1.424+1.247*x:1.9+0.125*x+0.143*x*x;
+const MAT={L:{eps:10,Nc:2.3e18,Nv:3e19,me:0.2,mh:1.6},D:{eps:12.5,Nc:4.4e17,Nv:8e18,me:0.067,mh:0.38}};
+function layers(s){const L=[];
+ if(s.dev==='L'){const G=[0,-3.42],w=gan(s.x)-3.42,I=[0.7*w,0.7*w-3.42-w],a=algan(0.15)-3.42,A=[0.7*a,0.7*a-3.42-a],sw=0.06*s.x,sa=0.004;
+  if(s.homo)return[{n:'n-GaN',t:62,e:G,d:1e18,c:'#cfe0f4'},{n:'p-GaN',t:62,e:G,d:-1e18,c:'#f6d5d3'}];
+  L.push({n:'n-GaN',t:36,e:G,d:1e18,c:'#cfe0f4'});L.push({n:'',t:7,e:G,d:0,c:'#eef1f4'});
+  for(let k=0;k<3;k++){L.push({n:'InGaN',t:s.w,e:I,d:0,c:'#ffe08a',well:1,s0:-sw,s1:sw});L.push({n:'',t:7,e:G,d:0,c:'#eef1f4'})}
+  L.push(s.ebl?{n:'p-AlGaN',t:11,e:A,d:-1e18,c:'#d9c2ea',s0:sa,s1:-sa}:{n:'',t:11,e:G,d:-1e18,c:'#f6d5d3'});
+  L.push({n:'p-GaN',t:42,e:G,d:-1e18,c:'#f6d5d3'})}
+ else{const eg=x=>algaas(x),m=x=>[eg(x)-1.424-0.46*x,-1.424-0.46*x];
+  if(s.homo)return[{n:'n-GaAs',t:75,e:m(0),d:1e18,c:'#cfe0f4'},{n:'p-GaAs',t:75,e:m(0),d:-1e18,c:'#f6d5d3'}];
+  L.push({n:'n-AlGaAs cladding',t:40,e:m(0.6),d:1e18,c:'#cfe0f4'},{n:'waveguide',t:30,e:m(0.3),d:0,c:'#eef1f4'},{n:'GaAs',t:s.w,e:m(0),d:0,c:'#ffe08a',well:1},{n:'waveguide',t:30,e:m(0.3),d:0,c:'#eef1f4'},{n:'p-AlGaAs cladding',t:42,e:m(0.6),d:-1e18,c:'#f6d5d3'})}
+ return L}
+// Poisson with quasi-Fermi levels held flat across the active region (Newton, Blakemore statistics)
+let warm=null;
+function poisson(s,V){const M=MAT[s.dev],L=layers(s),h=0.5,ec0=[],ev0=[],d=[],sh=[];let x=0;const ed=[];
+ L.forEach(l=>{const n=Math.round(l.t/h);ed.push(x);for(let i=0;i<n;i++){ec0.push(l.e[0]);ev0.push(l.e[1]);d.push(l.d);sh.push((i===0&&l.s0||0)+(i===n-1&&l.s1||0))}x+=n*h});
+ const N=ec0.length,k=Q*1e6/(M.eps*8.854e-12)*1e-18,ks=1e-9/(M.eps*8.854e-12)/h,g=0.27;
+ let a0=0,a1=N-1;const wi=L.map((l,i)=>l.well?i:-1).filter(i=>i>=0);
+ if(wi.length){a0=Math.round(ed[wi[0]]/h);a1=Math.round((ed[wi[wi.length-1]]+L[wi[wi.length-1]].t)/h)+4}else{a0=N/2-60;a1=N/2+60}
+ const fn=[],fp=[];for(let i=0;i<N;i++){fn.push(i<=a1?0:-V*(i-a1)/(N-1-a1));fp.push(i>=a0?-V:-V*i/a0)}
+ const inv=u=>Math.log(u/(1-g*u)),pL=ec0[0]+KT*inv(d[0]/M.Nc),pR=ev0[N-1]+V-KT*inv(-d[N-1]/M.Nv);
+ let f=warm&&warm.length===N?warm.slice():ec0.map((_,i)=>pL+(pR-pL)*i/(N-1));f[0]=pL;f[N-1]=pR;
+ const h2=h*h;for(let it=0;it<400;it++){const A=new Float64Array(N),B=new Float64Array(N),D=new Float64Array(N);let mx=0;
+  for(let i=1;i<N-1;i++){const en=Math.exp(Math.min(60,-(fn[i]-ec0[i]+f[i])/KT)),ep=Math.exp(Math.min(60,-(ev0[i]-f[i]-fp[i])/KT)),n=M.Nc/(en+g),p=M.Nv/(ep+g),dn=n*en/(en+g)/KT,dp=-p*ep/(ep+g)/KT;
+   const r=(f[i-1]-2*f[i]+f[i+1])/h2+k*(p-n+d[i])+sh[i]*ks,b=-2/h2+k*(dp-dn);const m=b-(1/h2)*A[i-1];A[i]=(1/h2)/m;D[i]=(-r-(1/h2)*D[i-1])/m}
+  for(let i=N-2;i>0;i--){D[i]-=A[i]*D[i+1]}for(let i=1;i<N-1;i++){const q=Math.max(-0.08,Math.min(0.08,D[i]));f[i]+=q;mx=Math.max(mx,Math.abs(D[i]))}
+  if(mx<1e-5)break}
+ warm=f;return{h,N,L,ed,ec:f.map((v,i)=>ec0[i]-v),ev:f.map((v,i)=>ev0[i]-v),fn,fp,a0,a1}}
+// ground state in a potential (finite differences, Sturm bisection + inverse iteration)
+function ground(U,m,h){const N=U.length,t=0.0381/m/(h*h),D=U.map(u=>u+2*t);let lo=Math.min(...U),hi=lo+2;
+ for(let it=0;it<45;it++){const E=(lo+hi)/2;let q=D[0]-E,c=q<0;for(let i=1;i<N&&!c;i++){q=D[i]-E-t*t/(q||1e-12);c=q<0}if(c)hi=E;else lo=E}
+ const E=lo-1e-7;let y=new Array(N).fill(1);for(let it=0;it<4;it++){const c=[],z=[];let b=D[0]-E;c[0]=-t/b;z[0]=y[0]/b;for(let i=1;i<N;i++){b=D[i]-E+t*c[i-1];c[i]=-t/b;z[i]=(y[i]+t*z[i-1])/b}for(let i=N-2;i>=0;i--)z[i]-=c[i]*z[i+1];const nn=Math.sqrt(z.reduce((a,v)=>a+v*v,0));y=z.map(v=>v/nn)}
+ return{E:lo,y}}
+function levels(s,b){const M=MAT[s.dev],h=b.h;return b.L.map((l,i)=>({l,i})).filter(o=>o.l.well).map(({l,i})=>{const i0=Math.round(b.ed[i]/h),i1=i0+Math.round(l.t/h),p=Math.round(6/h),a=i0-p,z=i1+p;
+ const e=ground(b.ec.slice(a,z),M.me,h),q=ground(b.ev.slice(a,z).map(v=>-v),M.mh,h),ov=e.y.reduce((t,v,j)=>t+v*q.y[j],0);
+ return{a,z,i0,i1,Ee:e.E,Eh:-q.E,ye:e.y,yh:q.y,ov:ov*ov}})}
+const hvOf=(s,lv)=>lv.length?lv[lv.length>>1].Ee-lv[lv.length>>1].Eh:s.dev==='L'?3.40:1.42;
+// device constants (typical orders of magnitude)
+const LED={A:9e-4,Rs:4,Rth:180,Tmax:150},LAS={Rs:4,Rth:60,w:6e-4,ai:5,G0:45,Jtr:150,T0:150};
+let refC={key:'',hv:0,ov:1};
+function reference(s){const key=[s.dev,s.homo,s.w,s.x,s.ebl].join();if(refC.key!==key){let hv=s.dev==='L'?2.75:1.46,ov=1;warm=null;for(let k=0;k<2;k++){const lv=levels(s,poisson(s,hv));hv=hvOf(s,lv);ov=lv.length?lv[lv.length>>1].ov:1}refC={key,hv,ov};warm=null}return refC}
+function ledAt(s,I,r){const J=I/LED.A,x=s.x;let A=1e7,B=2e-11,C=1.5e-30,d=6e-7,inj=s.ebl?1/(1+J/900):1/(1+J/45);
+ if(s.homo){A=2e8;d=5e-5;inj=1}else{B*=r.ov/0.45;A*=1+Math.pow(Math.max(0,x-0.18)/0.08,2);d*=s.w/3}
+ const G=J*inj/(Q*d);let lo=1e10,hi=1e21;for(let i=0;i<70;i++){const n=Math.sqrt(lo*hi);if(A*n+B*n*n+C*n*n*n>G)hi=n;else lo=n}
+ const n=lo,iqe=inj*B*n*n/G;return{J,n,iqe,inj,P:iqe*0.75*r.hv*I}}
+function lasParam(s,T){const L=s.L*1e-4,am=Math.log(1/s.R)/L,gth=LAS.ai+am,Jth=s.homo?5e4*Math.exp((T-25)/60):LAS.Jtr*Math.exp(gth/LAS.G0)*Math.exp((T-25)/LAS.T0);return{am,Ith:Jth*LAS.w*L,Jth,sl:am/gth}}
+function lasAt(s,I,r,T){const p=lasParam(s,T),sp=Math.min(I,p.Ith)*(s.homo?0.002:0.014)*r.hv,P=I>p.Ith?0.5*0.85*r.hv*p.sl*(I-p.Ith):0;return{...p,P:P+sp,Pl:P,las:I>p.Ith}}
+const VjOf=(s,I,r,Ith)=>s.dev==='L'?r.hv+0.02+1.7*KT*Math.log(I/0.02):r.hv+0.04+1.6*KT*Math.log(Math.min(I,Ith)/Math.min(Ith,0.05));
+function operate(s,V){const r=reference(s),D=s.dev==='L'?LED:LAS;let T=s.dev==='L'?25:s.T,o={};const Ts=T;
+ for(let k=0;k<6;k++){const Ith=s.dev==='D'?lasParam(s,T).Ith:0;let lo=-60,hi=1;for(let i=0;i<60;i++){const m=(lo+hi)/2,I=Math.exp(m);if(VjOf(s,I,r,Ith)+I*D.Rs>V)hi=m;else lo=m}
+  const I=Math.exp(lo),q=s.dev==='L'?ledAt(s,I,r):lasAt(s,I,r,T);o={...q,I,Ith,Vj:Math.max(0,Math.min(V,VjOf(s,I,r,Ith)))};const nT=Ts+D.Rth*Math.max(0,I*V-q.P);T=s.dev==='L'?nT:(T+nT)/2;if(T>400)break}
+ o.Vj=Math.min(V,Math.max(o.Vj,o.I<1e-9?V:0));if(V<o.Vj)o.Vj=V;return{...o,T,V,hvr:r.hv}}
+const Pcod=s=>0.0582*(1-s.R)/(1+s.R);// W per facet: ≈ 3 MW/cm² inside an uncoated facet, 1 µm² spot
+
+// ================= state =================
+const S={dev:'L',homo:false,ebl:true,x:0.18,w:3,wL:3,wD:8,R:0.32,L:500,T:25,VL:2.8,VD:1.62};
+let O,B,LV,lam,col,dead=null,tdead=0,PX,PY,eScale;
+function rgb(l){if(l<400)return'#7b3fe4';if(l>700)return'#b3122a';let r=0,g=0,b=0;if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;return'rgb('+[r,g,b].map(v=>Math.round(225*Math.pow(v,0.8))).join()+')'}
+const lname=l=>l<400?'ultraviolet, invisible':l<440?'violet-blue':l<485?'blue':l<500?'cyan':l<565?'green':l<590?'yellow':l<625?'orange':l<700?'red':'near infrared, invisible';
+const fI=i=>i<1e-6?'< 1 µA':i<1e-3?(i*1e6).toFixed(0)+' µA':i<0.01?(i*1e3).toFixed(1)+' mA':(i*1e3).toFixed(0)+' mA';
+const fP=p=>p<1e-6?'< 1 µW':p<1e-3?(p*1e6).toFixed(0)+' µW':(p*1e3).toFixed(p<0.01?1:0)+' mW';
+
+// ================= device drawing =================
+const LI={// layer: name, text
+ sap:['Sapphire substrate','Transparent and cheap, but 16 % lattice mismatch with GaN: a thin buffer layer is grown first. The wafer is often patterned before epitaxy, to help the light out.'],
+ ngan:['n-GaN, Si-doped, a few µm','Grown by MOCVD at about 1050 °C (block 2: epitaxy). It brings the electrons sideways from the n-contact to the wells. A Cl₂ plasma etch opens the step down to it (block 3), because sapphire is an insulator.'],
+ qw:['Quantum wells: In_xGa_{1-x}N, 2–4 nm, with GaN barriers','Smaller gap, so electrons and holes fall in and stay. Grown colder (about 750 °C), otherwise the indium desorbs. Composition and thickness set the colour.'],
+ ebl:['Electron-blocking layer: p-AlGaN, 10–20 nm','Larger gap: a wall that stops the electrons which fly over the wells, while holes still get through.'],
+ pgan:['p-GaN, Mg-doped, ≈ 100–200 nm','Brings the holes. The dopant must be activated by an anneal that drives the hydrogen out. It conducts poorly, hence the ITO on top.'],
+ ito:['ITO, ≈ 100 nm','Transparent conductor (sputtered or evaporated): spreads the current over the whole mesa and lets the light out.'],
+ pc:['p-contact pad','Cr/Au or Ni/Au, evaporated and lifted off. The wire bond lands here (block 5).'],
+ nc:['n-contact pad','Ti/Al based, on the etched n-GaN.'],
+ junL:['Plain p–n junction','No well: n-GaN directly against p-GaN. The gap of GaN sets the emission, about 365 nm.'],
+ met:['p-metal, Ti/Pt/Au','Ohmic contact, deposited along the ridge. In real chips the laser is often soldered with this side down, close to the heat sink (block 5).'],
+ cap:['p⁺-GaAs cap','Very heavily doped, for a good ohmic contact.'],
+ pcl:['p-cladding: Al_{0.6}Ga_{0.4}As, ≈ 1–2 µm','Two jobs. Larger gap: it keeps the carriers in. Lower refractive index: it keeps the light in. A plasma etch turns it into a ridge a few µm wide.'],
+ wg:['Waveguide: Al_{0.3}Ga_{0.7}As, ≈ 0.1–0.2 µm each side','Undoped. Higher index than the cladding: the light is guided here, along the cavity.'],
+ qwD:['Quantum well: GaAs, 5–10 nm','Where electrons and holes meet. AlGaAs and GaAs have almost the same lattice constant, so MBE or MOCVD can stack them without strain.'],
+ ncl:['n-cladding: Al_{0.6}Ga_{0.4}As, ≈ 1–2 µm','Same two jobs as the p-cladding: confine the electrons and holes, and confine the light.'],
+ sub:['n-GaAs substrate','Conducting, so the n-contact is simply on the back. Thinned to about 100 µm before cleaving.'],
+ nme:['n-metal, AuGe/Ni/Au','Back contact, alloyed at about 400 °C.'],
+ fac:['Cleaved facet = mirror','The wafer is snapped along a (110) crystal plane: the facet is atomically flat. GaAs against air reflects about 32 %. A dielectric coating changes R.'],
+ junD:['Plain p–n junction','n-GaAs directly against p-GaAs: nothing holds the carriers, nothing guides the light.']};
+const htm=s=>s.replace(/_\{([^}]+)\}/g,'<sub>$1</sub>').replace(/_x/g,'<sub>x</sub>');
+let gStat,gDyn,bStat,bDyn,sel=null;
+const DV={L:{x0:130,x1:620,x2:800,pad:[190,270],npad:[690,765],yT:128,yq:178,yn:200},D:{x0:250,x1:800,yq:167}};
+function lay(p,id,x,y,w,h,c,o={}){const r=el('rect',{x,y,width:w,height:h,fill:c,'data-l':id,...o},p);if(sel===id){r.setAttribute('stroke',ORG);r.setAttribute('stroke-width',2.5)}return r}
+function tick(p,x,y,xt,yt,s,id){el('polyline',{points:`${x},${y} ${x-10},${y} ${xt+4},${yt}`,fill:'none',stroke:'#8a8f99','stroke-width':1},p);const t=tx(p,xt,yt+4,s,{anchor:'end',size:13,fill:'#2b3440'});t.setAttribute('data-l',id)}
+function drawDev(){const P=$('lddev');P.replaceChildren();gStat=el('g',{},P);gDyn=el('g',{},P);const g=gStat,glow=dead?0:S.dev==='L'?Math.min(1,Math.sqrt(O.P/0.12)):Math.min(1,Math.sqrt(O.P/0.03));
+ if(S.dev==='L'){const D=DV.L,X=D.x0,W=D.x1-D.x0;
+  if(glow>0.02){const gr=el('radialGradient',{id:'ldglow'},g);el('stop',{offset:0,'stop-color':col,'stop-opacity':0.55*glow},gr);el('stop',{offset:1,'stop-color':col,'stop-opacity':0},gr);el('ellipse',{cx:(D.x0+D.x1)/2,cy:D.yq,rx:430,ry:190,fill:'url(#ldglow)'},g)}
+  lay(g,'sap',X,262,D.x2-X,42,'#e3edf0',{stroke:'#b9c9cf'});tx(g,X+10,288,'sapphire',{size:14,fill:'#4a5a62'});
+  lay(g,'ngan',X,200,W,62,'#cfe0f4');lay(g,'ngan',D.x1-1,216,D.x2-D.x1+1,46,'#cfe0f4');tx(g,X+10,250,'n-GaN',{size:14,bold:true,fill:'#24507e'});
+  lay(g,'nc',D.npad[0],206,D.npad[1]-D.npad[0],10,'#c9a227');lay(g,'nc',D.npad[0],206,0,0,'none');
+  if(S.homo){lay(g,'pgan',X,136,W,64,'#f6d5d3');lay(g,'junL',X,197,W,6,'#b9a8c8');tick(g,X,200,X-16,200,'junction','junL')}
+  else{lay(g,'qw',X,160,W,40,'#eef1f4');[166,177,188].forEach(y=>lay(g,'qw',X,y,W,5+Math.min(2,(S.w-3)),'#ffcf4d'));tick(g,X,180,X-16,190,'quantum wells','qw');
+   if(S.ebl){lay(g,'ebl',X,150,W,10,'#d9c2ea');tick(g,X,155,X-16,164,'e⁻ blocking','ebl')}else lay(g,'pgan',X,150,W,10,'#f6d5d3');
+   lay(g,'pgan',X,112+24,W,14,'#f6d5d3')}
+  lay(g,'ito',X,128,W,8,'#bfe6dc');tick(g,X,132,X-16,118,'ITO','ito');tick(g,X,143,X-16,141,'p-GaN','pgan');
+  lay(g,'pc',D.pad[0],116,D.pad[1]-D.pad[0],12,'#c9a227');
+  if(!dead)tx(g,(D.pad[0]+D.pad[1])/2,106,'+ '+O.V.toFixed(2)+' V',{anchor:'middle',bold:true,size:17,fill:H_,halo:1});tx(g,(D.npad[0]+D.npad[1])/2,196,'0 V',{anchor:'middle',bold:true,size:17,fill:H_,halo:1});
+  if(dead==='heat'){el('rect',{x:X+60,y:132,width:170,height:70,fill:'#2b1d12',opacity:0.85,rx:18},g);banner(g,'Burn-out','The junction went above ≈ '+LED.Tmax+' °C. Reset the device.')}}
+ else{const D=DV.D,X=D.x0,W=D.x1-X;
+  // side view along the cavity
+  lay(g,'met',X,72,W,10,'#c9a227');lay(g,'cap',X,82,W,12,'#e9b7b4');
+  lay(g,S.homo?'junD':'pcl',X,94,W,42,'#f6d5d3');
+  if(S.homo){lay(g,'junD',X,136,W,31,'#f6d5d3');lay(g,'junD',X,167,W,31,'#cfe0f4');el('line',{x1:X,y1:167,x2:X+W,y2:167,stroke:'#8a6aa8','stroke-width':1.5},g)}
+  else{lay(g,'wg',X,136,W,62,'#eef1f4');lay(g,'qwD',X,163,W,4+S.w/2,'#ffcf4d')}
+  lay(g,S.homo?'junD':'ncl',X,198,W,42,'#cfe0f4');lay(g,'sub',X,240,W,36,'#b9cbe0');lay(g,'nme',X,276,W,9,'#c9a227');
+  if(glow>0.02&&O.las&&!S.homo){const gr=el('linearGradient',{id:'ldgl',x1:0,y1:0,x2:0,y2:1},g);[[0,0],[0.5,0.5*glow],[1,0]].forEach(([a,b])=>el('stop',{offset:a,'stop-color':col,'stop-opacity':b},gr));el('rect',{x:X,y:122,width:W,height:92,fill:'url(#ldgl)','pointer-events':'none'},g);
+   const out=Math.max(0.15,1-S.R)*glow;el('path',{d:`M${X+W} 154 L900 138 V198 L${X+W} 182 Z`,fill:col,opacity:0.35*out},g);el('path',{d:`M${X} 154 L205 146 V190 L${X} 182 Z`,fill:col,opacity:0.35*out},g)}
+  tx(g,X+10,121,S.homo?'p-GaAs':'p-AlGaAs cladding',{size:13,bold:true,fill:'#8c2f2a'});tx(g,X+10,224,S.homo?'n-GaAs':'n-AlGaAs cladding',{size:13,bold:true,fill:'#24507e'});tx(g,X+10,263,'n-GaAs substrate',{size:13,fill:'#24507e'});
+  [X,X+W].forEach(x=>{lay(g,'fac',x-3,72,6,213,S.R>0.5?'#5b6472':'#9fb0c2')});tx(g,X+W,64,'mirror',{anchor:'middle',size:13,bold:true,fill:'#46505e'});tx(g,X,64,'mirror',{anchor:'middle',size:13,bold:true,fill:'#46505e'});
+  if(!dead)tx(g,X+W/2,64,'+ '+O.V.toFixed(2)+' V',{anchor:'middle',bold:true,size:17,fill:H_});tx(g,X+W/2,304,'0 V',{anchor:'middle',bold:true,size:17,fill:H_});
+  if(!dead)tx(g,X+W/2,24,'side view, along the cavity (real length '+S.L+' µm)',{anchor:'middle',size:13,fill:GREY});
+  // front view of the ridge
+  tx(g,85,24,'front view',{anchor:'middle',size:13,fill:GREY});
+  lay(g,'sub',20,240,130,36,'#b9cbe0');lay(g,S.homo?'junD':'ncl',20,198,130,42,'#cfe0f4');
+  if(S.homo){lay(g,'junD',20,136,130,31,'#f6d5d3');lay(g,'junD',20,167,130,31,'#cfe0f4')}else{lay(g,'wg',20,136,130,62,'#eef1f4');lay(g,'qwD',20,163,130,4+S.w/2,'#ffcf4d')}
+  lay(g,S.homo?'junD':'pcl',20,122,130,14,'#f6d5d3');lay(g,S.homo?'junD':'pcl',62,94,46,28,'#f6d5d3');lay(g,'cap',62,82,46,12,'#e9b7b4');lay(g,'met',62,72,46,10,'#c9a227');lay(g,'nme',20,276,130,9,'#c9a227');
+  if(!S.homo&&glow>0.02)el('ellipse',{cx:85,cy:167,rx:34,ry:22,fill:col,opacity:(O.las?0.65:0.2)*glow,'pointer-events':'none'},g);
+  tx(g,85,62,'ridge ≈ 3 µm',{anchor:'middle',size:12,fill:GREY});
+  if(!S.homo){tx(g,156,149,'waveguide',{size:12,fill:'#2b3440'});tx(g,156,202,'GaAs well',{size:12,fill:'#2b3440'});el('line',{x1:151,y1:168,x2:164,y2:190,stroke:'#8a8f99'},g)}
+  if(dead==='cod'){el('path',{d:`M${X+W+4} 150 l-26 6 l12 8 l-30 6 l28 7 l-14 8 l30 4 Z`,fill:'#2b1d12'},g);banner(g,'Facet destroyed (COD)','The light itself melted the output mirror. Reset the device.')}
+  if(dead==='heat')banner(g,'Burn-out','The junction overheated. Reset the device.')}}
+function banner(g,a,b){el('rect',{x:300,y:4,width:420,height:54,fill:'#fff',stroke:H_,'stroke-width':2},g);tx(g,510,27,a,{anchor:'middle',size:19,bold:true,fill:H_});tx(g,510,48,b,{anchor:'middle',size:13,fill:GREY})}
+$('lddev').addEventListener('click',e=>{const t=e.target.closest('[data-l]');if(!t)return;sel=t.dataset.l;showLayer();drawDev()});
+function showLayer(){$('ldlay').innerHTML=sel&&LI[sel]?'<b>'+htm(LI[sel][0])+'.</b> '+LI[sel][1]:'Click a layer to see what it is made of, what it does and how it is made. '+(S.dev==='L'?'Thicknesses not to scale.':'The layers are drawn much thicker than they are: the whole guided stack is less than 1 µm tall for a cavity of several hundred µm.')}
+
+// ================= band diagram =================
+const BX0=56,BX1=880,BY0=44,BY1=396;
+function curve(a,s=1){let d='';for(let i=0;i<B.N;i++)d+=(i?'L':'M')+PX(i).toFixed(1)+' '+PY(a[i]).toFixed(1);return d}
+function drawBand(){const P=$('ldband');P.replaceChildren();bStat=el('g',{},P);bDyn=el('g',{},P);const g=bStat,sc=(BX1-BX0)/B.N;PX=i=>BX0+(i+0.5)*sc;
+ let mx=Math.max(...B.ec)+0.28,mn=Math.min(...B.ev)-0.28;eScale=(BY1-BY0)/(mx-mn);PY=e=>BY0+(mx-e)*eScale;
+ let k=0;B.L.forEach(l=>{const w=Math.round(l.t/B.h)*sc,x=BX0+k*sc;el('rect',{x,y:BY0-18,width:w,height:BY1-BY0+26,fill:l.c,opacity:l.well?0.55:0.4},g);if(l.n)tx(g,x+w/2,l.well&&S.dev==='L'?BY1+22:BY0-24,l.n,{anchor:'middle',size:l.well?12:13,bold:true,fill:'#2b3440'});k+=Math.round(l.t/B.h)});
+ // quasi-Fermi levels
+ const dash=(a,i0,i1,c)=>{let d='';for(let i=i0;i<i1;i++)d+=(i===i0?'M':'L')+PX(i).toFixed(1)+' '+PY(a[i]).toFixed(1);el('path',{d,fill:'none',stroke:c,'stroke-width':1.5,'stroke-dasharray':'7 5'},g)};
+ if(O.Vj<0.03){dash(B.fn,0,B.N,GREY);tx(g,(BX0+BX1)/2,PY(0)+18,'E_{F}: one Fermi level, no current',{anchor:'middle',size:13,bold:true,fill:GREY,halo:1})}
+ else{dash(B.fn,0,B.a1+1,E_);dash(B.fp,B.a0,B.N,H_);tx(g,BX0+6,PY(0)+(B.ec[0]>0?16:16),'E_{Fn}',{size:14,bold:true,fill:E_,halo:1});tx(g,BX1-6,PY(-O.Vj)-7,'E_{Fp}',{anchor:'end',size:14,bold:true,fill:H_,halo:1});
+  const x=BX0+58;if(O.Vj*eScale>40){el('line',{x1:x,y1:PY(0)+3,x2:x,y2:PY(-O.Vj)-3,stroke:PUR,'stroke-width':1.3},g);el('path',{d:`M${x-4} ${PY(0)+10} L${x} ${PY(0)+2} L${x+4} ${PY(0)+10} M${x-4} ${PY(-O.Vj)-10} L${x} ${PY(-O.Vj)-2} L${x+4} ${PY(-O.Vj)-10}`,fill:'none',stroke:PUR,'stroke-width':1.3},g);el('line',{x1:x-6,y1:PY(-O.Vj),x2:PX(B.a0),y2:PY(-O.Vj),stroke:H_,'stroke-width':1,'stroke-dasharray':'2 4'},g);tx(g,x+8,PY(-O.Vj/2)+5,'qV_{j} = '+O.Vj.toFixed(2)+' eV',{size:13,bold:true,fill:PUR,halo:1})}}
+ el('path',{d:curve(B.ec),fill:'none',stroke:E_,'stroke-width':2.8,'stroke-linejoin':'round'},g);el('path',{d:curve(B.ev),fill:'none',stroke:H_,'stroke-width':2.8,'stroke-linejoin':'round'},g);
+ tx(g,BX0+6,PY(B.ec[2])-12,'E_{C}',{size:16,bold:true,fill:E_,halo:1});tx(g,BX0+6,PY(B.ev[2])+22,'E_{V}',{size:16,bold:true,fill:H_,halo:1});
+ // confined levels and wave functions
+ LV.forEach(q=>{[[q.Ee,q.ye,E_,-1],[q.Eh,q.yh,H_,1]].forEach(([e,y,c,sg])=>{const m=Math.max(...y.map(Math.abs)),A=Math.min(20,0.16*eScale);let d='';y.forEach((v,j)=>d+=(j?'L':'M')+PX(q.a+j).toFixed(1)+' '+(PY(e)+sg*A*v*v/(m*m)).toFixed(1));el('path',{d:d+'Z',fill:c,opacity:0.22},g);el('line',{x1:PX(q.i0)-sc/2,x2:PX(q.i1)-sc/2,y1:PY(e),y2:PY(e),stroke:c,'stroke-width':1.6},g)})});
+ const hx=S.homo?BX1-130:BX0+10,hy=S.homo?PY((B.ec[B.N-1]+B.ev[B.N-1])/2)-4:BY0+10;tx(g,hx,hy,'hν = '+(1239.84/lam).toFixed(2)+' eV',{size:15,bold:true,fill:PUR,halo:1});tx(g,hx,hy+19,'λ = '+lam.toFixed(0)+' nm',{size:15,bold:true,fill:PUR,halo:1});
+ // scales
+ const eb=S.dev==='L'?0.5:0.2,yb=BY1-6;el('path',{d:`M${BX0-34} ${yb} h8 m-4 0 v${-eb*eScale} m-4 0 h8`,stroke:'#1b1b1f','stroke-width':1.3,fill:'none'},g);const t=tx(g,0,0,eb+' eV',{size:12,anchor:'middle'});t.setAttribute('transform',`translate(${BX0-38} ${yb-eb*eScale/2}) rotate(-90)`);
+ const x9=BX1-10/B.h*sc;el('path',{d:`M${x9} ${BY1+14} v8 m0 -4 H${BX1} m0 -4 v8`,stroke:'#1b1b1f','stroke-width':1.3,fill:'none'},g);tx(g,x9-6,BY1+23,'10 nm',{anchor:'end',size:12});
+ tx(g,BX0,BY1+23,'growth direction →',{size:12,fill:GREY})}
+
+// ================= charts =================
+function axes(P,xl,yl,xm,ym,xt,yt,xf=String,x0=0){P.replaceChildren();const X=x=>54+(x-x0)/(xm-x0)*356,Y=y=>228-y/ym*196;el('path',{d:'M54 32 V228 H412',stroke:GREY,fill:'none'},P);
+ xt.forEach(t=>{el('line',{x1:X(t),y1:228,x2:X(t),y2:233,stroke:GREY},P);tx(P,X(t),246,xf(t),{anchor:'middle',size:12,fill:GREY})});yt.forEach(t=>{el('line',{x1:49,y1:Y(t),x2:54,y2:Y(t),stroke:GREY},P);tx(P,46,Y(t)+4,String(t),{anchor:'end',size:12,fill:GREY})});
+ tx(P,233,264,xl,{anchor:'middle',size:13,bold:true});const e=tx(P,0,0,yl,{anchor:'middle',size:13,bold:true});e.setAttribute('transform','translate(14 130) rotate(-90)');return{X,Y}}
+const nice=m=>{const p=Math.pow(10,Math.floor(Math.log10(m)));return[1,2,5,10].map(k=>k*p).find(k=>k>=m)};
+function charts(){const P=$('ldli'),r=reference(S);let pts=[];const vm=S.dev==='L'?4:2.1;
+ for(let v=S.dev==='L'?2.2:1.2;v<=vm+0.001;v+=vm/160){const o=operate(S,v);pts.push([o.I*1e3,o.P*1e3,o]);if(S.dev==='L'?o.T>=LED.Tmax:o.Pl>=Pcod(S))break}
+ const im=Math.max(...pts.map(p=>p[0])),pm=Math.max(...pts.map(p=>p[1])),ym=nice(pm*1.05),xs=nice(im/4)>im/2.5?nice(im/4)/2:nice(im/4),xm=im*1.05,xt=[];for(let q=0;q<=xm;q+=xs)xt.push(+q.toFixed(3));
+ const a=axes(P,'current I (mA)',S.dev==='L'?'optical power (mW)':'power per facet (mW)',xm,ym,xt,[0,0.2,0.4,0.6,0.8,1].map(q=>+(q*ym).toPrecision(3)));
+ el('path',{d:pts.map((p,i)=>(i?'L':'M')+a.X(p[0]).toFixed(1)+' '+a.Y(p[1]).toFixed(1)).join(''),fill:'none',stroke:ORG,'stroke-width':2.6},P);
+ if(S.dev==='L'&&!S.homo){const q=pts.reduce((m,p)=>p[2].iqe>m[2].iqe?p:m,pts[0]),sl=q[1]/q[0];el('path',{d:`M54 228 L${a.X(Math.min(xm,ym/sl)).toFixed(1)} ${a.Y(Math.min(ym,xm*sl)).toFixed(1)}`,stroke:'#8a8f99','stroke-dasharray':'5 4',fill:'none'},P);tx(P,408,218,'dashed: without droop',{anchor:'end',size:12,fill:GREY})}
+ if(S.dev==='D'){const Ith=O.Ith*1e3;if(Ith<xm){el('line',{x1:a.X(Ith),y1:32,x2:a.X(Ith),y2:228,stroke:'#2a7fd4','stroke-dasharray':'4 4'},P);tx(P,a.X(Ith)+5,46,'threshold I_{th} = '+Ith.toFixed(1)+' mA',{size:13,bold:true,fill:'#2a7fd4',halo:1})}else tx(P,60,46,'I_{th} ≈ '+(Ith/1e3).toFixed(1)+' A, far outside this chart',{size:13,bold:true,fill:'#2a7fd4'});
+  const pc=Pcod(S)*1e3;if(pc<ym){el('line',{x1:54,y1:a.Y(pc),x2:412,y2:a.Y(pc),stroke:H_,'stroke-dasharray':'6 4'},P);tx(P,408,a.Y(pc)+(a.Y(pc)<64?16:-6),'facet limit ≈ '+pc.toFixed(0)+' mW',{anchor:'end',size:12,bold:true,fill:H_,halo:1})}}
+ tx(P,60,22,'light out versus current',{size:14,bold:true,fill:PUR});
+ if(!dead)el('circle',{cx:a.X(Math.min(xm,O.I*1e3)),cy:a.Y(Math.min(ym,O.P*1e3)),r:6,fill:PUR},P);else tx(P,240,140,'device destroyed',{anchor:'middle',size:20,bold:true,fill:H_,halo:1});
+ // spectrum
+ const Z=$('ldsp'),las=S.dev==='D';
+ if(!las){const b=axes(Z,'wavelength λ (nm)','intensity (normalised)',680,1.1,[350,400,450,500,550,600,650],[0,0.5,1],String,340);const f=(S.homo?10:20+Math.max(0,S.x-0.18)*120)/2.355;// typical measured widths
+  for(let l=380;l<680;l+=4)el('rect',{x:b.X(l),y:221,width:b.X(4)-b.X(0)+0.5,height:7,fill:rgb(Math.max(400,l))},Z);
+  if(!dead&&O.P>1e-6){let d='M'+b.X(340)+' '+b.Y(0);for(let l=340;l<=680;l+=1.5)d+='L'+b.X(l).toFixed(1)+' '+b.Y(Math.exp(-((l-lam)**2)/(2*f*f))).toFixed(1);el('path',{d:d+'L'+b.X(680)+' '+b.Y(0),fill:col,'fill-opacity':0.3,stroke:col,'stroke-width':2.4},Z);tx(Z,Math.max(b.X(lam),120),b.Y(1)-6+0,lam.toFixed(0)+' nm, width ≈ '+(2.355*f).toFixed(0)+' nm',{anchor:'middle',size:13,bold:true,fill:PUR,halo:1})}else tx(Z,240,130,dead?'no light':'no light yet',{anchor:'middle',size:16,fill:GREY});
+  tx(Z,60,22,'spectrum of the light',{size:14,bold:true,fill:PUR})}
+ else{const c=Math.round(lam/10)*10,lo=c-45,hi=c+45,b=axes(Z,'wavelength λ (nm)','intensity (normalised)',hi,1.1,[-40,-20,0,20,40].map(q=>c+q),[0,0.5,1],String,lo);
+  if(!dead&&O.P>1e-6){const f=11,ex=O.las?Math.max(0.02,Math.min(1,0.06/(O.I/O.Ith-1+0.02))):1;let d='';for(let l=lo;l<=hi;l+=1)d+=(d?'L':'M')+b.X(l).toFixed(1)+' '+b.Y(ex*Math.exp(-((l-lam)**2)/(2*f*f))).toFixed(1);el('path',{d,fill:'none',stroke:col,'stroke-width':2},Z);
+   if(O.las){el('line',{x1:b.X(lam),x2:b.X(lam),y1:228,y2:b.Y(1),stroke:col,'stroke-width':2.4},Z);tx(Z,b.X(lam)+8,b.Y(1)+4,'laser line(s), < 1 nm wide',{size:13,bold:true,fill:PUR,halo:1});
+    // zoom on the cavity modes
+    const dm=lam*lam/(2*4*S.L*1e3),x0=256,w=150,y0=150,sp=1.5;el('rect',{x:x0,y:y0-72,width:w,height:106,fill:'#fff',stroke:'#8a8f99'},Z);const sg=0.12+0.35*ex*4;for(let m=-40;m<=40;m++){const q=m*dm;if(Math.abs(q)>sp/2)continue;const v=Math.exp(-q*q/(2*sg*sg));el('line',{x1:x0+w/2+q/sp*w,x2:x0+w/2+q/sp*w,y1:y0,y2:y0-58*v-1,stroke:col,'stroke-width':1.8},Z)}
+    tx(Z,x0+w/2,y0+14,'zoom on '+sp+' nm: cavity',{anchor:'middle',size:12,fill:GREY});tx(Z,x0+w/2,y0+28,'modes every '+dm.toFixed(2)+' nm',{anchor:'middle',size:12,fill:GREY})}
+   else tx(Z,b.X(lam),b.Y(1)-6,'spontaneous emission, broad',{anchor:'middle',size:13,bold:true,fill:PUR,halo:1})}
+  else tx(Z,240,130,dead?'no light':'no light yet',{anchor:'middle',size:16,fill:GREY});
+  tx(Z,60,22,'spectrum of the light',{size:14,bold:true,fill:PUR})}}
+
+// ================= text =================
+function texts(){const r=O;let t;
+ if(dead==='heat')t='<b>Destroyed: burn-out.</b> The current rises very fast with the voltage. This is why LEDs and lasers are driven by a <b>current source</b>, not by a voltage source.';
+ else if(dead==='cod')t='<b>Destroyed: catastrophic optical damage.</b> The facet absorbs a little light, heats up, its gap shrinks, it absorbs more: it melts within nanoseconds. Real lasers get a passivated and coated facet.';
+ else if(r.I<1e-5)t=r.V<0.05?'<b>Equilibrium.</b> The built-in barrier keeps electrons on the n side and holes on the p side. They never meet: no light.':'<b>Below turn-on.</b> The voltage lowers the barrier, but not enough yet. Only a few carriers have enough energy to cross.';
+ else if(S.homo)t=S.dev==='L'?'<b>No well, almost no light.</b> Electrons and holes cross the junction and spread over hundreds of nm. They are so diluted that they meet defects before they meet each other. The little light is ultraviolet, set by the gap of GaN.':'<b>No laser effect.</b> Carriers spread over a few µm and nothing guides the light: the threshold would be ≈ '+(r.Ith).toFixed(1)+' A. The first lasers (1962) were like this: short pulses, cooled to 77 K.';
+ else if(S.dev==='L')t=(r.inj<0.8?'<b>Electrons overshoot the wells.</b> '+(S.ebl?'':'Without the blocking layer ')+(S.ebl?'Some':'some')+' cross the active region and are lost in the p-GaN. ':'<b>The LED is on.</b> Electrons and holes fall into the wells and recombine there. Each radiative recombination gives one photon, in a random direction (spontaneous emission). ')+(r.J>60?'At this current the wells are crowded: three-carrier (Auger) recombination takes over and the efficiency drops. This is the <b>droop</b>.':'');
+ else if(!r.las)t='<b>Below threshold: the laser is just a poor LED.</b> Photons are emitted at random and most are lost. The well does not yet amplify light enough to pay for the losses at the mirrors.';
+ else t='<b>Laser effect.</b> A photon passing through the well triggers the recombination of another pair and leaves with a twin: same direction, same phase, same colour (stimulated emission). The mirrors send part of the light back for another pass. Extra current now becomes light: the carrier density and qV<sub>j</sub> stop rising.';
+ $('ldreg').innerHTML=t;
+ const on=!dead&&r.P>1e-6;const it=[['I',fI(r.I)],[S.dev==='L'?'optical power':'power per facet',dead?'0':fP(r.P)],['T<sub>junction</sub>',r.T>200?'> 200 °C':r.T.toFixed(0)+' °C']];if(S.dev==='L')it.splice(1,0,['J',r.J<1?'< 1 A/cm²':r.J.toFixed(0)+' A/cm²'],['internal efficiency',r.I<1e-6?'–':r.iqe<0.01?'< 1 %':(100*r.iqe).toFixed(0)+' %']);else it.splice(1,0,['I<sub>th</sub>',r.Ith>1?r.Ith.toFixed(1)+' A':(r.Ith*1e3).toFixed(1)+' mA'],['J<sub>th</sub>',r.Jth.toFixed(0)+' A/cm²']);
+ $('ldnum').innerHTML=`<span><i id="ldsw" style="background:${on?col:'#ddd'}"></i><b>λ ≈ ${lam.toFixed(0)} nm</b> (${lname(lam)})</span>`+it.map(([a,b])=>`<span>${a} = <b>${b}</b></span>`).join('');
+ $('ldkey').innerHTML=S.dev==='L'?'<b>Why a heterostructure?</b> A 3 nm well gathers in a tiny volume the carriers that a plain junction spreads over hundreds of nm. More indium: smaller gap, longer wavelength. But InGaN is strained on GaN, and its internal field tilts the wells: electrons and holes sit on opposite sides, and thick or indium-rich wells become inefficient. Compare 18 % and 30 % indium.':'<b>Why a <i>double</i> confinement?</b> The well holds the carriers, the waveguide holds the light, and both overlap. A laser needs two things: gain (more electrons at the top than at the bottom of the transition, which requires qV<sub>j</sub> &gt; hν) and feedback (the mirrors). Threshold = gain equal to losses: g<sub>th</sub> = α<sub>i</sub> + (1/L) ln(1/R).';
+ $('ldnote').innerHTML=(S.dev==='L'?'Model: 1D Poisson and Schrödinger equations solved in your browser, three wells (real LEDs often have 5 to 10), 300 × 300 µm chip. The efficiency uses the ABC model (defects, light, Auger) with typical coefficients, and the published ones vary a lot. Internal field set to about half its theoretical value, as usual in LED simulations. ':'Model: 1D Poisson and Schrödinger equations solved in your browser, logarithmic gain, 3 µm ridge (≈ 6 µm with current spreading). Band gaps and offsets: Ioffe Institute database. Facet limit ≈ 3 MW/cm² for an unprotected facet (typical, passivated facets stand 10 MV or more). In the device, light travels along the cavity, so perpendicular to the axis of the band diagram. ').replace('10 MV or more','more than 10 MW/cm²')+'Illustrative values, orders of magnitude only. Carriers and photons are slowed down enormously, and only a few are drawn.'}
+
+// ================= carriers and photons =================
+let bp=[],bw=[],dp=[],dph=[],acc={},tNow=0;
+const rate=()=>dead||O.I<1e-5?0:Math.min(1,0.12+0.88*Math.sqrt(O.I/(S.dev==='L'?0.15:0.06)));
+const clear=()=>{bp=[];bw=[];dp=[];dph=[];acc={}};
+const every=(k,r,dt)=>{acc[k]=(acc[k]||0)+r*dt;if(acc[k]>=1){acc[k]-=1;return true}return false};
+const at=(a,x)=>{const sc=(BX1-BX0)/B.N;return a[Math.max(0,Math.min(B.N-1,Math.round((x-BX0)/sc-0.5)))]};
+function wave(p,x,y,len,ang,c,amp=5,lamb=11,ph=0,op=1,w=2){let d='';const n=Math.round(len/2);for(let i=0;i<=n;i++){const u=i/n*len,env=Math.sin(Math.PI*i/n),v=amp*env*Math.sin(2*Math.PI*u/lamb+ph);d+=(i?'L':'M')+(x+u*Math.cos(ang)-v*Math.sin(ang)).toFixed(1)+' '+(y+u*Math.sin(ang)+v*Math.cos(ang)).toFixed(1)}el('path',{d,fill:'none',stroke:c,'stroke-width':w,opacity:op,'stroke-linecap':'round'},p)}
+function eDot(p,x,y,r=4.2){el('circle',{cx:x,cy:y,r,fill:E_},p)}
+function hDot(p,x,y,r=4.4){el('circle',{cx:x,cy:y,r,fill:'#fff',stroke:H_,'stroke-width':1.8},p)}
+const off=t=>eScale*(0.02+0.06*t);// thermal energy above the band edge, px
+function stepBand(dt){const r=rate(),wells=LV.length?LV.map(q=>({x:PX((q.i0+q.i1)/2)-0.5,w:(PX(q.i1)-PX(q.i0)),q})):null,mid=(BX0+BX1)/2;
+ // carriers that try and fail
+ if(every('te',1.6*(1-r),dt))bp.push({k:'e',x:BX0+4,v:70+30*Math.random(),th:Math.random(),try:1});if(every('th',1.6*(1-r),dt))bp.push({k:'h',x:BX1-4,v:-(60+30*Math.random()),th:Math.random(),try:1});
+ const f=7*r;if(every('ie',f,dt))bp.push({k:'e',x:BX0+4,v:110,th:Math.random(),t:pick(1)});if(every('ih',f*(O.las||S.homo||S.dev==='D'?1:0.98),dt))bp.push({k:'h',x:BX1-4,v:-95,th:Math.random(),t:pick(0)});
+ function pick(e){if(!wells)return e&&Math.random()<0.7||!e&&Math.random()<0.3?mid+30+Math.random()*230:mid-30-Math.random()*200;if(S.dev==='L'&&e&&Math.random()>O.inj)return BX1-30-Math.random()*150;return Math.floor(Math.random()*wells.length)}
+ bp.forEach(p=>{const e=p.k==='e',bnd=e?B.ec:B.ev;p.age=(p.age||0)+dt;
+  if(p.s==='rec'){p.u+=dt/0.22;if(p.u>=1)p.dead=1;return}
+  if(p.s==='trap'){p.cap=Math.min(1,p.cap+dt/0.3);p.x=p.x0+Math.sin(p.age*5+p.th*9)*p.wd;return}
+  const nx=p.x+p.v*dt;
+  if(p.try){const e0=e?B.ec[0]+0.03+0.07*p.th:B.ev[B.N-1]-0.03-0.07*p.th;if(e?at(bnd,nx)>e0:at(bnd,nx)<e0){p.v=-p.v;p.back=1}else p.x=nx;if(p.back&&(p.x<BX0+4||p.x>BX1-4)||p.age>7)p.dead=1;if((e&&p.x>mid-20)||(!e&&p.x<mid+20)){p.v=-p.v;p.back=1}return}
+  p.x=nx;if(wells&&Number.isInteger(p.t)){const w=wells[Math.min(p.t,wells.length-1)];if(e?p.x>=w.x:p.x<=w.x){p.s='trap';p.cap=0;p.well=p.t;p.x0=w.x;p.wd=Math.max(2,w.w/2-6);p.y0=y0(p)}}
+  else if(e?p.x>=p.t:p.x<=p.t){p.s='trap';p.cap=1;p.x0=p.x;p.wd=6;p.free=1}
+  if(p.x<BX0||p.x>BX1)p.dead=1});
+ function y0(p){return p.k==='e'?PY(at(B.ec,p.x-14))-off(p.th):PY(at(B.ev,p.x+14))+off(p.th)}
+ // recombination
+ bp.filter(p=>p.k==='e'&&p.s==='trap'&&p.cap>=1&&p.age>0).forEach(e=>{if(e.free){e.wait=(e.wait||0)+dt;if(e.wait>0.5){const h=bp.find(q=>q.k==='h'&&q.free&&!q.used&&q.s==='trap'&&S.homo);const rad=S.homo?Math.random()<0.06:false;fire(e,h||null,rad)}return}
+  const h=bp.find(q=>q.k==='h'&&q.s==='trap'&&q.cap>=1&&q.well===e.well);if(!h)return;e.wait=(e.wait||0)+dt;if(e.wait>0.35){const q=O.iqe/Math.max(0.05,O.inj);fire(e,h,S.dev==='L'?Math.random()<q:Math.random()<0.85)}});
+ function yOf(p){if(p.s==='trap'&&!p.free)return PY(p.k==='e'?LV[p.well].Ee:LV[p.well].Eh)+(p.k==='e'?-3:3);return p.k==='e'?PY(at(B.ec,p.x))-off(p.th):PY(at(B.ev,p.x))+off(p.th)}
+ function fire(e,h,rad){e.s='rec';e.u=0;e.ya=yOf(e);e.yb=h?yOf(h):PY(at(B.ev,e.x))+4;e.rad=rad;if(h){h.s='rec';h.u=0;h.ya=h.yb=e.yb}const y=(e.ya+e.yb)/2;
+  if(!rad)bw.push({x:e.x,y,t:0,heat:1});else if(S.dev==='D'&&O.las&&!S.homo)bw.push({x:e.x,y,t:-0.35,st:1});else bw.push({x:e.x,y,t:0,a:-Math.PI/2+(Math.random()-0.5)*0.9*(Math.random()<0.5?1:1)+(Math.random()<0.5?Math.PI:0)})}
+ bp=bp.filter(p=>!p.dead&&p.age<14);['e','h'].forEach(k=>{const m=bp.filter(p=>p.k===k&&p.s==='trap');if(m.length>9)m[0].dead=1});bp=bp.filter(p=>!p.dead);
+ bw.forEach(w=>w.t+=dt);bw=bw.filter(w=>w.t<(w.heat?0.7:1.5));
+ // draw
+ const g=bDyn;g.replaceChildren();
+ bw.forEach(w=>{if(w.heat){const o=1-w.t/0.7;[-7,0,7].forEach(d=>el('path',{d:`M${w.x+d} ${w.y-8-w.t*20} q4 -5 0 -10 q-4 -5 0 -10`,stroke:'#e06c3c',fill:'none','stroke-width':1.8,opacity:o},g))}
+  else if(w.st){const s=150;if(w.t<0)wave(g,w.x-44+(w.t)*s,w.y,38,0,col,6,11,0,1,2.4);else{const o=Math.min(1,(1.5-w.t)*1.5);[-9,9].forEach(d=>wave(g,w.x+6+w.t*s,w.y+d,38,0,col,6,11,0,o,2.4))}}
+  else{const u=8+w.t*110;wave(g,w.x+u*Math.cos(w.a),w.y+u*Math.sin(w.a),38,w.a,col,5,11,0,Math.min(1,(1.5-w.t)*1.6),2.4)}});
+ bp.forEach(p=>{const e=p.k==='e';let y;if(p.s==='rec'){const u=Math.min(1,p.u);y=p.ya+(p.yb-p.ya)*u*u;if(e)el('line',{x1:p.x,y1:p.ya,x2:p.x,y2:y,stroke:p.rad?col:'#8a8f99','stroke-width':2,'stroke-dasharray':'3 3'},g)}
+  else if(p.s==='trap'&&!p.free)y=(p.y0??0)+(yOf(p)-(p.y0??0))*p.cap;else y=yOf(p);(e?eDot:hDot)(g,p.x,y)})}
+// device view
+function stepDev(dt){const r=rate(),L=S.dev==='L',D=DV[S.dev],g=gDyn,rnd=(a,b)=>a+(b-a)*Math.random();g.replaceChildren();
+ const wy=S.homo?200:null,f=9*r;
+ if(every('de',f,dt)){const x=L?rnd(D.x0+20,D.x1-20):rnd(D.x0+20,D.x1-20);dp.push({k:'e',i:0,p:L?[[rnd(D.npad[0]+8,D.npad[1]-8),218],[rnd(D.npad[0],D.npad[1]),rnd(226,254)],[x,rnd(224,254)],[x,S.homo?rnd(188,212):[168,179,190][Math.floor(Math.random()*3)]]]:[[x,272],[x,S.homo?rnd(120,215):D.yq]],v:L?260:120})}
+ if(every('dh',f,dt)){const x=rnd(D.x0+20,D.x1-20);dp.push({k:'h',i:0,p:L?[[rnd(D.pad[0]+6,D.pad[1]-6),126],[rnd(D.pad[0],D.pad[1]),132],[x,132],[x,S.homo?rnd(188,212):[168,179,190][Math.floor(Math.random()*3)]]]:[[x,78],[x,S.homo?rnd(120,215):D.yq]],v:L?260:120})}
+ dp.forEach(p=>{if(p.x===undefined){[p.x,p.y]=p.p[0]}const t=p.p[p.i+1];if(!t){p.w=(p.w||0)+dt;return}const dx=t[0]-p.x,dy=t[1]-p.y,d=Math.hypot(dx,dy),s=p.v*dt;if(d<=s){[p.x,p.y]=t;p.i++}else{p.x+=dx/d*s;p.y+=dy/d*s}});
+ const es=dp.filter(p=>p.k==='e'&&p.w>0),hs=dp.filter(p=>p.k==='h'&&p.w>0);
+ const near=(e)=>hs.filter(h=>!h.dead).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
+ const lasing=!L&&O.las&&!S.homo&&!dead;
+ if(!lasing){es.forEach(e=>{if(e.w<0.3)return;const h=near(e);if(!h)return;h.y+=(e.y-h.y)*Math.min(1,dt*8);h.x+=(e.x-h.x)*Math.min(1,dt*8);if(Math.abs(h.x-e.x)<7){e.dead=h.dead=1;const rad=L?Math.random()<Math.max(0.03,O.iqe):Math.random()<(S.homo?0.05:0.6);
+   if(rad){const cone=L&&Math.random()<0.55;let a=cone?(-Math.PI/2+(Math.random()-0.5)*0.8)*(Math.random()<0.75?1:-1):Math.random()*2*Math.PI;dph.push({x:e.x,y:e.y,a,t:0,sp:1})}else dph.push({x:e.x,y:e.y,t:0,heat:1})}})}
+ else{ // cavity: packets bounce, and clone when they meet a pair
+  const goal=6+Math.round(12*Math.min(1,Math.sqrt(O.Pl/(Pcod(S)))));let pk=dph.filter(p=>p.c);if(!pk.length)dph.push({c:1,x:rnd(D.x0+60,D.x1-60),d:1,row:0,t:0});
+  pk.forEach(p=>{if(p.out)return;es.forEach(e=>{if(e.dead||Math.abs(p.x-e.x)>9)return;const h=near(e);if(!h||Math.abs(h.x-e.x)>60)return;e.dead=h.dead=1;dph.push({x:e.x,y:D.yq,t:0,fl:1});if(pk.length<goal){const n={c:1,x:Math.max(D.x0+2,Math.min(D.x1-2,p.x-p.d*34*Math.floor(Math.random()*3))),d:p.d,row:(p.row+1+Math.floor(Math.random()*2))%4,t:0};dph.push(n);pk.push(n)}})})}
+ dph.forEach(p=>{p.t+=dt;if(p.heat||p.fl)return;const s=190*dt;
+  if(p.c){p.x+=p.d*s*1.1;if(!p.out){if(p.d>0&&p.x>D.x1||p.d<0&&p.x<D.x0){if(Math.random()<S.R){p.d=-p.d;p.x=p.d>0?D.x0:D.x1}else p.out=1}}else if(p.x>930||p.x<185)p.dead=1;return}
+  p.x+=Math.cos(p.a)*s;p.y+=Math.sin(p.a)*s;
+  if(L&&!p.free){const inX=p.x>D.x0&&p.x<D.x1;if(p.y<128&&inX){if(Math.abs(Math.cos(p.a))<0.42)p.free=1;else{p.a=-p.a;p.y=129;p.n=(p.n||0)+1}}else if(p.y>303){p.a=-p.a;p.y=302;p.n=(p.n||0)+1}else if(p.x<D.x0||p.x>D.x2||(p.x>D.x1&&p.y<216))p.free=1;if(p.n>3)p.dead=1}
+  if(p.t>(L?2.6:0.7))p.dead=1});
+ dph=dph.filter(p=>!p.dead&&!(p.heat&&p.t>0.7)&&!(p.fl&&p.t>0.25)&&(p.c||p.y>-40));if(!lasing)dph=dph.filter(p=>!p.c||p.out);
+ dp=dp.filter(p=>!p.dead&&!(p.w>4));if(dp.length>70)dp.splice(0,dp.length-70);if(dead||r===0)dp=dp.filter(p=>!(p.dead=p.w>0.5));
+ dph.forEach(p=>{if(p.heat){const o=1-p.t/0.7;[-5,2].forEach(d=>el('path',{d:`M${p.x+d} ${p.y-4-p.t*16} q3 -4 0 -8 q-3 -4 0 -8`,stroke:'#e06c3c',fill:'none','stroke-width':1.5,opacity:o},g))}
+  else if(p.fl)el('circle',{cx:p.x,cy:p.y,r:5+p.t*40,fill:'none',stroke:col,'stroke-width':2,opacity:1-p.t*4},g);
+  else if(p.c){const y=D.yq+[-9,9,-21,21][p.row],a=p.d>0?p.x-34:p.x,b=a+34;let d='';for(let x=a;x<=b;x+=2){if(!p.out&&(x<D.x0||x>D.x1))continue;d+=(d?'L':'M')+x.toFixed(1)+' '+(y+5*Math.sin(Math.PI*(x-a)/34)*Math.sin(2*Math.PI*(x-p.d*0)/11.3-tNow*16)).toFixed(1)}if(d)el('path',{d,fill:'none',stroke:col,'stroke-width':2.2},g)}
+  else wave(g,p.x,p.y,26,p.a,col,4,9,0,L?Math.min(1,(2.6-p.t)*2):Math.min(1,(0.7-p.t)*2.5),2)});
+ dp.forEach(p=>(p.k==='e'?eDot:hDot)(g,p.x,p.y,3.6))
+ if(dead){const x=L?275:DV.D.x1-10,y=L?150:140;for(let k=0;k<6;k++){const ph=(tNow*0.5+k/6)%1;el('circle',{cx:x-25+k*10+Math.sin(ph*6+k)*6,cy:y-ph*80,r:5+ph*10,fill:'#888',opacity:0.4*(1-ph)},g)}}}
+
+// ================= update and loop =================
+let prev='';
+function update(){const L=S.dev==='L';S.w=L?S.wL:S.wD;const V=L?S.VL:S.VD;
+ O=operate(S,V);if(!dead){if(L&&O.T>=LED.Tmax)dead='heat';else if(!L&&!S.homo&&O.Pl>=Pcod(S))dead='cod';else if(!L&&O.T>=200)dead='heat'}
+ if(dead)O={...O,I:0,P:0,Pl:0,Vj:0,iqe:0,las:false,T:L?25:S.T};
+ B=poisson(S,dead?0:O.Vj);LV=S.homo?[]:levels(S,B);lam=1239.84/(hvOf(S,LV)-(L?0:0.00045*(O.T-25)));if(O.I<1e-5||dead)lam=1239.84/reference(S).hv,B=(warm=null,poisson(S,dead?0:O.Vj)),LV=S.homo?[]:levels(S,B);col=rgb(lam);
+ const st=[S.dev,S.homo,S.w,S.ebl,dead,O.las,O.I<1e-5].join();if(st!==prev){clear();prev=st}
+ $('ldVv').textContent=V.toFixed(2)+' V';$('ldWv').textContent=S.w.toFixed(1)+' nm';$('ldXv').textContent=(S.x*100).toFixed(0)+' %';$('ldRv').textContent=(S.R*100).toFixed(0)+' %';$('ldLv').textContent=S.L+' µm';$('ldTv').textContent=S.T+' °C';
+ $('ldV').style.accentColor=dead?H_:(L?O.T>110:O.Pl>0.75*Pcod(S))?'#ff9900':'#2fad66';
+ document.querySelectorAll('#secOpto [data-for]').forEach(e=>{const f=e.dataset.for;e.hidden=f==='well'?S.homo:f==='Lwell'?!L||S.homo:f==='D'?L:L&&S.homo;e.style.display=e.hidden?'none':''});
+ $('ldreset').hidden=!dead;$('ldt1').textContent=L?'The device: cross-section of the LED chip':'The device: an edge-emitting ridge laser';
+ drawDev();drawBand();charts();texts();showLayer();if(paused)frame(0)}
+function ranges(){const L=S.dev==='L';$('ldV').max=L?400:210;$('ldV').value=100*(L?S.VL:S.VD);$('ldW').min=L?20:40;$('ldW').max=L?50:120;$('ldW').step=5;$('ldW').value=10*(L?S.wL:S.wD)}
+const rs=()=>{dead=null};
+const press=(a,b,on)=>{$(a).setAttribute('aria-pressed',on);$(b).setAttribute('aria-pressed',!on)};
+const setDev=d=>{S.dev=d;rs();sel=null;warm=null;press('ldbL','ldbD',d==='L');ranges();update()},setH=h=>{S.homo=h;rs();sel=null;warm=null;press('ldbQ','ldbH',!h);update()};
+$('ldbL').onclick=()=>setDev('L');$('ldbD').onclick=()=>setDev('D');$('ldbQ').onclick=()=>setH(false);$('ldbH').onclick=()=>setH(true);
+$('ldV').oninput=e=>{S[S.dev==='L'?'VL':'VD']=e.target.value/100;update()};$('ldW').oninput=e=>{S[S.dev==='L'?'wL':'wD']=e.target.value/10;update()};
+$('ldX').oninput=e=>{S.x=e.target.value/100;update()};$('ldR').oninput=e=>{S.R=e.target.value/100;update()};$('ldL').oninput=e=>{S.L=+e.target.value;update()};$('ldT').oninput=e=>{S.T=+e.target.value;update()};$('ldE').onchange=e=>{S.ebl=e.target.checked;update()};
+$('ldreset').onclick=()=>{rs();S.VL=2.8;S.VD=1.62;ranges();update()};
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,last=0;const pb=()=>{$('ldpause').textContent=paused?'▶ Run':'Pause';$('ldpause').setAttribute('aria-pressed',paused)};
+$('ldpause').onclick=()=>{paused=!paused;pb()};
+function frame(dt){tNow+=dt;stepBand(dt);stepDev(dt)}
+function loop(t){const dt=Math.min(0.05,(t-(last||t))/1000);last=t;if(!paused&&$('secOpto').getClientRects().length)frame(dt);requestAnimationFrame(loop)}
+pb();ranges();update();requestAnimationFrame(loop);
+window.optoTab={S,operate,update,get O(){return O},get lam(){return lam},frame};
+}
+</script>
+<script id="subfix">
+/* Turns "V_DS", "C_GD", "f_max"... into real subscripts in every visible text (HTML and SVG), also in text redrawn later. */
+(function(){const RE=/(^|[^A-Za-z0-9])([A-Za-zΔαβγεκλμρσθτω]{1,2})_([A-Za-z0-9]+)/g,SV='http://www.w3.org/2000/svg';
+function fix(n){const t=n.nodeValue;RE.lastIndex=0;if(!t||!RE.test(t))return;const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/i.test(p.nodeName))return;
+ const parts=[];let last=0,m;RE.lastIndex=0;while((m=RE.exec(t))){const s0=m.index+m[1].length;parts.push([0,t.slice(last,s0)+m[2]]);parts.push([1,m[3]]);last=m.index+m[0].length}parts.push([0,t.slice(last)]);
+ const svg=p.namespaceURI===SV,fr=document.createDocumentFragment();let down=false;
+ parts.forEach(([sub,s])=>{if(!s)return;if(svg){const e=document.createElementNS(SV,'tspan');if(sub){e.setAttribute('dy','0.3em');e.setAttribute('font-size','72%');down=true}else if(down){e.setAttribute('dy','-0.3em');down=false}e.textContent=s;fr.appendChild(e)}
+  else if(sub){const e=document.createElement('sub');e.textContent=s;fr.appendChild(e)}else fr.appendChild(document.createTextNode(s))});
+ if(svg&&down){const e=document.createElementNS(SV,'tspan');e.setAttribute('dy','-0.3em');e.textContent='';fr.appendChild(e)}
+ p.replaceChild(fr,n)}
+function walk(r){if(r.nodeType===3){fix(r);return}if(r.nodeType!==1||/^(SCRIPT|STYLE)$/i.test(r.nodeName))return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix)}
+function go(){walk(document.body);new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{subtree:true,childList:true,characterData:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+</script>
+</body>
+</html>
