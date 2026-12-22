@@ -280,5 +280,19 @@ $('rand').addEventListener('click',()=>{let n;do n=Math.floor(Math.random()*B.le
 bi=Math.floor(Math.random()*B.length);$('pick').value=bi;brief();
 }
 </script>
+<script id="subfix">
+/* Turns "V_DS", "C_GD", "f_max"... into real subscripts in every visible text (HTML and SVG), also in text redrawn later. */
+(function(){const RE=/(^|[^A-Za-z0-9])([A-Za-zΔαβγεκλμρσθτω]{1,2})_([A-Za-z0-9]+)/g,SV='http://www.w3.org/2000/svg';
+function fix(n){const t=n.nodeValue;RE.lastIndex=0;if(!t||!RE.test(t))return;const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/i.test(p.nodeName))return;
+ const parts=[];let last=0,m;RE.lastIndex=0;while((m=RE.exec(t))){const s0=m.index+m[1].length;parts.push([0,t.slice(last,s0)+m[2]]);parts.push([1,m[3]]);last=m.index+m[0].length}parts.push([0,t.slice(last)]);
+ const svg=p.namespaceURI===SV,fr=document.createDocumentFragment();let down=false;
+ parts.forEach(([sub,s])=>{if(!s)return;if(svg){const e=document.createElementNS(SV,'tspan');if(sub){e.setAttribute('dy','0.3em');e.setAttribute('font-size','72%');down=true}else if(down){e.setAttribute('dy','-0.3em');down=false}e.textContent=s;fr.appendChild(e)}
+  else if(sub){const e=document.createElement('sub');e.textContent=s;fr.appendChild(e)}else fr.appendChild(document.createTextNode(s))});
+ if(svg&&down){const e=document.createElementNS(SV,'tspan');e.setAttribute('dy','-0.3em');e.textContent='';fr.appendChild(e)}
+ p.replaceChild(fr,n)}
+function walk(r){if(r.nodeType===3){fix(r);return}if(r.nodeType!==1||/^(SCRIPT|STYLE)$/i.test(r.nodeName))return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix)}
+function go(){walk(document.body);new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{subtree:true,childList:true,characterData:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+</script>
 </body>
 </html>
