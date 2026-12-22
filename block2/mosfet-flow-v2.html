@@ -134,7 +134,7 @@ step(0,'Etch','Remove nitride and pad oxide in hot H₃PO₄ and HF: the active 
 // ===== Lap 2: gate =====
 const G=[360,440];
 const g3=(p,y0,y1,k,x0=X0,x1=X1)=>[R(p+'L',x0,y0,G[0],y1,c(k)),R(p+'M',G[0],y0,G[1],y1,c(k)),R(p+'R',G[1],y0,x1,y1,c(k))];
-step(1,'Oxidize','Grow a very thin interfacial SiO₂ (≈ 1 nm): it keeps the excellent Si/SiO₂ interface under the high-k.',{add:g3('gox',ST-4,ST,'ox',A[0],A[1])},'oxid');
+step(1,'Oxidize','Grow a very thin interfacial SiO₂ (≈ 1 nm): it keeps the excellent Si/SiO₂ interface under the high-k.',{add:g3('gox',ST-4,ST,'ox')},'oxid');
 step(1,'Deposit','Deposit HfO₂ by ALD (≈ 2 nm, one atomic layer per cycle): the high-k gate dielectric, k ≈ 25.',{add:g3('hk',ST-12,ST-4,'hk')},'dep:hk','ALD');
 step(1,'Deposit','Deposit TiN (ALD or sputtering): the metal gate that sets the threshold voltage.',{add:g3('tin',ST-22,ST-12,'tin')},'dep:tin');
 step(1,'Deposit','Deposit a poly-Si cap by LPCVD: it protects the metal and makes the gate thick enough to contact.',{add:g3('p',ST-52,ST-22,'poly')},'dep:poly');
