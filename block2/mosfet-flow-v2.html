@@ -208,19 +208,22 @@ function render(i,u){let s=S[i];V.replaceChildren();el('rect',{x:0,y:0,width:800
  if(fx==='oxid'&&act){const al=Math.min(1,u/0.1,(1-u)/0.1),T=u*6;
   const fl=el('filter',{id:'fhz',x:'-30%',y:'-30%',width:'160%',height:'160%'},V);el('feGaussianBlur',{stdDeviation:24},fl);const hz=el('g',{filter:'url(#fhz)',opacity:al*0.8},V);
   for(let j=0;j<10;j++)el('ellipse',{cx:X0+((j*67)%(X1-X0)),cy:ST-20+((j*29)%60),rx:90,ry:40,fill:'#ff8a3d',opacity:0.18+0.06*Math.sin(T*5+j)},hz);
-  const bx=230,by=344,bw=340,bh=158,y0=by+80,t=(s.text.includes('1 nm')?4+12*ease(u):10+46*ease(u)),yt=y0-0.56*t,yi=y0+0.44*t,G=el('g',{opacity:al},V);
-  const cp=el('clipPath',{id:'oxc'},V);el('rect',{x:bx,y:by,width:bw,height:bh},cp);const I=el('g',{'clip-path':'url(#oxc)'},G);
+  const cx=320,cy=424,rr=86,bx=cx-rr,by=cy-rr,bw=2*rr,bh=2*rr,y0=cy-4,t=(s.text.includes('1 nm')?4+12*ease(u):10+44*ease(u)),yt=y0-0.56*t,yi=y0+0.44*t,G=el('g',{opacity:al},V);
+  const tg=[470,ST-2];el('circle',{cx:tg[0],cy:tg[1],r:13,fill:'none',stroke:'#d9661f','stroke-width':2.5},G);
+  [-1,1].forEach(sg=>{const dx=tg[0]-cx,dy=tg[1]-cy,L=Math.hypot(dx,dy),nx=-dy/L*sg,ny=dx/L*sg;el('line',{x1:cx+nx*rr,y1:cy+ny*rr,x2:tg[0]+nx*13,y2:tg[1]+ny*13,stroke:'#d9661f','stroke-width':1.5,'stroke-dasharray':'4 3'},G)});
+  const cp=el('clipPath',{id:'oxc'},V);el('circle',{cx,cy,r:rr},cp);const I=el('g',{'clip-path':'url(#oxc)'},G);
   el('rect',{x:bx,y:by,width:bw,height:bh,fill:'#fff4ea'},I);el('rect',{x:bx,y:yt,width:bw,height:yi-yt,fill:'#f2d46e'},I);el('rect',{x:bx,y:yi,width:bw,height:by+bh-yi,fill:'#c9d3dc'},I);
-  for(let r=0;r<12;r++)for(let c=0;c<26;c++){const x=bx+8+c*13+(r%2)*6.5,y=y0-60+r*13;if(y>yi+3)el('circle',{cx:x,cy:y,r:4,fill:'#7d8b99'},I);else if(y>yt+3){const h=(r*31+c*17)%7;el('circle',{cx:x+(h-3),cy:y+((h*5)%5-2),r:3.6,fill:'#7d8b99'},I);el('circle',{cx:x+6+(h%3),cy:y+4-(h%4),r:2.6,fill:'#e03a2f'},I)}}
-  const o2=(x,y,a)=>{el('circle',{cx:x-2.6,cy:y,r:3,fill:'#e03a2f',stroke:'#fff','stroke-width':0.8},I);el('circle',{cx:x+2.6,cy:y,r:3,fill:'#e03a2f',stroke:'#fff','stroke-width':0.8},I)};
-  for(let j=0;j<14;j++){const ph=(T*0.35+j*0.0714)%1,x=bx+12+((j*53)%(bw-24))+Math.sin(T*2+j)*8,y=by+6+ph*(yt-by-10);o2(x,y)}
-  for(let j=0;j<7;j++){const ph=(T*0.5+j/7)%1,x=bx+30+((j*97)%(bw-60))+Math.sin(ph*20+j)*6,y=yt+ph*(yi-yt);o2(x,y);if(ph>0.85)el('circle',{cx:x,cy:yi,r:8,fill:'#ff6140',opacity:(ph-0.85)/0.15*0.6},I)}
+  for(let r=0;r<13;r++)for(let c=0;c<15;c++){const x=bx+6+c*12+(r%2)*6,y=y0-66+r*12;if(y>yi+3)el('circle',{cx:x,cy:y,r:3.8,fill:'#7d8b99'},I);else if(y>yt+3){const h=(r*31+c*17)%7;el('circle',{cx:x+(h-3),cy:y+((h*5)%5-2),r:3.4,fill:'#7d8b99'},I);el('circle',{cx:x+6+(h%3),cy:y+4-(h%4),r:2.5,fill:'#e03a2f'},I)}}
+  const o2=(x,y)=>{el('circle',{cx:x-2.8,cy:y,r:3.2,fill:'#e03a2f',stroke:'#fff','stroke-width':0.8},I);el('circle',{cx:x+2.8,cy:y,r:3.2,fill:'#e03a2f',stroke:'#fff','stroke-width':0.8},I)};
+  for(let j=0;j<10;j++){const ph=(T*0.18+j*0.1)%1,x=bx+20+((j*37)%(bw-40))+Math.sin(T+j)*6,y=by+8+ph*(yt-by-10);o2(x,y)}
+  for(let j=0;j<5;j++){const ph=(T*0.25+j/5)%1,x=bx+40+((j*29)%(bw-80))+Math.sin(ph*14+j)*5,y=yt+ph*(yi-yt);o2(x,y);if(ph>0.8)el('circle',{cx:x,cy:yi,r:9,fill:'#ff6140',opacity:(ph-0.8)/0.2*0.6},I)}
   el('line',{x1:bx,y1:y0,x2:bx+bw,y2:y0,stroke:'#3f2a56','stroke-width':1.4,'stroke-dasharray':'5 4'},I);
-  el('rect',{x:bx,y:by,width:bw,height:bh,fill:'none',stroke:'#d9661f','stroke-width':2},G);
-  tx(G,bx,by-6,'zoom: dry oxidation in the furnace (≈ 1000 °C, O₂)',{size:13,bold:true,fill:'#d9661f'});
-  const lb=(x,y,t,c)=>{const w=t.length*6.4+10;el('rect',{x:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.85},G);tx(G,x,y,t,{size:12,bold:true,fill:c})};
-  lb(bx+bw+8,by+30,'O₂ gas','#e03a2f');lb(bx+bw+8,by+80,'O₂ diffuses','#8a6d00');lb(bx+bw+8,by+98,'through SiO₂','#8a6d00');lb(bx+bw+8,by+128,'Si + O₂ → SiO₂','#3f2a56');lb(bx+bw+8,by+146,'at the interface','#3f2a56');
-  lb(bx-150,y0+4,'initial Si surface','#3f2a56');lb(bx-150,by+128,'44 % of the oxide','#3f2a56');lb(bx-150,by+146,'grows into the Si','#3f2a56')}
+  el('circle',{cx,cy,r:rr,fill:'none',stroke:'#d9661f','stroke-width':4},G);
+  const lb=(x,y,t,c,end)=>{const w=t.length*5.9+10;el('rect',{x:end?x-w+4:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.85},G);tx(G,x,y,t,{size:12.5,bold:true,fill:c,anchor:end?'end':'start'})};
+  const R0=cx+rr+12,L0=cx-rr-12;
+  lb(L0,cy-52,'furnace ≈ 1000 °C, dry O₂','#d9661f',1);lb(L0,y0+4,'initial Si surface','#3f2a56',1);el('line',{x1:L0+2,y1:y0,x2:cx-rr,y2:y0,stroke:'#3f2a56','stroke-width':1},G);
+  lb(L0,cy+38,'44 % of the oxide','#3f2a56',1);lb(L0,cy+55,'grows into the Si','#3f2a56',1);
+  lb(R0,cy-52,'O₂ gas arrives','#e03a2f');lb(R0,cy-30,'O₂ diffuses through SiO₂','#8a6d00');lb(R0,cy-8,'Si + O₂ → SiO₂ at the interface','#3f2a56')}
  if(fx==='ash'&&act){const al=Math.min(1,u/0.12,(1-u)/0.12),top=330,gid='ashg';
   const T=u*6,fl=el('filter',{id:'haze',x:'-30%',y:'-30%',width:'160%',height:'160%'},V);el('feGaussianBlur',{stdDeviation:22},fl);const hz=el('g',{filter:'url(#haze)',opacity:al},V);
   for(let j=0;j<14;j++){const cx=X0+((j*47)%(X1-X0)),cy=top+40+((j*71)%(ST-top-20)),fk=0.7+0.3*Math.sin(T*7+j*1.7)*Math.sin(T*3.1+j);
@@ -328,18 +331,18 @@ function charts(){const g=vg(),d=vd(),xs=[];for(let i=0;i<=60;i++)xs.push(i*3/60
 function opUpdate(){$('vgV').textContent=vg().toFixed(2)+' V';$('vdV').textContent=vd().toFixed(2)+' V';check();$('reg').textContent=opText();charts()}
 ['vg','vd'].forEach(id=>$(id).addEventListener('input',opUpdate));$('rst').onclick=()=>{dead=null;$('vg').value=0;$('vd').value=50;opUpdate()};$('circ').onchange=opUpdate;
 // ---------- player ----------
-const DUR=2200;let i=0,t0=performance.now(),playing=true,pausedU=0;
+const DUR0=2200,DUR=()=>S[i].fx==='oxid'?7000:S[i].fx==='ash'||S[i].fx==='coat'||S[i].fx==='develop'?3200:DUR0;let i=0,t0=performance.now(),playing=true,pausedU=0;
 const lapStart=[1,...[1,2,3].map(l=>S.findIndex(x=>x.lap===l))];
 $('v').addEventListener('pointerdown',e=>{const L=e.target.closest('[data-lap]'),Tl=e.target.closest('[data-tool]'),C=e.target.closest('[data-circ]');
  if(L){const l=+L.dataset.lap;jump(l<4?lapStart[l]:S.length-1,true)}
  else if(Tl){const t=Tl.dataset.tool,lap=S[i].lap,c=S.map((q,j)=>j).filter(j=>S[j].lap===lap&&S[j].tool===t&&!S[j].final);if(c.length)jump(c.find(j=>j>i)??c[0],true)}
  else if(C){$('circ').checked=!$('circ').checked;opUpdate()}});
-function jump(k,play){i=k;t0=performance.now();if(play===true){playing=false;pausedU=0;const st=performance.now();const run=()=>{const u=(performance.now()-st)/DUR;pausedU=Math.min(1.35,u);if(u<1.35&&!playing&&i===k)requestAnimationFrame(run)};run()}}
+function jump(k,play){i=k;t0=performance.now();if(play===true){playing=false;pausedU=0;const st=performance.now();const run=()=>{const u=(performance.now()-st)/DUR();pausedU=Math.min(1.35,u);if(u<1.35&&!playing&&i===k)requestAnimationFrame(run)};run()}}
 function ui(){const s=S[i];OPON=!!s.final;$('op').hidden=!OPON;}
 let lastI=-1;
-function frame(T){let u=playing?(T-t0)/DUR:pausedU;if(playing&&u>=1.35){if(S[i].final){playing=false;pausedU=1;$('play').textContent='▶ Play'}else{i=i+1;t0=T;u=0}}
+function frame(T){let u=playing?(T-t0)/DUR():pausedU;if(playing&&u>=1.35){if(S[i].final){playing=false;pausedU=1;$('play').textContent='▶ Play'}else{i=i+1;t0=T;u=0}}
  if(i!==lastI){lastI=i;ui();if(S[i].final)opUpdate()}render(i,Math.min(1,Math.max(0,(u-0.1)/0.8)));requestAnimationFrame(frame)}
-$('play').onclick=()=>{if(S[i].final&&!playing){i=0;t0=performance.now()}playing=!playing;if(!playing)pausedU=Math.min(1.35,(performance.now()-t0)/DUR);else t0=performance.now()-pausedU*DUR;$('play').textContent=playing?'⏸ Pause':'▶ Play'};
+$('play').onclick=()=>{if(S[i].final&&!playing){i=0;t0=performance.now()}playing=!playing;if(!playing)pausedU=Math.min(1.35,(performance.now()-t0)/DUR());else t0=performance.now()-pausedU*DUR();$('play').textContent=playing?'⏸ Pause':'▶ Play'};
 const go=d=>{playing=false;$('play').textContent='▶ Play';jump((i+d+S.length)%S.length,true)};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('restart').onclick=()=>{i=0;t0=performance.now();playing=true;$('play').textContent='⏸ Pause'};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key===' '){e.preventDefault();$('play').click()}});
