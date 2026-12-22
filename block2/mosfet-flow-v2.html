@@ -262,21 +262,22 @@ function render3D(V,s,k,isNew){if(!T3)init3D();const list=[];
 const LH=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};
 const LAT={cx:880,cy:505,rr:112,sp:15,rows:15,cols:16};LAT.bx=LAT.cx-LAT.rr;LAT.by=LAT.cy-LAT.rr;LAT.surf=LAT.by+34;
 const site=(r,c)=>[LAT.bx+8+c*LAT.sp+(r%2)*LAT.sp/2,LAT.surf+8+r*LAT.sp];
-const DOP=[...Array(16)].map((_,j)=>{const r=1+Math.floor(LH(j,3)*7),c=1+Math.floor(LH(3,j)*14),[sx,sy]=site(r,c);return{r,c,sx,sy,ix:sx+LAT.sp*0.5*(LH(j,9)-0.5)+5,iy:sy+LAT.sp*0.5}});
+const DOP=[];for(let q=0;DOP.length<8&&q<500;q++){const r=1+Math.floor(LH(q,3)*7),c=1+Math.floor(LH(3,q)*14);if(DOP.some(d=>Math.abs(d.r-r)+Math.abs(d.c-c)<4))continue;const [sx,sy]=site(r,c),j=DOP.length;DOP.push({r,c,sx,sy,ix:sx+LAT.sp*0.5*(LH(j,9)-0.5)+5,iy:sy+LAT.sp*0.5})}
+const ION_T=(j,n)=>0.05+0.75*j/n;
 const DOPSET=new Set(DOP.map(d=>d.r+','+d.c));
 // damage map: for each site, the time it is hit by the cascade of ion j (or Infinity)
-const DMG={};DOP.forEach((d,j)=>{const t=0.05+0.75*j/16;for(let r=0;r<LAT.rows;r++)for(let c=0;c<LAT.cols;c++){const [x,y]=site(r,c),dd=Math.hypot(x-d.ix,y-d.iy),near=dd<26+10*LH(r*3+j,c)||(Math.abs(x-d.ix)<10&&y<d.iy);if(near){const k=r+','+c;DMG[k]=Math.min(DMG[k]??9,t+0.02*dd/26)}}});
+const DMG={},DMGJ={};DOP.forEach((d,j)=>{const t=ION_T(j,DOP.length);for(let r=0;r<LAT.rows;r++)for(let c=0;c<LAT.cols;c++){const [x,y]=site(r,c),dd=Math.hypot(x-d.ix,y-d.iy),near=dd<26+10*LH(r*3+j,c)||(Math.abs(x-d.ix)<10&&y<d.iy);if(near){const k=r+','+c;DMG[k]=Math.min(DMG[k]??9,t+0.02*dd/26);DMGJ[k]=Math.min(DMGJ[k]??99,j)}}});
 function loupeFrame(V,u,col,tg,cid){const {cx,cy,rr,bx,by}=LAT,G=el('g',{},V);
  if(!VIEW3D){el('circle',{cx:tg[0],cy:tg[1],r:13,fill:'none',stroke:col,'stroke-width':2.5},G);[-1,1].forEach(sg=>{const dx=tg[0]-cx,dy=tg[1]-cy,L=Math.hypot(dx,dy),nx=-dy/L*sg,ny=dx/L*sg;el('line',{x1:cx+nx*rr,y1:cy+ny*rr,x2:tg[0]+nx*13,y2:tg[1]+ny*13,stroke:col,'stroke-width':1.5,'stroke-dasharray':'4 3'},G)})}
  const cp=el('clipPath',{id:cid},V);el('circle',{cx,cy,r:rr},cp);const I=el('g',{'clip-path':`url(#${cid})`},G);return[G,I]}
 const lbl=(G,x,y,t,c)=>{const w=t.length*6.9+10;el('rect',{x:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.88},G);tx(G,x,y,t,{size:14,bold:true,fill:c})};
-function implantLoupe(V,u,light){const {cx,cy,rr,bx,by,surf}=LAT,T=u*7,[G,I]=loupeFrame(V,u,'#1f5fbf',[560,ST+12],'imc'),n=light?8:16,tt=u*1.0;
+function implantLoupe(V,u,light){const {cx,cy,rr,bx,by,surf}=LAT,T=u*7,[G,I]=loupeFrame(V,u,'#1f5fbf',[560,ST+12],'imc'),n=light?4:DOP.length,tt=u*1.0;
  el('rect',{x:bx,y:by,width:2*rr,height:surf-by,fill:'#f4f7fb'},I);el('rect',{x:bx,y:surf,width:2*rr,height:2*rr,fill:'#dfe6ec'},I);
- for(let r=0;r<LAT.rows;r++)for(let c=0;c<LAT.cols;c++){const [x,y]=site(r,c),k=r+','+c,hit=(DMG[k]??9)<=tt*(16/n)*(light?1:1)&&(DMG[k]??9)<=0.05+0.75*(n-1)/16+0.04;
+ for(let r=0;r<LAT.rows;r++)for(let c=0;c<LAT.cols;c++){const [x,y]=site(r,c),k=r+','+c,jj=DMGJ[k]??99,hit=jj<n&&tt>=ION_T(jj,n)+0.04;
   if(!hit){el('circle',{cx:x,cy:y,r:4.3,fill:'#7d8b99'},I);continue}
   const vac=LH(r+7,c)<0.22;if(vac){el('circle',{cx:x,cy:y,r:4.3,fill:'none',stroke:'#8d939c','stroke-dasharray':'2 2'},I);el('circle',{cx:x+(LH(r,c+5)-0.5)*14,cy:y+(LH(c,r+5)-0.5)*14,r:4.1,fill:'#5d646e'},I)}
   else el('circle',{cx:x+(LH(r,c)-0.5)*9,cy:y+(LH(c,r)-0.5)*9,r:4.3,fill:'#8d939c'},I)}
- for(let j=0;j<n;j++){const d=DOP[j],t0=0.05+0.75*j/16*(16/n),dt=0.08,p=(tt-t0)/dt;if(p<0)continue;
+ for(let j=0;j<n;j++){const d=DOP[j],t0=ION_T(j,n),dt=0.08,p=(tt-t0)/dt;if(p<0)continue;
   const pts=[[d.ix-18+36*LH(j,1),by-10],[d.ix-10+20*LH(j,2),surf+12],[d.ix+14*(LH(j,4)-0.5),(surf+d.iy)/2],[d.ix,d.iy]];
   if(p<1){const L=pts.length-1,f=p*L,s=Math.floor(f),q=f-s,a=pts[s],b=pts[Math.min(L,s+1)],x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q;
    el('polyline',{points:pts.slice(0,s+1).map(v=>v.join(',')).join(' ')+` ${x},${y}`,fill:'none',stroke:'#ff6140','stroke-width':1.5,opacity:0.7},I);el('circle',{cx:x,cy:y,r:5,fill:'#ff6140',stroke:'#fff','stroke-width':1},I);
@@ -288,17 +289,17 @@ function implantLoupe(V,u,light){const {cx,cy,rr,bx,by,surf}=LAT,T=u*7,[G,I]=lou
 function annealLoupe(V,u){const {cx,cy,rr,bx,by,surf}=LAT,T=u*7,[G,I]=loupeFrame(V,u,'#d9661f',[560,ST+22],'anc'),ka=ease(Math.min(1,u/0.7)),yf=surf+130-130*ka;
  el('rect',{x:bx,y:by,width:2*rr,height:surf-by,fill:'#fff4ea'},I);el('rect',{x:bx,y:surf,width:2*rr,height:2*rr,fill:'#dfe6ec'},I);el('rect',{x:bx,y:by,width:2*rr,height:2*rr,fill:'#ff7a2f',opacity:0.10+0.05*Math.sin(T*6)},I);
  const st=DOP.map(d=>{const on=d.sy>=yf;return on?Math.min(1,(d.sy-yf)/20):0});
- for(let r=0;r<LAT.rows;r++)for(let c=0;c<LAT.cols;c++){const [x,y]=site(r,c),k=r+','+c,dj=DOP.findIndex(d=>d.r===r&&d.c===c);if(dj>=0&&st[dj]>0.5)continue;const am=y<yf&&(DMG[k]??9)<9,vib=Math.sin(T*9+r*1.3+c)*1.2;
+ for(let r=0;r<LAT.rows;r++)for(let c=0;c<LAT.cols;c++){const [x,y]=site(r,c),k=r+','+c,dj=DOP.findIndex(d=>d.r===r&&d.c===c);if(dj>=0&&st[dj]>0.5)continue;const am=y<yf&&(DMGJ[k]??99)<99,vib=Math.sin(T*9+r*1.3+c)*1.2;
   if(am&&LH(r+7,c)<0.22){el('circle',{cx:x,cy:y,r:4.3,fill:'none',stroke:'#8d939c','stroke-dasharray':'2 2'},I);el('circle',{cx:x+(LH(r,c+5)-0.5)*14,cy:y+(LH(c,r+5)-0.5)*14,r:4.1,fill:'#5d646e'},I);continue}
   el('circle',{cx:x+(am?(LH(r,c)-0.5)*9:0)+vib,cy:y+(am?(LH(c,r)-0.5)*9:0),r:4.3,fill:am?'#8d939c':'#7d8b99'},I)}
  DOP.forEach((d,j)=>{const p=st[j],x=d.ix+(d.sx-d.ix)*p,y=d.iy+(d.sy-d.iy)*p;
   if(p>0.95){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>el('line',{x1:x,y1:y,x2:x+a*LAT.sp*0.5,y2:y+b*LAT.sp*0.8,stroke:'#ff6140','stroke-width':2},I))}
   el('circle',{cx:x,cy:y,r:5.2,fill:'#ff6140',stroke:'#fff','stroke-width':1},I);
-  if(p>0.95){tx(I,x,y+3.5,'+',{anchor:'middle',size:10,bold:true,fill:'#fff'});const ph=(T*0.6+j*0.17)%1;el('circle',{cx:x+8+ph*30*Math.cos(j),cy:y-6+ph*30*Math.sin(j*2),r:3.4,fill:'#1f5fbf',stroke:'#fff','stroke-width':0.8,opacity:1-ph*0.8},I)}});
+  if(p>0.95){tx(I,x,y+3.5,'+',{anchor:'middle',size:10,bold:true,fill:'#fff'});const e0=Math.min(1,(p-0.95)/0.05),ex=x+e0*(22*Math.sin(T*1.3+j*2.1)+14*Math.sin(T*2.7+j)),ey=y+e0*(18*Math.cos(T*1.1+j*1.7)+10*Math.sin(T*3.3+j*0.5));el('circle',{cx:ex,cy:ey,r:5,fill:'#1f5fbf',stroke:'#fff','stroke-width':1},I);tx(I,ex,ey+3.5,'−',{anchor:'middle',size:11,bold:true,fill:'#fff'})}});
  el('line',{x1:bx,y1:yf,x2:bx+2*rr,y2:yf,stroke:'#d9661f','stroke-width':1.6,'stroke-dasharray':'5 4',opacity:ka<0.99?1:0},I);
  el('circle',{cx,cy,r:rr,fill:'none',stroke:'#d9661f','stroke-width':4},G);
  lbl(G,768,250,'Rapid thermal anneal, ≈ 1000 °C, ~1 s','#d9661f');lbl(G,768,270,'the crystal regrows from below (dashed front)','#2b3440');lbl(G,768,288,'vacancies and interstitials recombine','#2b3440');
- lbl(G,768,310,'As takes the place of a Si atom, 4 bonds','#c84a26');lbl(G,768,328,'5th electron is free: active donor (blue)','#1f5fbf');lbl(G,768,350,'short time: little diffusion (√(Dt) ≈ nm)','#3f2a56')}
+ lbl(G,768,310,'As takes the place of a Si atom, 4 bonds','#c84a26');lbl(G,768,328,'its 5th electron is free (blue e⁻)','#1f5fbf');lbl(G,768,346,'n⁺: fixed As⁺ + as many free e⁻','#1f5fbf');lbl(G,768,368,'short time: little diffusion (√(Dt) ≈ nm)','#3f2a56')}
 // ---------- render ----------
 function render(i,u){let s=S[i];V.replaceChildren();if(!VIEW3D)el('rect',{x:-250,y:0,width:1300,height:730,fill:BG},V);
  tx(V,-220,40,'Micro & nanofabrication · Block 2',{size:15,fill:'#6b7480'});
