@@ -280,10 +280,10 @@ function cmpLoupe(V,u,isW,sY){const {cx,cy,rr,bx}=LAT,T=performance.now()/1000,[
  const pb=Math.min(...[0,1,2,3,4,5,6,7,8].map(q=>yS(bx+q*28)))-20,sh=(T*40)%40;
  let pd=`M${bx-40} ${cy-rr} L${bx-40} ${pb}`;for(let x=bx-40+sh;x<bx+2*rr+40;x+=40)pd+=` L${x} ${pb} Q${x+10} ${pb+9} ${x+20} ${pb}`;pd+=` L${bx+2*rr+40} ${cy-rr} Z`;el('path',{d:pd,fill:'#4a5260'},I);
  for(let j=0;j<7;j++){const x=bx+((j*37+T*22)%(2*rr)),y=Math.min(yS(x)-9,pb+18),touch=yS(x)-9<pb+19;
-  el('circle',{cx:x,cy:y,r:9,fill:'#fff',stroke:'#6b8fb3','stroke-width':1.4},I);const a=T*3+j;el('line',{x1:x,y1:y,x2:x+7*Math.cos(a),y2:y+7*Math.sin(a),stroke:'#6b8fb3','stroke-width':1},I);
+  el('circle',{cx:x,cy:y,r:9,fill:'#1b1b1f'},I);const a=T*3+j;el('line',{x1:x,y1:y,x2:x+6*Math.cos(a),y2:y+6*Math.sin(a),stroke:'#8a8f99','stroke-width':1.4},I);
   if(touch&&A>2)for(let q=0;q<2;q++){const ph=((T*1.6)+q/2+j*0.3)%1;el('rect',{x:x-12-ph*26,y:y+6-ph*18,width:6,height:4,fill:fc,stroke:'#8a7a3a','stroke-width':0.5,opacity:1-ph},I)}}
  el('circle',{cx,cy,r:rr,fill:'none',stroke:'#4a5260','stroke-width':3},G);
- lbl(G,768,250,'pad asperities (dark)','#4a5260');lbl(G,768,272,'abrasive beads ≈ 50 nm','#3d6e9c');lbl(G,768,294,'softened top layer','#a08a2a');lbl(G,768,316,'bumps touch first → removed first','#2b3440');lbl(G,768,338,isW?'oxide below: polishes much slower':'Si₃N₄ below: polishes much slower',isW?'#a08a2a':'#2e6b2a')}
+ lbl(G,768,250,'pad asperities','#4a5260');lbl(G,768,272,'abrasive nanoparticles ≈ 50 nm','#1b1b1f');lbl(G,768,294,'softened top layer','#a08a2a');lbl(G,768,316,'bumps touch first → removed first','#2b3440');lbl(G,768,338,isW?'oxide below: polishes much slower':'Si₃N₄ below: polishes much slower',isW?'#a08a2a':'#2e6b2a')}
 const lbl=(G,x,y,t,c)=>{const w=t.length*6.9+10;el('rect',{x:x-4,y:y-12,width:w,height:17,rx:3,fill:'#fff',opacity:0.88},G);tx(G,x,y,t,{size:14,bold:true,fill:c})};
 function implantLoupe(V,u,light){const {cx,cy,rr,bx,by,surf}=LAT,T=u*7,[G,I]=loupeFrame(V,u,'#1f5fbf',[560,ST+12],'imc'),n=light?4:DOP.length,tt=u*1.0;
  el('rect',{x:bx,y:by,width:2*rr,height:surf-by,fill:'#f4f7fb'},I);el('rect',{x:bx,y:surf,width:2*rr,height:2*rr,fill:'#dfe6ec'},I);
@@ -415,9 +415,8 @@ function render(i,u){let s=S[i];V.replaceChildren();if(!VIEW3D)el('rect',{x:-250
  if(fx==='polish'&&act){const vis=DR.filter(r=>r.c!==BG&&r.w>2),sY=Math.min(...vis.map(r=>r.y)),al=Math.min(1,u/0.08,(1-u)/0.08),T=performance.now()/1000,dn=Math.min(1,u/0.12),
    py=sY-6-22*(1-dn),G2=el('g',{opacity:al},V);const cp=el('clipPath',{id:'cmpc'},V);el('rect',{x:X0-40,y:py-30,width:X1-X0+80,height:30},cp);
   el('rect',{x:X0-40,y:py-30,width:X1-X0+80,height:30,rx:3,fill:'#4a5260'},G2);const gr=el('g',{'clip-path':'url(#cmpc)'},G2),sh=(T*90)%24;
-  for(let x=X0-64+sh;x<X1+40;x+=24)el('rect',{x,y:py-8,width:8,height:8,fill:'#2e343d'},gr);
   el('rect',{x:X0-40,y:py,width:X1-X0+80,height:Math.max(2,sY-py),fill:'#bfe3ff',opacity:0.7},G2);
-  for(let j=0;j<34;j++){const x=X0-30+(((j*47)+T*70)%(X1-X0+60));el('circle',{cx:x,cy:py+Math.max(1.5,(sY-py)/2),r:2.6,fill:'#ffffff',stroke:'#6b8fb3','stroke-width':0.8},G2)}
+  for(let j=0;j<34;j++){const x=X0-30+(((j*47)+T*70)%(X1-X0+60));el('circle',{cx:x,cy:py+Math.max(1.5,(sY-py)/2),r:2.8,fill:'#1b1b1f'},G2)}
   if(u>0.12&&u<0.9)for(let j=0;j<8;j++){const ph=((T*1.2)+j/8)%1,sg=j%2?1:-1,x0=sg<0?X0:X1;el('circle',{cx:x0+sg*ph*70,cy:py+4-ph*14,r:2.4,fill:s.text.includes('tungsten')?M.w[1]:'#e8c95a',opacity:1-ph},G2)}
   if(py-38>=322)tx(V,X0-20,py-38,'rotating pad + slurry, wafer pressed on it',{size:14,fill:'#4a5260',bold:true});else tx(V,X0-20,py+30,'rotating pad + slurry, wafer pressed on it',{size:14,fill:'#4a5260',bold:true});
   cmpLoupe(V,u,s.text.includes('tungsten'),sY)}
