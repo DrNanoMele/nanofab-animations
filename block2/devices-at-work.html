@@ -581,36 +581,41 @@ function plot(id,series,ylo,yhi,marks,lgBL){const P=$(id);P.replaceChildren();co
  el('rect',{x:X0,y:Y1,width:X1-X0,height:Y0-Y1,fill:'none',stroke:'#8a8f99'},P);tx(P,(X0+X1)/2,Y0+36,'frequency (log scale)',{anchor:'middle',size:13});
  series.forEach(([nm,arr,c],k)=>{el('polyline',{points:arr.map((v,i)=>isFinite(v)?X(FS[i]).toFixed(1)+','+Y(v).toFixed(1):'').filter(Boolean).join(' '),fill:'none',stroke:c,'stroke-width':2.5},P);const lx=lgBL?X0+12:X1-150,ly=lgBL?Y0-60:Y1+14;el('line',{x1:lx,y1:ly+k*18,x2:lx+20,y2:ly+k*18,stroke:c,'stroke-width':3},P);tx(P,lx+26,ly+4+k*18,nm,{size:13,bold:true,fill:c})});
  (marks||[]).forEach(([f,lab,c],k)=>{if(!isFinite(f)||f<1e8||f>1e12)return;el('line',{x1:X(f),y1:Y1,x2:X(f),y2:Y0,stroke:c,'stroke-width':1.5,'stroke-dasharray':'5 4'},P);tx(P,X(f)+(k%2?-4:4),Y1+18+k*18,lab+' = '+fmt(f),{anchor:k%2?'end':'start',size:13,bold:true,fill:c})})}
-function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a5841b',sig='#d9a520',gc=p.mat==='poly'?'#b48ad6':p.mat==='sil'?'#7a4fa0':'#56657f',nn='#3f6fb8';
+function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a5841b',sig='#d9a520',gc=p.mat==='poly'?'#b48ad6':p.mat==='sil'?'#7a4fa0':'#56657f',nn='#3f6fb8',Ln=p.L*1000;
+ const aw=Math.max(60,Math.min(330,24+14*p.Wf)),ax0=450-aw/2,ax1=450+aw/2,gt=3+Ln/18;
  el('rect',{x:0,y:0,width:900,height:480,fill:'#f4f6f8'},P);
- el('path',{d:'M20 20 H880 V92 H540 V100 H360 V92 H20 Z',fill:g,stroke:gd},P);el('path',{d:'M20 290 H880 V218 H540 V210 H360 V218 H20 Z',fill:g,stroke:gd},P);
- el('rect',{x:20,y:125,width:110,height:60,fill:sig,stroke:gd},P);el('rect',{x:130,y:147,width:185,height:16,fill:sig},P);
- el('rect',{x:770,y:125,width:110,height:60,fill:sig,stroke:gd},P);el('rect',{x:545,y:147,width:225,height:16,fill:sig},P);
+ el('path',{d:`M20 20 H880 V92 H${ax1} V100 H${ax0} V92 H20 Z`,fill:g,stroke:gd},P);el('path',{d:`M20 290 H880 V218 H${ax1} V210 H${ax0} V218 H20 Z`,fill:g,stroke:gd},P);
+ el('rect',{x:20,y:125,width:110,height:60,fill:sig,stroke:gd},P);el('rect',{x:130,y:147,width:ax0-42-130+6,height:16,fill:sig},P);
+ el('rect',{x:770,y:125,width:110,height:60,fill:sig,stroke:gd},P);el('rect',{x:ax1,y:147,width:770-ax1,height:16,fill:sig},P);
  [['G',75,56],['S',75,155],['G',75,254],['G',825,56],['S',825,155],['G',825,254]].forEach(([l,x,y])=>{el('rect',{x:x-26,y:y-26,width:52,height:52,fill:'#e8cf6a',stroke:gd,'stroke-dasharray':'3 2'},P);tx(P,x,y+6,l,{anchor:'middle',size:17,bold:true,fill:'#5a4500'})});
  tx(P,75,205,'port 1: gate',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});tx(P,825,205,'port 2: drain',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
- el('rect',{x:360,y:100,width:180,height:110,fill:'#c9d3dc',stroke:'#8a99a8'},P);
+ el('rect',{x:ax0,y:100,width:aw,height:110,fill:'#c9d3dc',stroke:'#8a99a8'},P);
  const strip=(y,c,x0,x1,h)=>el('rect',{x:x0,y:y-h/2,width:x1-x0,height:h,fill:c},P);
- strip(110,'#7a8796',370,530,14);strip(200,'#7a8796',370,530,14);strip(155,nn,370,545,16);
- strip(132,gc,318,536,7);strip(178,gc,318,536,7);el('rect',{x:312,y:128,width:12,height:54,fill:gc},P);
+ strip(110,'#7a8796',ax0+8,ax1-8,14);strip(200,'#7a8796',ax0+8,ax1-8,14);strip(155,nn,ax0+8,ax1+2,16);
+ strip(132,gc,ax0-42,ax1-4,gt);strip(178,gc,ax0-42,ax1-4,gt);el('rect',{x:ax0-48,y:126,width:12,height:58,fill:gc},P);
  const via=(x,y)=>{el('rect',{x:x-4,y:y-4,width:8,height:8,fill:'#1b1b1f'},P);el('path',{d:`M${x-4} ${y-4} l8 8 m0 -8 l-8 8`,stroke:'#fff','stroke-width':0.8},P)};
- for(let x=385;x<=515;x+=26){via(x,96);via(x,214);via(x,110);via(x,200);via(x,155)}via(318,155);
- const lb=(x,y,t,c)=>{el('rect',{x:x-2,y:y-11,width:t.length*6.6+6,height:15,rx:3,fill:'#fff',opacity:0.85},P);tx(P,x+1,y,t,{size:12,bold:true,fill:c})};
- lb(552,113,'source 1 → ground (vias)','#4a5260');lb(552,207,'source 2 → ground (vias)','#4a5260');lb(560,143,'drain → port 2','#1f3f7a');lb(200,128,'gate 1','#5a2d82');lb(200,190,'gate 2','#5a2d82');
- el('line',{x1:240,y1:124,x2:330,y2:132,stroke:'#5a2d82'},P);el('line',{x1:240,y1:186,x2:330,y2:178,stroke:'#5a2d82'},P);lb(150,240,'gate bus joins the 2 fingers','#5a2d82');
- el('line',{x1:450,y1:84,x2:450,y2:226,stroke:'#ff6140','stroke-width':1.6,'stroke-dasharray':'6 4'},P);tx(P,450,80,'A',{anchor:'middle',size:14,bold:true,fill:'#ff6140'});tx(P,450,240,'A′',{anchor:'middle',size:14,bold:true,fill:'#ff6140'});
+ const nv=Math.max(1,Math.floor((aw-30)/26));for(let k=0;k<nv;k++){const x=ax0+15+(aw-30)*(nv>1?k/(nv-1):0.5);via(x,96);via(x,214);via(x,110);via(x,200);via(x,155)}via(ax0-42,155);
+ const lb=(x,y,t,c,a)=>{const w=t.length*6.6+6,x0=a==='end'?x-w:x;el('rect',{x:x0-2,y:y-11,width:w,height:15,rx:3,fill:'#fff',opacity:0.85},P);tx(P,a==='end'?x-2:x+1,y,t,{size:12,bold:true,fill:c,anchor:a==='end'?'end':'start'})};
+ lb(Math.max(ax1+10,560),113,'source 1 → ground','#4a5260');lb(Math.max(ax1+10,560),207,'source 2 → ground','#4a5260');lb(Math.max(ax1+16,560),142,'drain → port 2','#1f3f7a');
+ lb(ax0-60,124,'gate 1','#5a2d82','end');lb(ax0-60,192,'gate 2','#5a2d82','end');
+ // dimensions
+ el('line',{x1:ax0,y1:235,x2:ax1,y2:235,stroke:'#ff6140','stroke-width':1.5},P);[ax0,ax1].forEach(x=>el('line',{x1:x,y1:229,x2:x,y2:241,stroke:'#ff6140','stroke-width':1.5},P));lb(450-40,252,'W_f = '+p.Wf+' µm','#ff6140');
+ el('line',{x1:ax1+4,y1:132-gt/2,x2:ax1+4,y2:132+gt/2,stroke:'#ff6140','stroke-width':2},P);
+ el('line',{x1:450,y1:86,x2:450,y2:224,stroke:'#ff6140','stroke-width':1.4,'stroke-dasharray':'6 4'},P);tx(P,458,90,'A',{size:13,bold:true,fill:'#ff6140'});tx(P,458,226,'A′',{size:13,bold:true,fill:'#ff6140'});
  tx(P,450,40,'top view: dual-gate transistor between coplanar G-S-G pads (probe pitch ≈ 100–150 µm)',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
- tx(P,450,280,'each finger W_f = '+p.Wf.toFixed(0)+' µm wide, total W = '+p.W.toFixed(0)+' µm · pads not to scale',{anchor:'middle',size:12,fill:'#5a4500'});
- // cross-section A-A'
- const y0=330,yS=400,xs=[[120,'S'],[250,'G'],[380,'D'],[510,'G'],[640,'S']];
- tx(P,80,y0-6,'cross-section A–A′ (one finger pair): source | gate 1 | drain | gate 2 | source',{size:13,bold:true,fill:'#3f2a56'});
- el('rect',{x:60,y:yS,width:720,height:70,fill:'#c9d3dc'},P);el('rect',{x:60,y:yS,width:30,height:45,fill:'#fbeaa8'},P);el('rect',{x:750,y:yS,width:30,height:45,fill:'#fbeaa8'},P);
- el('rect',{x:60,y:y0+14,width:720,height:yS-y0-14,fill:'#fbeaa8',opacity:0.6},P);
- [[90,195],[305,455],[565,750]].forEach(([a,b],k)=>{el('rect',{x:a,y:yS,width:b-a,height:28,fill:nn},P);tx(P,(a+b)/2,yS+20,k===1?'n⁺ drain':'n⁺ source',{anchor:'middle',size:12,bold:true,fill:'#fff'})});
- [[195,305],[455,565]].forEach(([a,b])=>{el('rect',{x:a+10,y:yS-5,width:b-a-20,height:5,fill:'#e9c23f'},P);el('rect',{x:a+10,y:yS-35,width:b-a-20,height:30,fill:gc},P);el('path',{d:`M${a+10} ${yS-35} q-10 6 -10 35 h10 z M${b-10} ${yS-35} q10 6 10 35 h-10 z`,fill:'#8fc78a'},P);
-  if(p.vov>0.05)el('rect',{x:a+10,y:yS,width:b-a-20,height:4,fill:'#5bc0ff'},P);tx(P,(a+b)/2,yS-15,'gate',{anchor:'middle',size:12,bold:true,fill:'#fff'})});
- [[142,'#7a8796','to ground'],[380,nn,'to port 2'],[657,'#7a8796','to ground']].forEach(([x,c,t])=>{el('rect',{x:x-9,y:y0+30,width:18,height:yS-y0-30,fill:'#c9a227'},P);el('rect',{x:x-45,y:y0+16,width:90,height:14,fill:c},P);tx(P,x,y0+12,t,{anchor:'middle',size:12,bold:true,fill:c})});
- tx(P,795,yS+20,'p-Si',{size:13,bold:true,fill:'#2b3440'});tx(P,795,y0+28,'metal 1',{size:12,fill:'#2b3440'});tx(P,795,y0+52,'W plugs',{size:12,fill:'#2b3440'});
- tx(P,450,y0+148,'the two gates share the central drain: half the gate width per finger, so half the gate resistance of one wide gate, and a small drain area',{anchor:'middle',size:12,fill:'#3f2a56'})}
+ tx(P,450,280,'finger length drawn to W_f · gate length L exaggerated (tens of nm) · pads not to scale',{anchor:'middle',size:12,fill:'#5a4500'});
+ // cross-section A-A' (perpendicular to the fingers): gate width follows L
+ const y0=330,yS=400,gw=24+Ln*0.45,Sw=110,Dw=130,tot=2*Sw+Dw+2*gw,xa=420-tot/2,segs=[['S',Sw],['G',gw],['D',Dw],['G',gw],['S',Sw]];
+ tx(P,60,y0-6,"cross-section A–A′: source | gate 1 | drain | gate 2 | source (gate length to scale with L, not with the rest)",{size:13,bold:true,fill:'#3f2a56'});
+ el('rect',{x:xa-40,y:yS,width:tot+80,height:70,fill:'#c9d3dc'},P);el('rect',{x:xa-40,y:yS,width:30,height:45,fill:'#fbeaa8'},P);el('rect',{x:xa+tot+10,y:yS,width:30,height:45,fill:'#fbeaa8'},P);
+ el('rect',{x:xa-40,y:y0+14,width:tot+80,height:yS-y0-14,fill:'#fbeaa8',opacity:0.6},P);
+ let x=xa;segs.forEach(([t,w],k)=>{const a=x,b=x+w;x=b;
+  if(t!=='G'){el('rect',{x:a-(k?6:-10),y:yS,width:w+(k?12:-10)+(k===4?-10:0),height:28,fill:nn},P);tx(P,(a+b)/2,yS+20,t==='D'?'n⁺ drain':'n⁺ source',{anchor:'middle',size:12,bold:true,fill:'#fff'});
+   const cx=(a+b)/2,c=t==='D'?nn:'#7a8796';el('rect',{x:cx-9,y:y0+30,width:18,height:yS-y0-30,fill:'#c9a227'},P);el('rect',{x:cx-45,y:y0+16,width:90,height:14,fill:c},P);tx(P,cx,y0+12,t==='D'?'to port 2':'to ground',{anchor:'middle',size:12,bold:true,fill:c})}
+  else{el('rect',{x:a,y:yS-5,width:w,height:5,fill:'#e9c23f'},P);el('rect',{x:a,y:yS-35,width:w,height:30,fill:gc},P);el('path',{d:`M${a} ${yS-35} q-10 6 -10 35 h10 z M${b} ${yS-35} q10 6 10 35 h-10 z`,fill:'#8fc78a'},P);
+   if(p.vov>0.05)el('rect',{x:a,y:yS,width:w,height:4,fill:'#5bc0ff'},P);
+   el('line',{x1:a,y1:yS+50,x2:b,y2:yS+50,stroke:'#ff6140','stroke-width':1.5},P);[a,b].forEach(q=>el('line',{x1:q,y1:yS+44,x2:q,y2:yS+56,stroke:'#ff6140','stroke-width':1.5},P));tx(P,(a+b)/2,yS+66,'L = '+Ln.toFixed(0)+' nm',{anchor:'middle',size:12,bold:true,fill:'#ff6140'})}});
+ tx(P,xa+tot+50,yS+20,'p-Si',{size:13,bold:true,fill:'#2b3440'});tx(P,xa+tot+50,y0+28,'metal 1',{size:12,fill:'#2b3440'});tx(P,xa+tot+50,y0+52,'W plugs',{size:12,fill:'#2b3440'})}
 
 function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm';$('rNv').textContent=p.Wf+' µm';$('rVv').textContent=p.vov.toFixed(2)+' V';$('rCv').textContent=(+$('rC').value/100).toFixed(2)+' fF/µm';
  const r=FS.map(f=>two(p,f)),H=r.map(o=>db(o.h21)),U=r.map(o=>10*Math.log10(o.U));const fT=cross(H),fM=cross(U);
