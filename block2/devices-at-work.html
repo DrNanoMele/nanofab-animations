@@ -645,7 +645,7 @@ function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a
  el('line',{x1:450,y1:86,x2:450,y2:224,stroke:'#ff6140','stroke-width':1.4,'stroke-dasharray':'6 4'},P);tx(P,458,90,'A',{size:13,bold:true,fill:'#ff6140'});tx(P,458,226,'A′',{size:13,bold:true,fill:'#ff6140'});
  tx(P,450,40,'top view: dual-gate transistor between coplanar G-Sig-G pads (G = ground, Sig = signal, probe pitch ≈ 100–150 µm)',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
  tx(P,450,280,'one dual-gate cell drawn, '+p.M+' identical cells in parallel (total W = '+p.W+' µm) · L exaggerated · pads not to scale',{anchor:'middle',size:12,fill:'#5a4500'});
- if($('rOv').checked){const O=el('g',{},P),CA=ACC?'#0b3d91':'#9aa0aa',C0='#0b3d91',y=155;el('rect',{x:20,y:20,width:860,height:270,fill:'#ffffff',opacity:0.55},O);
+ if($('rOv').checked){const O=el('g',{},P),CA=ACC?'#0b3d91':'#9aa0aa',C0='#0b3d91',y=155;
   const L=(x1,y1,x2,y2,c)=>el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':2.6},O);const t=(x,yy,s,c,a='middle')=>{el('rect',{x:a==='middle'?x-s.length*3.4-3:a==='end'?x-s.length*6.8-6:x-3,y:yy-12,width:s.length*6.8+6,height:16,rx:3,fill:'#fff',opacity:0.75},O);tx(O,x,yy,s,{anchor:a,size:12,bold:true,fill:c})};
   const res=(x1,x2,c)=>{let q=`M${x1} ${y}`;const n=6,w=(x2-x1)/n;for(let i=0;i<n;i++)q+=` L${x1+w*(i+0.5)} ${y+(i%2?7:-7)}`;q+=` L${x2} ${y}`;el('path',{d:q,fill:'none',stroke:c,'stroke-width':2.6},O)};
   const ind=(x1,x2,c)=>{let q=`M${x1} ${y}`;const n=4,w=(x2-x1)/n;for(let i=0;i<n;i++)q+=` a${w/2} ${w/2} 0 0 1 ${w} 0`;el('path',{d:q,fill:'none',stroke:c,'stroke-width':2.6},O)};
@@ -654,7 +654,7 @@ function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a
   // input side
   L(75,y,150,y,CA);cap(100,CA);t(118,206,'C_pad',CA,'start');res(150,200,CA);t(175,y-14,'R_line',CA);L(200,y,215,y,CA);ind(215,275,CA);t(245,y-14,'L_line',CA);L(275,y,ax0-60,y,CA);
   // DUT
-  el('rect',{x:ax0-60,y:y-42,width:aw+120,height:84,rx:8,fill:'#f4eefa',opacity:0.35,stroke:C0,'stroke-width':2.2,'stroke-dasharray':'6 4'},O);
+  el('rect',{x:ax0-60,y:y-42,width:aw+120,height:84,rx:8,fill:'none',stroke:C0,'stroke-width':2.2,'stroke-dasharray':'6 4'},O);
   t(450,y-20,'DUT',C0);t(450,y-2,'R_G '+p.Rg.toFixed(0)+' Ω · C_GS '+(p.Cgs*1e15).toFixed(0)+' fF',C0);t(450,y+16,'C_GD '+(p.Cgd*1e15).toFixed(1)+' fF · g_m '+(p.gm*1e3).toFixed(0)+' mS',C0);t(450,y+34,'R_S = R_D '+p.Rs.toFixed(1)+' Ω',C0);
   // output side
   L(ax1+60,y,625,y,CA);ind(625,685,CA);t(655,y-14,'L_line',CA);L(685,y,700,y,CA);res(700,750,CA);t(725,y-14,'R_line',CA);L(750,y,825,y,CA);cap(800,CA);t(782,206,'C_pad',CA,'end');
