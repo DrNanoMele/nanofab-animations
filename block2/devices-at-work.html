@@ -96,6 +96,7 @@ details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px
 </section>
 <section id="sec3" hidden>
 <p>The same transistor used as an RF amplifier. The signal reaches it through <b>coplanar ground-signal-ground (G-S-G) accesses</b> where the RF probes land. The gate is split into parallel <b>fingers</b>. Two figures of merit: f<sub>T</sub>, where the current gain |h<sub>21</sub>| falls to 1, and f<sub>max</sub>, where the power gain U falls to 1.</p>
+<label><input type="checkbox" id="rOv" checked> Equivalent circuit over the drawing</label>
 <svg id="rv" class="stage" viewBox="0 0 900 480" role="img" aria-label="Top view of the RF transistor with coplanar access pads and gate fingers"></svg>
 <div class="rgrid">
 <div class="ctl"><label for="rL">Gate length L</label><input id="rL" type="range" min="20" max="250" value="40"><output id="rLv"></output></div>
@@ -108,7 +109,7 @@ details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px
 <div class="gwrap"><svg id="rp" class="stage" viewBox="0 0 620 290" aria-label="Current gain and unilateral power gain versus frequency"></svg><table id="rk" class="kt"></table></div>
 <p id="rmsg"></p>
 <h3 style="margin:14px 0 4px">The transistor as a two-port: S-parameters</h3>
-<p><label><input type="checkbox" id="rEq"> Show the equivalent circuit</label> &nbsp; <label><input type="checkbox" id="rAcc" checked> S-parameters at the probe pads (include the GSG pads and coplanar lines)</label></p>
+<p><label><input type="checkbox" id="rEq"> Show the detailed equivalent circuit</label> &nbsp; <label><input type="checkbox" id="rAcc" checked> S-parameters at the probe pads (include the GSG pads and coplanar lines)</label></p>
 <svg id="req" class="stage" viewBox="0 0 900 265" style="display:none" aria-label="Small-signal equivalent circuit with the coplanar access"></svg>
 <div class="ctl"><label for="rF">Signal frequency</label><input id="rF" type="range" min="0" max="400" value="200"><output id="rFv"></output></div>
 <svg id="rq" class="stage" viewBox="0 0 900 270" role="img" aria-label="Two-port with incident, reflected and transmitted waves"></svg>
@@ -644,6 +645,21 @@ function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a
  el('line',{x1:450,y1:86,x2:450,y2:224,stroke:'#ff6140','stroke-width':1.4,'stroke-dasharray':'6 4'},P);tx(P,458,90,'A',{size:13,bold:true,fill:'#ff6140'});tx(P,458,226,'A′',{size:13,bold:true,fill:'#ff6140'});
  tx(P,450,40,'top view: dual-gate transistor between coplanar G-Sig-G pads (G = ground, Sig = signal, probe pitch ≈ 100–150 µm)',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
  tx(P,450,280,'one dual-gate cell drawn, '+p.M+' identical cells in parallel (total W = '+p.W+' µm) · L exaggerated · pads not to scale',{anchor:'middle',size:12,fill:'#5a4500'});
+ if($('rOv').checked){const O=el('g',{},P),CA=ACC?'#0b3d91':'#9aa0aa',C0='#0b3d91',y=155;el('rect',{x:20,y:20,width:860,height:270,fill:'#ffffff',opacity:0.55},O);
+  const L=(x1,y1,x2,y2,c)=>el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':2.6},O);const t=(x,yy,s,c,a='middle')=>{el('rect',{x:a==='middle'?x-s.length*3.4-3:a==='end'?x-s.length*6.8-6:x-3,y:yy-12,width:s.length*6.8+6,height:16,rx:3,fill:'#fff',opacity:0.75},O);tx(O,x,yy,s,{anchor:a,size:12,bold:true,fill:c})};
+  const res=(x1,x2,c)=>{let q=`M${x1} ${y}`;const n=6,w=(x2-x1)/n;for(let i=0;i<n;i++)q+=` L${x1+w*(i+0.5)} ${y+(i%2?7:-7)}`;q+=` L${x2} ${y}`;el('path',{d:q,fill:'none',stroke:c,'stroke-width':2.6},O)};
+  const ind=(x1,x2,c)=>{let q=`M${x1} ${y}`;const n=4,w=(x2-x1)/n;for(let i=0;i<n;i++)q+=` a${w/2} ${w/2} 0 0 1 ${w} 0`;el('path',{d:q,fill:'none',stroke:c,'stroke-width':2.6},O)};
+  const cap=(x,c)=>{L(x,y,x,212,c);L(x-12,212,x+12,212,c);L(x-12,220,x+12,220,c);L(x,220,x,236,c)};
+  const ax0=Math.min(...[...P.querySelectorAll('rect')].filter(r=>r.getAttribute('fill')==='#c9d3dc').map(r=>+r.getAttribute('x'))),aw=+[...P.querySelectorAll('rect')].find(r=>r.getAttribute('fill')==='#c9d3dc').getAttribute('width'),ax1=ax0+aw;
+  // input side
+  L(75,y,150,y,CA);cap(100,CA);t(118,206,'C_pad',CA,'start');res(150,200,CA);t(175,y-14,'R_line',CA);L(200,y,215,y,CA);ind(215,275,CA);t(245,y-14,'L_line',CA);L(275,y,ax0-60,y,CA);
+  // DUT
+  el('rect',{x:ax0-60,y:y-42,width:aw+120,height:84,rx:8,fill:'#f4eefa',opacity:0.35,stroke:C0,'stroke-width':2.2,'stroke-dasharray':'6 4'},O);
+  t(450,y-20,'DUT',C0);t(450,y-2,'R_G '+p.Rg.toFixed(0)+' Ω · C_GS '+(p.Cgs*1e15).toFixed(0)+' fF',C0);t(450,y+16,'C_GD '+(p.Cgd*1e15).toFixed(1)+' fF · g_m '+(p.gm*1e3).toFixed(0)+' mS',C0);t(450,y+34,'R_S = R_D '+p.Rs.toFixed(1)+' Ω',C0);
+  // output side
+  L(ax1+60,y,625,y,CA);ind(625,685,CA);t(655,y-14,'L_line',CA);L(685,y,700,y,CA);res(700,750,CA);t(725,y-14,'R_line',CA);L(750,y,825,y,CA);cap(800,CA);t(782,206,'C_pad',CA,'end');
+  t(450,306,ACC?'equivalent circuit on the drawing: pads (C_pad), coplanar lines (R_line, L_line) and the transistor (DUT)':'access de-embedded: grey elements are not in the S-parameters',ACC?C0:'#6b7480')}
+
  // cross-section A-A' (perpendicular to the fingers): gate width follows L
  const y0=330,yS=400,gw=24+Ln*0.45,Sw=110,Dw=130,tot=2*Sw+Dw+2*gw,xa=420-tot/2,segs=[['S',Sw],['G',gw],['D',Dw],['G',gw],['S',Sw]];
  tx(P,60,y0-6,"cross-section A–A′: source | gate 1 | drain | gate 2 | source (gate length to scale with L, not with the rest)",{size:13,bold:true,fill:'#3f2a56'});
@@ -668,7 +684,7 @@ function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm'
  else if(fM<0.8*fT)m=`f<sub>max</sub> is below f<sub>T</sub>: the gate resistance R<sub>G</sub> = ${p.Rg.toFixed(0)} Ω and C<sub>GD</sub> eat the power gain. Use narrower fingers (or more of them) or a lower-resistance gate (silicide, metal gate).`;
  else m=`f<sub>max</sub> above f<sub>T</sub>: the access is good. Shrinking L raises f<sub>T</sub> (more g<sub>m</sub>, less C<sub>GS</sub>), but only a low R<sub>G</sub> and a small C<sub>GD</sub> keep f<sub>max</sub> up.`;
  $('rmsg').innerHTML=m+` <span class="note">(Approximation: f<sub>T</sub> ≈ ${fmt(fTa)}, f<sub>max</sub> ≈ ${fmt(fMa)})</span>`}
-['rL','rN','rK','rV','rC','rM','rF'].forEach(id=>$(id).addEventListener('input',rfDraw));$('rEq').onchange=()=>{$('req').style.display=$('rEq').checked?'':'none';rfDraw()};$('rAcc').onchange=()=>{ACC=$('rAcc').checked;rfDraw()};
+['rL','rN','rK','rV','rC','rM','rF'].forEach(id=>$(id).addEventListener('input',rfDraw));$('rOv').onchange=rfDraw;$('rEq').onchange=()=>{$('req').style.display=$('rEq').checked?'':'none';rfDraw()};$('rAcc').onchange=()=>{ACC=$('rAcc').checked;rfDraw()};
 let qr=0,SQc=[{re:0,im:0},{re:0,im:0},{re:1,im:0},{re:0,im:0}];
 function quad(){const P=$('rq');P.replaceChildren();const T=performance.now()/1000,Sc=SQc,[s11,s12,s21,s22]=Sc.map(ab),ph=Sc.map(c=>Math.atan2(c.im,c.re)),y=135,A=20,lam=260-210*(+$('rF').value/400),K=2*Math.PI/lam,W=5,dg=r=>(r*180/Math.PI).toFixed(0)+'°';
  const curve=(x0,x1,fn,c,o={})=>{let d='';for(let x=x0;x<=x1;x+=3)d+=(d?' L':'M')+x+' '+(y-A*fn(x)).toFixed(1);el('path',{d,fill:'none',stroke:c,'stroke-width':o.w||2.6,opacity:o.op||1,'stroke-dasharray':o.da||''},P)};
