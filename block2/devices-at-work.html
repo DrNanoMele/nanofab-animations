@@ -113,7 +113,7 @@ details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px
 <p><label><input type="checkbox" id="rEq" checked> Show the detailed equivalent circuit</label> &nbsp; <label><input type="checkbox" id="rAcc" checked> S-parameters at the probe pads (include the GSG pads and coplanar lines)</label></p>
 <svg id="req" class="stage" viewBox="0 0 900 265" aria-label="Small-signal equivalent circuit with the coplanar access"></svg>
 <div class="ctl"><label for="rF">Signal frequency</label><input id="rF" type="range" min="0" max="400" value="200"><output id="rFv"></output></div>
-<p style="margin:6px 0 2px"><label><input type="checkbox" id="rMt"> <b>Add matching networks</b> (input and output, tuned at the signal frequency)</label></p>
+<p class="dockme" style="margin:6px 0 2px"><label><input type="checkbox" id="rMt"> <b>Add matching networks</b> (input and output, tuned at the signal frequency)</label></p>
 <p class="note" style="margin:0 0 6px">The gate is almost a capacitor, so most of the incoming wave bounces back. One L and one C on each side (blue on the equivalent circuit) make the transistor look like 50 Ω at the chosen frequency: nothing bounces back and b₂ gets bigger. Like the pads, these L and C come from geometry (a spiral, a small capacitor, a piece of line). If the transistor could oscillate (k &lt; 1), a resistor on the drain calms it first.</p>
 <svg id="rq" class="stage" viewBox="0 0 900 270" role="img" aria-label="Two-port with incident, reflected and transmitted waves"></svg>
 <svg id="rsm" class="stage" viewBox="0 0 620 300" aria-label="Smith chart of S11 and S22 and polar plot of S21 and S12"></svg>
@@ -654,6 +654,13 @@ function matchS(S0,w){const st=stab(S0),S=st.S,[s11,s12,s21,s22]=S,D=sub(mul(s11
 const cv=c=>c.t==='L'?(c.v*1e9<1?(c.v*1e12).toFixed(0)+' pH':(c.v*1e9).toFixed(c.v>1e-8?0:2)+' nH'):(c.v*1e15<1000?(c.v*1e15).toFixed(0)+' fF':(c.v*1e12).toFixed(c.v>1e-11?0:2)+' pF');
 const nd=n=>n?n.filter(c=>c.t==='L'?c.v<1e-6:c.v>0.5e-15).map(c=>c.s+' '+c.t+' '+cv(c)+(c.t==='L'&&c.v>5e-9?' (too big)':'')).join(', '):'—';
 let MT=null,FQ=1e9,SQ0=null;
+// full S with the matching networks (components fixed at their values, so the match is narrowband)
+const s2a=S=>{const[a,b,c,d]=S,o=C(1),t=mul(C(2),c),q=mul(b,c);return[dv(add(mul(add(o,a),sub(o,d)),q),t),dv(mul(C(Z0),sub(mul(add(o,a),add(o,d)),q)),t),dv(mul(C(1/Z0),sub(mul(sub(o,a),sub(o,d)),q)),t),dv(add(mul(sub(o,a),add(o,d)),q),t)]};
+const a2s=M=>{const[A,B,Cc,D]=M,bz=mul(B,C(1/Z0)),cz=mul(Cc,C(Z0)),den=add(add(A,bz),add(cz,D));return[dv(sub(add(A,bz),add(cz,D)),den),dv(mul(C(2),sub(mul(A,D),mul(B,Cc))),den),dv(C(2),den),dv(add(sub(bz,A),sub(D,cz)),den)]};
+const elA=(c,w)=>{const jw=C(0,w);if(c.s==='series'){const Z=c.t==='L'?mul(jw,C(c.v)):dv(C(1),mul(jw,C(c.v)));return[C(1),Z,C(0),C(1)]}const Y=c.t==='C'?mul(jw,C(c.v)):dv(C(1),mul(jw,C(c.v)));return[C(1),C(0),Y,C(1)]};
+function SF(p,f){const S=two(p,f).Sc;if(!MT||MT.unstable)return S;const w=2*Math.PI*f;let M=[C(1),C(0),C(0),C(1)];
+ (MT.inN||[]).forEach(c=>M=mm(M,elA(c,w)));M=mm(M,s2a(S));if(MT.Rst)M=mm(M,[C(1),C(0),C(1/MT.Rst),C(1)]);(MT.outN||[]).slice().reverse().forEach(c=>M=mm(M,elA(c,w)));return a2s(M)}
+
 const FS=[];for(let i=0;i<=240;i++)FS.push(1e8*Math.pow(1e4,i/240));
 const db=x=>20*Math.log10(x),fmt=f=>f>=1e12?(f/1e12).toFixed(2)+' THz':f>=1e9?(f/1e9).toFixed(0)+' GHz':(f/1e6).toFixed(0)+' MHz';
 function cross(arr){for(let i=1;i<arr.length;i++)if(arr[i-1]>=0&&arr[i]<0){const t=arr[i-1]/(arr[i-1]-arr[i]);return FS[i-1]*Math.pow(FS[i]/FS[i-1],t)}return arr[arr.length-1]>0?Infinity:NaN}
@@ -719,13 +726,13 @@ function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm'
  const r=FS.map(f=>two(p,f)),H=r.map(o=>db(o.h21)),U=r.map(o=>10*Math.log10(o.U));const fT=cross(H),fM=cross(U);
  const fTa=p.gm/(2*Math.PI*(p.Cgs+p.Cgd)),fMa=fTa/(2*Math.sqrt(p.gds*(p.Rg+p.Rs)+2*Math.PI*fTa*p.Rg*p.Cgd));
  topView(p);plot('rp',[['|h₂₁|² (current gain)',H,'#1f5fbf'],['U (Mason unilateral gain)',U,'#d9261f']],-10,60,[[fT,'f_T','#1f5fbf'],[fM,'f_max','#d9261f']],true);
- const fq=1e9*Math.pow(1000,+$('rF').value/400);$('rFv').textContent=fmt(fq);SQc=two(p,fq).Sc;SQ0=SQc;MT=null;FQ=fq;if($('rMt').checked){MT=matchS(SQc,2*Math.PI*fq);if(!MT.unstable)SQc=MT.Sm}smith(p,fq);if($('rEq').checked)eqRF(p);{const S=[0,1,2,3].map(q=>r.map(o=>db(o.S[q])));plot('rs',[['S11',S[0],'#3f2a56'],['S21',S[2],'#2fad66'],['S12',S[1],'#ff6140'],['S22',S[3],'#1f5fbf']],-50,30,[[fq,'f','#2b3440']])}
+ const fq=1e9*Math.pow(1000,+$('rF').value/400);$('rFv').textContent=fmt(fq);SQc=two(p,fq).Sc;SQ0=SQc;MT=null;FQ=fq;if($('rMt').checked){MT=matchS(SQc,2*Math.PI*fq);if(!MT.unstable)SQc=SF(p,fq)}smith(p,fq);if($('rEq').checked)eqRF(p);{const rS=FS.map(f=>SF(p,f)),S=[0,1,2,3].map(q=>rS.map(o=>db(Math.max(ab(o[q]),3e-3))));plot('rs',[['S11',S[0],'#3f2a56'],['S21',S[2],'#2fad66'],['S12',S[1],'#ff6140'],['S22',S[3],'#1f5fbf']],-50,30,[[fq,'f','#2b3440']])}
  const cells=[['f_T (from |h₂₁| = 1)',fmt(fT)],['f_max (from U = 1)',isFinite(fM)?fmt(fM):'> 1 THz'],['g_m',(p.gm*1e3).toFixed(1)+' mS'],['C_GS',(p.Cgs*1e15).toFixed(1)+' fF'],['C_GD',(p.Cgd*1e15).toFixed(1)+' fF'],['R_G',p.Rg.toFixed(1)+' Ω'],['R_S = R_D',p.Rs.toFixed(1)+' Ω'],['intrinsic gain g_m/g_ds',p.Ai.toFixed(1)]];
  $('rk').innerHTML=cells.map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('');
  let m;if(p.vov<0.05)m='Below threshold: no g<sub>m</sub>, no gain. Bias the transistor first.';
  else if(fM<0.8*fT)m=`f<sub>max</sub> is below f<sub>T</sub>: the gate resistance R<sub>G</sub> = ${p.Rg.toFixed(0)} Ω and C<sub>GD</sub> eat the power gain. Use narrower fingers (or more of them) or a lower-resistance gate (silicide, metal gate).`;
  else m=`f<sub>max</sub> above f<sub>T</sub>: the access is good. Shrinking L raises f<sub>T</sub> (more g<sub>m</sub>, less C<sub>GS</sub>), but only a low R<sub>G</sub> and a small C<sub>GD</sub> keep f<sub>max</sub> up.`;
- $('rmsg').innerHTML=m+` <span class="note">(Approximation: f<sub>T</sub> ≈ ${fmt(fTa)}, f<sub>max</sub> ≈ ${fmt(fMa)})</span>`}
+ $('rmsg').innerHTML=m+(MT&&!MT.unstable?' <b>Matching does not change these two curves:</b> f<sub>T</sub> and f<sub>max</sub> belong to the transistor (U is unchanged by lossless L–C networks). It only changes how much of that gain you actually get from a 50 Ω source and load (see the S-parameters below).':'')+` <span class="note">(Approximation: f<sub>T</sub> ≈ ${fmt(fTa)}, f<sub>max</sub> ≈ ${fmt(fMa)})</span>`}
 ['rL','rN','rK','rV','rC','rM','rF'].forEach(id=>$(id).addEventListener('input',rfDraw));$('rOv').onchange=rfDraw;$('rMt').onchange=rfDraw;$('rEq').onchange=()=>{$('req').style.display=$('rEq').checked?'':'none';rfDraw()};$('rAcc').onchange=()=>{ACC=$('rAcc').checked;rfDraw()};
 let qr=0,SQc=[{re:0,im:0},{re:0,im:0},{re:1,im:0},{re:0,im:0}];
 function quad(){const P=$('rq');P.replaceChildren();const T=performance.now()/1000,Sc=SQc,[s11,s12,s21,s22]=Sc.map(ab),ph=Sc.map(c=>Math.atan2(c.im,c.re)),y=135,A=20,lam=260-210*(+$('rF').value/400),K=2*Math.PI/lam,W=5,dg=r=>(r*180/Math.PI).toFixed(0)+'°';
@@ -751,8 +758,8 @@ function smith(p,fq){const P=$('rsm');P.replaceChildren();const R=120,cx=160,cy=
  el('circle',{cx,cy,r:R,fill:'#fff',stroke:'#3f2a56','stroke-width':1.5},P);const cp=el('clipPath',{id:'smc'},P);el('circle',{cx,cy,r:R},cp);const G=el('g',{'clip-path':'url(#smc)'},P);el('line',{x1:cx-R,y1:cy,x2:cx+R,y2:cy,stroke:'#c9ccd3'},G);
  [0.2,0.5,1,2,5].forEach(r=>el('circle',{cx:cx+R*r/(1+r),cy,r:R/(1+r),fill:'none',stroke:'#d6d9df'},G));
  [0.2,0.5,1,2,5].forEach(x=>[1,-1].forEach(sg=>el('circle',{cx:cx+R,cy:cy-sg*R/x,r:R/x,fill:'none',stroke:'#d6d9df'},G)));
- tx(P,cx,cy+R+18,'Smith chart (Z₀ = 50 Ω): S₁₁ and S₂₂',{anchor:'middle',size:13,bold:true,fill:'#3f2a56'});tx(P,cx-R-4,cy+4,'short',{anchor:'end',size:11,fill:'#6b7480'});tx(P,cx+R+4,cy+4,'open',{size:11,fill:'#6b7480'});tx(P,cx,cy-3,'50 Ω',{anchor:'middle',size:11,fill:'#6b7480'});
- const fs=[];for(let i=0;i<=200;i++)fs.push(1e8*Math.pow(1e4,i/200));const r=fs.map(f=>two(p,f).Sc),now=two(p,fq).Sc;
+ tx(P,cx,cy+R+18,MT&&!MT.unstable?'Smith chart: S₁₁, S₂₂ of the matched amplifier':'Smith chart (Z₀ = 50 Ω): S₁₁ and S₂₂',{anchor:'middle',size:13,bold:true,fill:'#3f2a56'});tx(P,cx-R-4,cy+4,'short',{anchor:'end',size:11,fill:'#6b7480'});tx(P,cx+R+4,cy+4,'open',{size:11,fill:'#6b7480'});tx(P,cx,cy-3,'50 Ω',{anchor:'middle',size:11,fill:'#6b7480'});
+ const fs=[],nS=MT&&!MT.unstable?900:200;for(let i=0;i<=nS;i++)fs.push(1e8*Math.pow(1e4,i/nS));const r=fs.map(f=>SF(p,f)),now=SF(p,fq);
  [[0,'#8648aa','S₁₁ (gate)'],[3,'#1f5fbf','S₂₂ (drain)']].forEach(([q,c,nm],k)=>{el('polyline',{points:r.map(s=>sx(s[q]).toFixed(1)+','+sy(s[q]).toFixed(1)).join(' '),fill:'none',stroke:c,'stroke-width':2.2},G);el('circle',{cx:sx(now[q]),cy:sy(now[q]),r:6,fill:c,stroke:'#fff','stroke-width':2},P);
   el('circle',{cx:sx(r[0][q]),cy:sy(r[0][q]),r:3,fill:c},P);tx(P,20,24+k*18,nm,{size:13,bold:true,fill:c})});
  tx(P,20,60,'small dot: 100 MHz · big dot: chosen f',{size:11,fill:'#6b7480'});
