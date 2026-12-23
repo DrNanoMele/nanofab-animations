@@ -628,7 +628,8 @@ function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a
  el('path',{d:`M20 20 H880 V92 H${ax1} V100 H${ax0} V92 H20 Z`,fill:g,stroke:gd},P);el('path',{d:`M20 290 H880 V218 H${ax1} V210 H${ax0} V218 H20 Z`,fill:g,stroke:gd},P);
  el('rect',{x:20,y:125,width:110,height:60,fill:sig,stroke:gd},P);el('rect',{x:130,y:147,width:ax0-42-130+6,height:16,fill:sig},P);
  el('rect',{x:770,y:125,width:110,height:60,fill:sig,stroke:gd},P);el('rect',{x:ax1,y:147,width:770-ax1,height:16,fill:sig},P);
- [['G',75,56],['Sig',75,155],['G',75,254],['G',825,56],['Sig',825,155],['G',825,254]].forEach(([l,x,y])=>{el('rect',{x:x-26,y:y-26,width:52,height:52,fill:'#e8cf6a',stroke:gd,'stroke-dasharray':'3 2'},P);tx(P,x,y+6,l,{anchor:'middle',size:l==='G'?17:15,bold:true,fill:'#5a4500'})});
+ [['G',75,56],['S',75,155],['G',75,254],['G',825,56],['S',825,155],['G',825,254]].forEach(([l,x,y])=>{el('rect',{x:x-26,y:y-26,width:52,height:52,fill:'#e8cf6a',stroke:gd,'stroke-dasharray':'3 2'},P);tx(P,x,y+6,l,{anchor:'middle',size:l==='G'?17:15,bold:true,fill:'#5a4500'})});
+ tx(P,75,122,'input signal →',{anchor:'middle',size:11,bold:true,fill:'#5a4500'});tx(P,825,122,'→ output signal',{anchor:'middle',size:11,bold:true,fill:'#5a4500'});
  tx(P,75,205,'port 1: gate',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});tx(P,825,205,'port 2: drain',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
  el('rect',{x:ax0,y:100,width:aw,height:110,fill:'#c9d3dc',stroke:'#8a99a8'},P);
  const strip=(y,c,x0,x1,h)=>el('rect',{x:x0,y:y-h/2,width:x1-x0,height:h,fill:c},P);
@@ -643,7 +644,7 @@ function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a
  el('line',{x1:ax0,y1:235,x2:ax1,y2:235,stroke:'#ff6140','stroke-width':1.5},P);[ax0,ax1].forEach(x=>el('line',{x1:x,y1:229,x2:x,y2:241,stroke:'#ff6140','stroke-width':1.5},P));lb(450-40,252,'W_f = '+p.Wf+' µm','#ff6140');
  el('line',{x1:ax1+4,y1:132-gt/2,x2:ax1+4,y2:132+gt/2,stroke:'#ff6140','stroke-width':2},P);
  el('line',{x1:450,y1:86,x2:450,y2:224,stroke:'#ff6140','stroke-width':1.4,'stroke-dasharray':'6 4'},P);tx(P,458,90,'A',{size:13,bold:true,fill:'#ff6140'});tx(P,458,226,'A′',{size:13,bold:true,fill:'#ff6140'});
- tx(P,450,40,'top view: dual-gate transistor between coplanar G-Sig-G pads (G = ground, Sig = signal, probe pitch ≈ 100–150 µm)',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
+ tx(P,450,40,'top view: dual-gate transistor between coplanar G-S-G pads (G = ground, S = signal, probe pitch ≈ 100–150 µm)',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
  tx(P,450,280,'one dual-gate cell drawn, '+p.M+' identical cells in parallel (total W = '+p.W+' µm) · L exaggerated · pads not to scale',{anchor:'middle',size:12,fill:'#5a4500'});
  if($('rOv').checked){const O=el('g',{},P),CA=ACC?'#0b3d91':'#9aa0aa',C0='#0b3d91',y=155;
   const L=(x1,y1,x2,y2,c)=>el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':2.6},O);const t=(x,yy,s,c,a='middle')=>{el('rect',{x:a==='middle'?x-s.length*3.4-3:a==='end'?x-s.length*6.8-6:x-3,y:yy-12,width:s.length*6.8+6,height:16,rx:3,fill:'#fff',opacity:0.75},O);tx(O,x,yy,s,{anchor:a,size:12,bold:true,fill:c})};
