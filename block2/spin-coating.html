@@ -248,10 +248,11 @@ const fr=x=>x-Math.floor(x),hs=i=>fr(Math.sin(i*127.1+3.3)*43758.5);
 let clock=0;
 function wafer(x,cx,cy,rx,k,spin){const rot=()=>{x.save();x.translate(cx,cy);x.scale(1,k)};
  // thickness of the substrate
- for(let i=5;i>0;i--){rot();x.translate(0,i/k);x.rotate(ang);x.fillStyle='#5b6470';if(M.sq)x.fillRect(-rx*HS,-rx*HS,2*rx*HS,2*rx*HS);else{x.beginPath();x.arc(0,0,rx,0,7);x.fill()}x.restore()}
+ for(let i=5;i>0;i--){rot();x.translate(0,i/k);x.rotate(ang);x.fillStyle='#5b6470';outline(x,0,0,rx);x.fill();x.restore()}
  const n=spin>.25?5:1;for(let i=0;i<n;i++){rot();x.rotate(ang-i*.09*Math.min(1,spin));x.globalAlpha=1/(i+1);const q=rx*1.02;edge(x,0,0,rx);x.drawImage(tex,-q,-q,2*q,2*q);x.restore()}x.globalAlpha=1}
 /* smooth outline of the substrate */
-function edge(x,cx,cy,r){x.beginPath();if(M.sq)x.rect(cx-r*HS,cy-r*HS,2*r*HS,2*r*HS);else{const a=Math.asin(.965);x.arc(cx,cy,r*.995,Math.PI-a,a);x.closePath()}x.clip()}
+function edge(x,cx,cy,r){outline(x,cx,cy,r);x.clip()}
+function outline(x,cx,cy,r){x.beginPath();if(M.sq)x.rect(cx-r*HS,cy-r*HS,2*r*HS,2*r*HS);else{const a=Math.asin(.965);x.arc(cx,cy,r*.995,Math.PI-a,a);x.closePath()}}
 function coater(o){const[x,w,h]=fit($('cv'),.72),f=w/560;x.scale(f,f);const z=Math.max(14,11.5/f),cx=280,cy=205,H=h/f;
  if(o.n==='Soft bake'){hotplate(x,o,z,H);return}
  if(o.n==='Inspect'){tx(x,'Finished wafer',18,28,{z:z+3,b:1,c:PU});x.fillStyle='#e9ebee';x.beginPath();x.ellipse(cx,cy+42,205,70,0,0,7);x.fill();wafer(x,cx,cy+20,185,.42,0);tx(x,'≈ '+fmt(M.h)+' of '+R.name,cx,H-26,{a:'center',z:z+2,b:1});return}
@@ -303,13 +304,14 @@ function topview(o){const[x,w,h]=fit($('top'),1.115),f=w/340;x.scale(f,f);const 
 function section(o){const[x,w,h]=fit($('sec'),.4,300),z=14,l=12,ww=w-24,yS=h-58,bx=l+ww*.36;
  const X=r=>r<38?l+(bx-l)*r/38:bx+(l+ww*.94-bx)*(r-38)/12;
  const hf=M.h,ref=R.pts.length>1?R.pts[Math.floor(R.pts.length/2)][1]:R.pts[0][1],pk=hf*(1+(P.ebr&&!M.sq?0:M.bead)),yM=Math.max(ref*1.7,pk*1.25),yT=40,yB=yS-(yS-yT)*.46,/* true scale up to yM, compressed (log) above, up to 4 mm */Y=v=>v<=yM?yS-(yS-yB)*v/yM:yB-(yB-yT)*Math.min(1,Math.log(v/yM)/Math.log(4000/yM));
- const eb=o.ebr>=1?1:0,ed=RW-.12,bare=eb&&!M.sq?3:0;
+ const eb=o.ebr>=1?1:0,bare=eb&&!M.sq?3:0;
  // silicon
- x.fillStyle='#bfcdd6';x.beginPath();x.moveTo(l,yS);x.lineTo(X(ed)-7,yS);x.quadraticCurveTo(X(ed)+7,yS+16,X(ed)-7,yS+32);x.lineTo(l,yS+32);x.fill();tx(x,M.sq?'glass or silicon plate':'silicon wafer',l+8,yS+22,{z,c:PU});
+ x.fillStyle='#bfcdd6';x.beginPath();x.moveTo(l,yS);/* flat top up to the last point of the film, the rounded edge starts after it */x.lineTo(X(RW)+1,yS);x.bezierCurveTo(X(RW)+15,yS+3,X(RW)+15,yS+29,X(RW)+1,yS+32);x.lineTo(l,yS+32);x.fill();tx(x,M.sq?'glass or silicon plate':'silicon wafer',l+8,yS+22,{z,c:PU});
  // film
  const cv=o.cover>=1?RW:o.cover*RW,un=M.cov<9&&o.cover>=1?M.cov*RW*.9:99;
- const H=r=>{const d=RW-r;if(r>cv||r>un||d<bare)return 0;let v=1+M.uni/100*o.p*((r/RW)**2-.5)+(P.ebr?(M.sq?M.res:0)*(eb||0):1)*M.bead*o.b*prof(d-bare,M.bw)+(P.ebr&&!eb?M.bead*o.b*prof(d,M.bw):0);
-  if(d-bare<.35)v*=Math.sqrt(cl((d-bare)/.35));if(cv<RW)v*=Math.sqrt(cl((cv-r)/2));if(un<99)v*=Math.sqrt(cl((un-r)/1));
+ const ridge=(d,q)=>{const t=(d-.35)/q;return t<.35?1:Math.exp(-(((t-.35)/.5)**2))};
+ const H=r=>{const d=RW-r;if(r>cv||r>un||d<bare)return 0;let v=1+M.uni/100*o.p*((r/RW)**2-.5)+(P.ebr?(M.sq?M.res:0)*(eb||0):1)*M.bead*o.b*ridge(d-bare,M.bw)+(P.ebr&&!eb?M.bead*o.b*ridge(d,M.bw):0);
+  if(d-bare<.7)v*=Math.sqrt(1-(1-cl((d-bare)/.7))**2);if(cv<RW)v*=Math.sqrt(cl((cv-r)/2));if(un<99)v*=Math.sqrt(cl((un-r)/1));
   if(P.cold)v+=o.p*(.05*(r<21)+.09*Math.exp(-(((r-21)/1)**2)));if(P.dust){if(r>14)v-=.4*o.p*Math.exp(-(r-14)/12);v+=.5*o.p*Math.exp(-(((r-14)/.8)**2))}
   if(P.bub&&o.p>.4&&Math.abs(r-28)<.7)v=0;if(M.boil)for(const q of[6,24,33,42,45.5])v+=o.bk*.4*Math.sqrt(cl(1-((r-q)/(r>38?.5:1.3))**2));return v*o.h};
  x.beginPath();x.moveTo(l,yS);for(let i=0;i<=600;i++){const px=l+(X(RW)-l)*i/600,r=px<bx?(px-l)/(bx-l)*38:38+(px-bx)/(X(RW)-bx)*12,v=H(r);x.lineTo(px,Y(v))}x.lineTo(X(RW),yS);x.closePath();
