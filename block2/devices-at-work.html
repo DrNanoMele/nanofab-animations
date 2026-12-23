@@ -110,7 +110,7 @@ details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px
 <div class="gwrap"><svg id="rp" class="stage" viewBox="0 0 620 290" aria-label="Current gain and unilateral power gain versus frequency"></svg><table id="rk" class="kt"></table></div>
 <p id="rmsg"></p>
 <h3 style="margin:14px 0 4px">The transistor as a two-port: S-parameters</h3>
-<p><label><input type="checkbox" id="rEq" checked> Show the detailed equivalent circuit</label> &nbsp; <label><input type="checkbox" id="rAcc" checked> S-parameters at the probe pads (include the GSG pads and coplanar lines)</label></p>
+<p><label><input type="checkbox" id="rEq" checked> Show the detailed equivalent circuit</label> &nbsp; <label><input type="checkbox" id="rAcc" checked> S-parameters at the probe pads (include the GSG pads and coplanar lines)</label> &nbsp; <label><input type="checkbox" id="rMt"> Add input and output matching networks (tuned at the signal frequency)</label></p>
 <svg id="req" class="stage" viewBox="0 0 900 265" aria-label="Small-signal equivalent circuit with the coplanar access"></svg>
 <div class="ctl"><label for="rF">Signal frequency</label><input id="rF" type="range" min="0" max="400" value="200"><output id="rFv"></output></div>
 <svg id="rq" class="stage" viewBox="0 0 900 270" role="img" aria-label="Two-port with incident, reflected and transmitted waves"></svg>
@@ -614,6 +614,32 @@ function two(p,fr){const w=2*Math.PI*fr,j=x=>C(0,x);const Y=[j(w*(p.Cgs+p.Cgd)),
  let Zs=Z;if(ACC){const za=[add(Z[0],C(0.8,w*40e-12)),Z[1],Z[2],add(Z[3],C(0.8,w*40e-12))],ya=inv2(za);ya[0]=add(ya[0],j(w*25e-15));ya[3]=add(ya[3],j(w*25e-15));Zs=inv2(ya)}
  const A=[sub(Zs[0],C(Z0)),Zs[1],Zs[2],sub(Zs[3],C(Z0))],B=inv2([add(Zs[0],C(Z0)),Zs[1],Zs[2],add(Zs[3],C(Z0))]),S=[add(mul(A[0],B[0]),mul(A[1],B[2])),add(mul(A[0],B[1]),mul(A[1],B[3])),add(mul(A[2],B[0]),mul(A[3],B[2])),add(mul(A[2],B[1]),mul(A[3],B[3]))];
  return{h21:ab(h21),U,S:S.map(ab),Sc:S}}
+// matching networks (lossless L-sections tuned at the signal frequency)
+const cj=a=>C(a.re,-a.im),sq=a=>{const r=ab(a),t=Math.atan2(a.im,a.re)/2;return C(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+function lnet(G,w){// network from the 50 Ω line that presents Z = Z0(1+G)/(1-G) to the transistor
+ const Z=dv(add(C(1),G),sub(C(1),G));Z.re*=Z0;Z.im*=Z0;const R=Z.re,X=Z.im,el2=(x,kind)=>{const v=kind==='s'?x:x;return v};
+ const comp=(react,isSeries)=>{if(isSeries)return react>=0?{t:'L',v:react/w,s:'series'}:{t:'C',v:-1/(w*react),s:'series'};return react>=0?{t:'C',v:react/w,s:'shunt'}:{t:'L',v:-1/(w*react),s:'shunt'}};
+ if(R<=0)return null;
+ if(R<Z0){const B=Math.sqrt(Math.max(0,1/(Z0*R)-1/(Z0*Z0))),Y1=C(1/Z0,B),Z1=dv(C(1),Y1);return[comp(B,false),comp(X-Z1.im,true)]}
+ const Y=dv(C(1),Z),Gs=Y.re,Xs=Math.sqrt(Math.max(0,Z0/Gs-Z0*Z0)),Y1=dv(C(1),C(Z0,Xs));return[comp(Xs,true),comp(Y.im-Y1.im,false)]}
+const mm=(A,B)=>[add(mul(A[0],B[0]),mul(A[1],B[2])),add(mul(A[0],B[1]),mul(A[1],B[3])),add(mul(A[2],B[0]),mul(A[3],B[2])),add(mul(A[2],B[1]),mul(A[3],B[3]))];
+const kOf=S=>{const D=sub(mul(S[0],S[3]),mul(S[1],S[2]));return{k:(1-ab(S[0])**2-ab(S[3])**2+ab(D)**2)/(2*ab(mul(S[1],S[2]))),D:ab(D)}};
+function shuntOut(S,G){const I=[C(1),C(0),C(0),C(1)],m=(A,s)=>A.map((a,i)=>s>0?add(I[i],a):sub(I[i],a));const Y=mm(m(S,-1),inv2(m(S,1)));Y[3]=add(Y[3],C(G*Z0));const Sn=mm(m(Y,-1),inv2(m(Y,1)));return Sn}
+function stab(S){let q=kOf(S);if(q.k>1.05&&q.D<1)return{S,R:null};let lo=0,hi=1;for(let i=0;i<40;i++){const q2=kOf(shuntOut(S,hi));if(q2.k>1.05&&q2.D<1)break;hi*=2}for(let i=0;i<50;i++){const m=(lo+hi)/2,q2=kOf(shuntOut(S,m));if(q2.k>1.05&&q2.D<1)hi=m;else lo=m}return{S:shuntOut(S,hi),R:1/hi}}
+function matchS(S0,w){const st=stab(S0),S=st.S,[s11,s12,s21,s22]=S,D=sub(mul(s11,s22),mul(s12,s21)),k=(1-ab(s11)**2-ab(s22)**2+ab(D)**2)/(2*ab(mul(s12,s21)));
+ let Gs,GL,simult=false;
+ if(k>1&&ab(D)<1){const B1=1+ab(s11)**2-ab(s22)**2-ab(D)**2,C1=sub(s11,mul(D,cj(s22))),B2=1+ab(s22)**2-ab(s11)**2-ab(D)**2,C2=sub(s22,mul(D,cj(s11)));
+  const r=(B,Cc)=>{const q=(B-Math.sqrt(B*B-4*ab(Cc)**2))/(2*ab(Cc)**2);return C(q*Cc.re,-q*Cc.im)};Gs=r(B1,C1);GL=r(B2,C2);simult=true}
+ else{Gs=cj(s11);GL=cj(s22)}
+ const Gin=add(s11,dv(mul(mul(s12,s21),GL),sub(C(1),mul(s22,GL)))),Gout=add(s22,dv(mul(mul(s12,s21),Gs),sub(C(1),mul(s11,Gs))));
+ const rho1=dv(sub(Gin,cj(Gs)),sub(C(1),mul(Gin,Gs))),rho2=dv(sub(Gout,cj(GL)),sub(C(1),mul(Gout,GL)));
+ const den=ab(sub(mul(sub(C(1),mul(s11,Gs)),sub(C(1),mul(s22,GL))),mul(mul(s12,s21),mul(Gs,GL))))**2,f=(1-ab(Gs)**2)*(1-ab(GL)**2)/den;
+ const Gt=ab(s21)**2*f,Gr=ab(s12)**2*f,ph=a=>Math.atan2(a.im,a.re),pol=(m,t)=>C(m*Math.cos(t),m*Math.sin(t));
+ const unstable=ab(Gin)>=1||ab(Gout)>=1;
+ return{k,k0:kOf(S0).k,Rst:st.R,simult,unstable,Gt,Gs,GL,Sm:[rho1,pol(Math.sqrt(Gr),ph(s12)),pol(Math.sqrt(Gt),ph(s21)),rho2],inN:lnet(Gs,w),outN:lnet(GL,w)}}
+const cv=c=>c.t==='L'?(c.v*1e9<1?(c.v*1e12).toFixed(0)+' pH':(c.v*1e9).toFixed(c.v>1e-8?0:2)+' nH'):(c.v*1e15<1000?(c.v*1e15).toFixed(0)+' fF':(c.v*1e12).toFixed(c.v>1e-11?0:2)+' pF');
+const nd=n=>n?n.filter(c=>c.t==='L'?c.v<1e-6:c.v>0.5e-15).map(c=>c.s+' '+c.t+' '+cv(c)+(c.t==='L'&&c.v>5e-9?' (too big)':'')).join(', '):'—';
+let MT=null,FQ=1e9;
 const FS=[];for(let i=0;i<=240;i++)FS.push(1e8*Math.pow(1e4,i/240));
 const db=x=>20*Math.log10(x),fmt=f=>f>=1e12?(f/1e12).toFixed(2)+' THz':f>=1e9?(f/1e9).toFixed(0)+' GHz':(f/1e6).toFixed(0)+' MHz';
 function cross(arr){for(let i=1;i<arr.length;i++)if(arr[i-1]>=0&&arr[i]<0){const t=arr[i-1]/(arr[i-1]-arr[i]);return FS[i-1]*Math.pow(FS[i]/FS[i-1],t)}return arr[arr.length-1]>0?Infinity:NaN}
@@ -679,31 +705,33 @@ function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm'
  const r=FS.map(f=>two(p,f)),H=r.map(o=>db(o.h21)),U=r.map(o=>10*Math.log10(o.U));const fT=cross(H),fM=cross(U);
  const fTa=p.gm/(2*Math.PI*(p.Cgs+p.Cgd)),fMa=fTa/(2*Math.sqrt(p.gds*(p.Rg+p.Rs)+2*Math.PI*fTa*p.Rg*p.Cgd));
  topView(p);plot('rp',[['|h₂₁|² (current gain)',H,'#1f5fbf'],['U (Mason unilateral gain)',U,'#d9261f']],-10,60,[[fT,'f_T','#1f5fbf'],[fM,'f_max','#d9261f']],true);
- const fq=1e9*Math.pow(1000,+$('rF').value/400);$('rFv').textContent=fmt(fq);SQc=two(p,fq).Sc;smith(p,fq);if($('rEq').checked)eqRF(p);{const S=[0,1,2,3].map(q=>r.map(o=>db(o.S[q])));plot('rs',[['S11',S[0],'#3f2a56'],['S21',S[2],'#2fad66'],['S12',S[1],'#ff6140'],['S22',S[3],'#1f5fbf']],-50,30,[[fq,'f','#2b3440']])}
+ const fq=1e9*Math.pow(1000,+$('rF').value/400);$('rFv').textContent=fmt(fq);SQc=two(p,fq).Sc;MT=null;FQ=fq;if($('rMt').checked){MT=matchS(SQc,2*Math.PI*fq);if(!MT.unstable)SQc=MT.Sm}smith(p,fq);if($('rEq').checked)eqRF(p);{const S=[0,1,2,3].map(q=>r.map(o=>db(o.S[q])));plot('rs',[['S11',S[0],'#3f2a56'],['S21',S[2],'#2fad66'],['S12',S[1],'#ff6140'],['S22',S[3],'#1f5fbf']],-50,30,[[fq,'f','#2b3440']])}
  const cells=[['f_T (from |h₂₁| = 1)',fmt(fT)],['f_max (from U = 1)',isFinite(fM)?fmt(fM):'> 1 THz'],['g_m',(p.gm*1e3).toFixed(1)+' mS'],['C_GS',(p.Cgs*1e15).toFixed(1)+' fF'],['C_GD',(p.Cgd*1e15).toFixed(1)+' fF'],['R_G',p.Rg.toFixed(1)+' Ω'],['R_S = R_D',p.Rs.toFixed(1)+' Ω'],['intrinsic gain g_m/g_ds',p.Ai.toFixed(1)]];
  $('rk').innerHTML=cells.map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('');
  let m;if(p.vov<0.05)m='Below threshold: no g<sub>m</sub>, no gain. Bias the transistor first.';
  else if(fM<0.8*fT)m=`f<sub>max</sub> is below f<sub>T</sub>: the gate resistance R<sub>G</sub> = ${p.Rg.toFixed(0)} Ω and C<sub>GD</sub> eat the power gain. Use narrower fingers (or more of them) or a lower-resistance gate (silicide, metal gate).`;
  else m=`f<sub>max</sub> above f<sub>T</sub>: the access is good. Shrinking L raises f<sub>T</sub> (more g<sub>m</sub>, less C<sub>GS</sub>), but only a low R<sub>G</sub> and a small C<sub>GD</sub> keep f<sub>max</sub> up.`;
  $('rmsg').innerHTML=m+` <span class="note">(Approximation: f<sub>T</sub> ≈ ${fmt(fTa)}, f<sub>max</sub> ≈ ${fmt(fMa)})</span>`}
-['rL','rN','rK','rV','rC','rM','rF'].forEach(id=>$(id).addEventListener('input',rfDraw));$('rOv').onchange=rfDraw;$('rEq').onchange=()=>{$('req').style.display=$('rEq').checked?'':'none';rfDraw()};$('rAcc').onchange=()=>{ACC=$('rAcc').checked;rfDraw()};
+['rL','rN','rK','rV','rC','rM','rF'].forEach(id=>$(id).addEventListener('input',rfDraw));$('rOv').onchange=rfDraw;$('rMt').onchange=rfDraw;$('rEq').onchange=()=>{$('req').style.display=$('rEq').checked?'':'none';rfDraw()};$('rAcc').onchange=()=>{ACC=$('rAcc').checked;rfDraw()};
 let qr=0,SQc=[{re:0,im:0},{re:0,im:0},{re:1,im:0},{re:0,im:0}];
 function quad(){const P=$('rq');P.replaceChildren();const T=performance.now()/1000,Sc=SQc,[s11,s12,s21,s22]=Sc.map(ab),ph=Sc.map(c=>Math.atan2(c.im,c.re)),y=135,A=20,lam=260-210*(+$('rF').value/400),K=2*Math.PI/lam,W=5,dg=r=>(r*180/Math.PI).toFixed(0)+'°';
  const curve=(x0,x1,fn,c,o={})=>{let d='';for(let x=x0;x<=x1;x+=3)d+=(d?' L':'M')+x+' '+(y-A*fn(x)).toFixed(1);el('path',{d,fill:'none',stroke:c,'stroke-width':o.w||2.6,opacity:o.op||1,'stroke-dasharray':o.da||''},P)};
  const arrow=(x,yy,dir,c)=>el('path',{d:dir>0?`M${x} ${yy} l-12 -7 l0 14 z`:`M${x} ${yy} l12 -7 l0 14 z`,fill:c},P);
  el('line',{x1:30,y1:y,x2:330,y2:y,stroke:'#c9d3dc','stroke-width':1.5},P);el('line',{x1:570,y1:y,x2:870,y2:y,stroke:'#c9d3dc','stroke-width':1.5},P);
- el('rect',{x:340,y:y-75,width:220,height:150,rx:8,fill:'#f4eefa',stroke:'#3f2a56','stroke-width':2.5},P);tx(P,450,y-45,'two-port (DUT)',{anchor:'middle',size:15,bold:true,fill:'#3f2a56'});tx(P,450,y-27,'transistor + access',{anchor:'middle',size:12,fill:'#3f2a56'});
- tx(P,350,y+6,'port 1: gate',{size:13,bold:true,fill:'#3f2a56'});tx(P,550,y+6,'port 2: drain',{anchor:'end',size:13,bold:true,fill:'#3f2a56'});tx(P,450,y+55,'source = common ground',{anchor:'middle',size:12,fill:'#6b7480'});
+ el('rect',{x:340,y:y-75,width:220,height:150,rx:8,fill:'#f4eefa',stroke:'#3f2a56','stroke-width':2.5},P);tx(P,450,y-45,MT?'matched amplifier':'two-port (DUT)',{anchor:'middle',size:15,bold:true,fill:'#3f2a56'});tx(P,450,y-27,MT?'matching + transistor + matching':(ACC?'transistor + access':'transistor'),{anchor:'middle',size:12,fill:'#3f2a56'});
+ if(MT){tx(P,450,y-11,MT.unstable?'k < 1: this match makes it oscillate':'in: '+nd(MT.inN),{anchor:'middle',size:10.5,fill:MT.unstable?'#c0392b':'#0b3d91',bold:MT.unstable});if(!MT.unstable)tx(P,450,y+22,'out: '+nd(MT.outN),{anchor:'middle',size:10.5,fill:'#0b3d91'})}
+ tx(P,350,y+6,'port 1: gate',{size:13,bold:true,fill:'#3f2a56'});tx(P,550,y+6,'port 2: drain',{anchor:'end',size:13,bold:true,fill:'#3f2a56'});if(MT&&!MT.unstable){tx(P,450,y+50,'tuned at '+fmt(FQ)+': G_T = '+(10*Math.log10(MT.Gt)).toFixed(1)+' dB',{anchor:'middle',size:12,bold:true,fill:'#0b3d91'});tx(P,450,y+66,MT.Rst?'k = '+MT.k0.toFixed(2)+' < 1: stabilised by '+MT.Rst.toFixed(0)+' Ω on the drain':'k = '+MT.k0.toFixed(2)+' > 1: stable, no resistor needed',{anchor:'middle',size:10.5,fill:MT.Rst?'#c0392b':'#0b3d91'})}else tx(P,450,y+55,'source = common ground',{anchor:'middle',size:12,fill:'#6b7480'});
  const a1=x=>Math.cos(K*(x-330)-W*T),b1=x=>s11*Math.cos(-K*(x-330)-W*T+ph[0]),b2=x=>Math.min(s21,2.8)*Math.cos(K*(x-570)-W*T+ph[2]),ref=x=>Math.cos(K*(x-330)-W*T);
- curve(30,330,a1,'#2b3440');curve(30,330,b1,'#8648aa');curve(30,330,x=>a1(x)+b1(x),'#ff6140',{w:3.5,op:0.55,da:'7 5'});arrow(330,y-A*a1(330),1,'#2b3440');arrow(30,y-A*b1(30),-1,'#8648aa');
- curve(570,870,ref,'#9aa0aa',{w:1.4,da:'3 4'});{const G=SQc[0],en=x=>{const t=-2*K*(x-330);return Math.hypot(1+G.re*Math.cos(t)-G.im*Math.sin(t),G.re*Math.sin(t)+G.im*Math.cos(t))};let xm=330,vm=9;for(let x=330;x>=30;x--){const v=en(x);if(v<vm-1e-6){vm=v;xm=x}else if(x<330-lam/2)break}el('line',{x1:xm,y1:y-30,x2:xm,y2:y+30,stroke:'#ff6140','stroke-width':1.2,'stroke-dasharray':'2 3'},P);tx(P,xm,y+44,'node',{anchor:'middle',size:11,bold:true,fill:'#ff6140'});tx(P,30,y+62,'node: a₁ and b₁ always in antiphase there (set by the phase of S₁₁)',{size:11,fill:'#6b7480'});tx(P,30,y+76,'(short → node at the gate, open → antinode there)',{size:11,fill:'#6b7480'})}
+ curve(30,330,a1,'#2b3440');curve(30,330,b1,'#8648aa');curve(30,330,x=>a1(x)+b1(x),'#ff6140',{w:3.5,op:0.55,da:'7 5'});arrow(330,y-A*a1(330),1,'#2b3440');if(s11>0.05)arrow(30,y-A*b1(30),-1,'#8648aa');
+ curve(570,870,ref,'#9aa0aa',{w:1.4,da:'3 4'});if(MT&&!MT.unstable){[[296,'in'],[566,'out']].forEach(([x,t])=>{el('rect',{x,y:y-15,width:38,height:30,rx:4,fill:'#e7eefb',stroke:'#0b3d91','stroke-width':1.6},P);tx(P,x+19,y+4,t==='in'?'M in':'M out',{anchor:'middle',size:10,bold:true,fill:'#0b3d91'})});}
+ if(s11>0.05){const G=SQc[0],en=x=>{const t=-2*K*(x-330);return Math.hypot(1+G.re*Math.cos(t)-G.im*Math.sin(t),G.re*Math.sin(t)+G.im*Math.cos(t))};let xm=330,vm=9;for(let x=330;x>=30;x--){const v=en(x);if(v<vm-1e-6){vm=v;xm=x}else if(x<330-lam/2)break}el('line',{x1:xm,y1:y-30,x2:xm,y2:y+30,stroke:'#ff6140','stroke-width':1.2,'stroke-dasharray':'2 3'},P);tx(P,xm,y+44,'node',{anchor:'middle',size:11,bold:true,fill:'#ff6140'});tx(P,30,y+62,'node: a₁ and b₁ always in antiphase there (set by the phase of S₁₁)',{size:11,fill:'#6b7480'});tx(P,30,y+76,'(short → node at the gate, open → antinode there)',{size:11,fill:'#6b7480'})}
  curve(570,870,b2,'#2fad66');arrow(870,y-A*b2(870),1,'#2fad66');
  const L=(x,yy,t,c)=>tx(P,x,yy,t,{size:13,bold:true,fill:c});
- L(30,22,'a₁ incident (50 Ω source)','#2b3440');L(30,40,'b₁ = S₁₁·a₁ reflected: |S₁₁| = '+s11.toFixed(2)+', phase '+dg(ph[0]),'#8648aa');L(30,58,'a₁ + b₁ = what the input line really carries (partly standing wave)','#ff6140');
+ L(30,22,'a₁ incident (50 Ω source)','#2b3440');L(30,40,'b₁ = S₁₁·a₁ reflected: |S₁₁| = '+s11.toFixed(2)+', phase '+dg(ph[0]),'#8648aa');L(30,58,s11>0.05?'a₁ + b₁ = what the input line really carries (partly standing wave)':'b₁ ≈ 0: no reflection, pure travelling wave on the input line','#ff6140');
  L(570,22,'b₂ = S₂₁·a₁ transmitted, into a 50 Ω load','#2fad66');L(570,40,'|S₂₁| = '+s21.toFixed(2)+' ('+(20*Math.log10(s21)).toFixed(1)+' dB), phase '+dg(ph[2]),'#2fad66');tx(P,570,58,'grey dots: a₁ without the DUT, to compare the phase',{size:12,fill:'#6b7480'});
  el('path',{d:`M555 ${y+32} H345`,stroke:'#ff6140','stroke-width':Math.max(0.8,8*s12),'stroke-dasharray':'6 4',fill:'none',opacity:0.9},P);
  tx(P,450,y+95,'reverse leakage via C_GD: |S₁₂| = '+s12.toFixed(3)+'  ·  output reflection |S₂₂| = '+s22.toFixed(2)+', phase '+dg(ph[3]),{anchor:'middle',size:13,bold:true,fill:'#3f2a56'});
- tx(P,30,y+118,(s21>2.8?'b₂ clipped to fit. ':'')+'Wavelength drawn shorter when f rises, not to scale: the real wavelength on the lines (mm to cm) is much longer than the transistor: only amplitudes and phases at the ports are meaningful.',{size:11,fill:'#6b7480'});
+ tx(P,30,y+118,(s21>2.8?'b₂ clipped to fit. ':'')+'Wavelength not to scale (mm to cm on the lines): only amplitudes and phases at the ports are meaningful.',{size:11,fill:'#6b7480'});
  if(!$('sec3').hidden)qr=requestAnimationFrame(quad)}
 function smith(p,fq){const P=$('rsm');P.replaceChildren();const R=120,cx=160,cy=150,sx=g=>cx+R*g.re,sy=g=>cy-R*g.im;
  el('circle',{cx,cy,r:R,fill:'#fff',stroke:'#3f2a56','stroke-width':1.5},P);const cp=el('clipPath',{id:'smc'},P);el('circle',{cx,cy,r:R},cp);const G=el('g',{'clip-path':'url(#smc)'},P);el('line',{x1:cx-R,y1:cy,x2:cx+R,y2:cy,stroke:'#c9ccd3'},G);
