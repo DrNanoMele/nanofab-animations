@@ -70,8 +70,8 @@ header{padding-left:max(max(4vw,16px),calc((100% - 1080px)/2 + max(4vw,16px)));p
 #gwhy{font-size:17px}@media(max-width:720px){.gwrap{grid-template-columns:1fr}}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:4px 18px;margin:8px 0}.kt{border-collapse:collapse;font-size:15px;width:100%}.kt td{border-bottom:1px solid var(--rule);padding:3px 4px}#rmsg{font-size:17px}#rM{min-width:260px}
 #dock{position:fixed;right:12px;top:70px;width:310px;max-height:calc(100vh - 90px);overflow:auto;background:#fff;border:1px solid var(--rule);border-radius:10px;box-shadow:0 6px 22px #0003;padding:6px 12px 10px;z-index:50}
-#dock h4{margin:4px 0 2px;font-size:14px;color:#3f2a56;display:flex;justify-content:space-between;align-items:center}#dock .ctl{grid-template-columns:minmax(0,1fr) 5em;gap:2px 8px;margin:4px 0}#dock .ctl label{grid-column:1/-1;font-size:14px}#dock .ctl input,#dock .ctl select{grid-column:1}
-body.docked main{max-width:calc(100vw - 370px);margin-left:max(16px,calc((100vw - 340px - 1080px)/2))}
+#dock h4{margin:4px 0 2px;font-size:14px;color:#3f2a56;display:flex;justify-content:space-between;align-items:center}#dock .ctl{grid-template-columns:minmax(0,1fr) 6.8em;gap:2px 8px;margin:4px 0}#dock .ctl label{grid-column:1/-1;font-size:14px}#dock .ctl input,#dock .ctl select{grid-column:1}
+body.docked main{max-width:min(1080px,calc(100vw - 370px));margin-left:max(16px,calc((100vw - 340px - 1080px)/2))}
 #dock select{max-width:100%}#rsm{max-width:760px;display:block}
 @media(max-width:1100px){#dock{left:0;right:0;top:auto;bottom:0;width:auto;max-height:40vh;border-radius:10px 10px 0 0}#dock .ctl{grid-template-columns:10em minmax(0,1fr) 4.5em}#dock .ctl label{grid-column:auto}#dock .ctl input,#dock .ctl select{grid-column:auto}body.docked main{max-width:none;margin-left:auto;padding-bottom:42vh}}
 details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px;margin:6px 0 2px}details.fold:not([open])>summary::after{content:'  (hidden, click to show)';font-weight:400;color:#6b7480}
@@ -716,10 +716,11 @@ window.drawRF=rfDraw;
  const undock=()=>{moved.forEach(([e,ph])=>{ph.parentNode.insertBefore(e,ph);ph.remove()});moved=[];if(dock){dock.remove();dock=null}document.body.classList.remove('docked')};
  const docks=()=>{undock();if($('pin').getAttribute('aria-pressed')!=='true')return;const sec=[null,'sec1','sec2','sec3','secOpto'][cur()];const ctls=[...$(sec).querySelectorAll('.ctl')];if(!ctls.length)return;
   dock=document.createElement('div');dock.id='dock';dock.innerHTML='<h4><span>Sliders</span><button id="unpin" style="font-size:12px;padding:2px 8px">✕</button></h4>';document.body.appendChild(dock);document.body.classList.add('docked');
+  const hd=document.querySelector('header'),place=()=>{if(dock&&innerWidth>1100)dock.style.top=Math.max(12,hd.getBoundingClientRect().bottom+12)+'px'};place();addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
   ctls.forEach(e=>{const ph=document.createComment('ctl');e.parentNode.insertBefore(ph,e);dock.appendChild(e);moved.push([e,ph])});$('unpin').onclick=()=>{$('pin').setAttribute('aria-pressed','false');docks()}};
  $('pin').onclick=()=>{$('pin').setAttribute('aria-pressed',$('pin').getAttribute('aria-pressed')==='true'?'false':'true');docks()};
  [1,2,3,4].forEach(q=>$('tab'+q).addEventListener('click',docks));
- if(innerWidth>=1250){$('pin').setAttribute('aria-pressed','true');docks()}}
+ $('pin').setAttribute('aria-pressed','true');docks()}
 </script>
 <script>
 {
