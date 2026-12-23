@@ -134,7 +134,7 @@ table{border-collapse:collapse;font-size:15px;width:100%}td,th{border-bottom:1px
 <div class="chk"><label><input type="checkbox" id="dust">Dust on wafer</label><label><input type="checkbox" id="bub">Air in resist</label><label><input type="checkbox" id="off">Off-centre pour</label><label><input type="checkbox" id="cold">Cold metal chuck</label></div>
 </aside>
 </main>
-<div class="foot"><p class="note"><b>How far to trust it.</b> The thickness comes from a real flow and evaporation calculation (centrifugal thinning, solvent loss, viscosity rising as the film dries), tuned on published values for a 100 mm wafer: AZ 1512 HS from the EPFL CMi recipes, AZ 9260 from UT Austin (10 µm at 2000 rpm) and MicroChemicals, SU-8 2050 from the Kayaku datasheet curve, PMMA A4 from Yale (≈ 200 nm at 3000 rpm). These are typical values: always check the spin curve of your own coater. The effect of the lid, the edge bead height, the defect sizes and the limits between green and orange are illustrative. Rotation is slowed down, and the vertical scale of the film is strongly magnified.</p>
+<div class="foot"><p class="note"><b>How far to trust it.</b> The thickness comes from a real flow and evaporation calculation (centrifugal thinning, solvent loss, viscosity rising as the film dries), tuned on published values for a 100 mm wafer: AZ 1512 HS from the EPFL CMi recipes, AZ 9260 from UT Austin (10 µm at 2000 rpm) and MicroChemicals, SU-8 2050 from the Kayaku datasheet curve, PMMA A4 from Yale (≈ 200 nm at 3000 rpm). These are typical values: always check the spin curve of your own coater. The effect of the lid, the edge bead height, the defect sizes and the limits between green and orange are illustrative. Rotation is slowed down, the clock runs at a variable speed to follow the thinning, and the vertical scale of the film is strongly magnified.</p>
 <p class="note">Sources: <a href="https://www.epfl.ch/research/facilities/cmi/process/photolithography/iline-photoresist-selection/az-1512-hs/">EPFL CMi, AZ 1512 HS</a> · <a href="https://cores.research.asu.edu/sites/default/files/2025-01/spin_coating_photoresist.pdf">MicroChemicals, Spin-coating of photoresists</a> · <a href="https://kayakuam.com/wp-content/uploads/2020/06/KAM-SU-8-2000-2025-2075-Datasheet-5.28.pdf">Kayaku, SU-8 2000 datasheet</a> · <a href="https://nano.yale.edu/sites/default/files/pmma_process.pdf">Yale, PMMA process</a> · <a href="https://cores.research.utdallas.edu/manuals/spin-coat-theory">UT Dallas, Spin coat theory (defects)</a> · <a href="https://labadviser.nanolab.dtu.dk/images/archive/0/03/20160916123616!Litho_Tool_Package_-_Spin_coating.pdf">DTU Nanolab, Spin coating</a></p></div>
 <p class="byline">Micro &amp; nanofabrication · D. Mele</p>
 <script>
@@ -142,18 +142,18 @@ table{border-collapse:collapse;font-size:15px;width:100%}td,th{border-bottom:1px
 const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,sm=x=>{x=cl(x);return x*x*(3-2*x)};
 /* ---------- resists. nu cSt, c0 solids, e (µm/s) p D fitted on the published points ---------- */
 const RS={
-pm:{name:'PMMA 950 A4',col:'#6fa9d2',nu:50,c0:.04,e:.163,p:6,D:5,pts:[[3000,.2]],Vm:2,acc:3000,N:[2000,5000],bead:.1,bw:.6,st:1,T0:180,TB:[160,200],need:h=>90,abs:[0,0,0],ebeam:1,def:{V:3,N:3000,T:45,A:1000,B:180,H:90}},
-az:{name:'AZ 1512 HS',col:'#e39a55',nu:22,c0:.27,e:.464,p:5.5,D:3.4,pts:[[1500,2],[3000,1.5],[6000,1.1]],Vm:2,acc:3000,N:[2000,5000],bead:.2,bw:1.1,st:1,T0:100,TB:[90,115],need:h=>30+30*h,abs:[0,.07,.35],def:{V:3,N:3000,T:30,A:1000,B:100,H:75}},
-th:{name:'AZ 9260',col:'#cf6238',nu:500,c0:.4,e:4.71,p:6.25,D:16.5,pts:[[2000,10],[4000,7]],Vm:3,acc:1500,N:[2000,4000],bead:.6,bw:3,st:.5,T0:112,TB:[100,118],need:h=>30+20*h,abs:[0,.04,.2],def:{V:4,N:2400,T:45,A:1000,B:112,H:200}},
-su:{name:'SU-8 2050',col:'#a795d6',nu:12900,c0:.717,e:.04,p:14.5,D:1866,pts:[[1000,171],[2000,76],[3000,53],[4000,40]],Vm:4,acc:600,N:[1500,4000],bead:.5,bw:4,st:.25,T0:95,TB:[88,100],need:h=>60*(h<40?6:h<80?mix(6,9,(h-40)/40):h<110?mix(9,20,(h-80)/30):mix(20,40,cl((h-110)/90))),abs:[.0004,.002,.006],def:{V:5,N:3000,T:30,A:300,B:95,H:450}}};
+pm:{tS:5,name:'PMMA 950 A4',col:'#6fa9d2',nu:50,c0:.04,e:.163,p:6,D:5,pts:[[3000,.2]],Vm:2,acc:3000,N:[2000,5000],bead:.1,bw:.6,st:1,T0:180,TB:[160,200],need:h=>90,abs:[0,0,0],ebeam:1,def:{V:3,N:3000,T:45,A:1000,B:180,H:90}},
+az:{tS:5,name:'AZ 1512 HS',col:'#e39a55',nu:22,c0:.27,e:.464,p:5.5,D:3.4,pts:[[1500,2],[3000,1.5],[6000,1.1]],Vm:2,acc:3000,N:[2000,5000],bead:.2,bw:1.1,st:1,T0:100,TB:[90,115],need:h=>30+30*h,abs:[0,.07,.35],def:{V:3,N:3000,T:30,A:1000,B:100,H:75}},
+th:{tS:5,name:'AZ 9260',col:'#cf6238',nu:500,c0:.4,e:4.71,p:6.25,D:16.5,pts:[[2000,10],[4000,7]],Vm:3,acc:1500,N:[2000,4000],bead:.6,bw:3,st:.5,T0:112,TB:[100,118],need:h=>30+20*h,abs:[0,.04,.2],def:{V:4,N:2400,T:45,A:1000,B:112,H:200}},
+su:{tS:10,name:'SU-8 2050',col:'#a795d6',nu:12900,c0:.717,e:.04,p:14.5,D:1866,pts:[[1000,171],[2000,76],[3000,53],[4000,40]],Vm:4,acc:600,N:[1500,4000],bead:.5,bw:4,st:.25,T0:95,TB:[88,100],need:h=>60*(h<40?6:h<80?mix(6,9,(h-40)/40):h<110?mix(9,20,(h-80)/30):mix(20,40,cl((h-110)/90))),abs:[.0004,.002,.006],def:{V:5,N:3000,T:30,A:300,B:95,H:450}}};
 const LK={closed:.35,open:1,strong:1.8},RW=50;
 const P={r:'az',lid:'open',sub:'round',ebr:false,dust:false,bub:false,off:false,cold:false,...RS.az.def};
 /* flow solved exactly at each step, evaporation limited by the gas side (e) and by diffusion (D) */
-function sim(R,N,T,k,A,rec){const w0=500*Math.PI/30,w1=N*Math.PI/30,al=A*Math.PI/30;let h=2500,s=h*R.c0,l=h-s,t=0;const out=[[0,h,l/h,0]],tot=5+T;let nx=0,prev=0;
- while(t<tot){const dt=Math.min(tot-t+1e-9,cl((t<5?t:t-5)*.05+1e-4,1e-4,.03));const w=t<5?Math.min(w0,t*w0/.5):Math.min(w1,w0+(t-5)*al);
+function sim(R,N,T,k,A,rec){const w0=500*Math.PI/30,w1=N*Math.PI/30,al=A*Math.PI/30;let h=2500,s=h*R.c0,l=h-s,t=0;const out=[[0,h,l/h,0]],tS=R.tS,tot=tS+T;let nx=0,prev=0;
+ while(t<tot){const dt=Math.min(tot-t+1e-9,cl((t<tS?t:t-tS)*.05+1e-4,1e-4,.03));const w=t<tS?Math.min(w0,t*w0/.5):Math.min(w1,w0+(t-tS)*al);
   h=s+l;const c=s/h,nu=R.nu*1e-6*Math.pow(10,R.p*(c-R.c0)/(1-R.c0)),f=1/Math.sqrt(1+4*w*w*h*h*1e-12*dt/(3*nu));s*=f;l*=f;
   const x=l/(s+l),e=k*R.e*Math.sqrt(w/419),ev=1/(1/(e*Math.min(1,x*3)+1e-9)+(s+l)/(R.D*x*x+1e-9));l=Math.max(0,l-Math.min(ev*dt,l*.5));t+=dt;
-  if(t<tot-1)prev=s;if(rec&&(t>=nx||t>=tot)){out.push([t,s+l,l/(s+l),w*30/Math.PI]);nx=t+(t<5?Math.max(.004,t*.03):Math.max(.004,(t-5)*.03))}}
+  if(t<tot-1)prev=s;if(rec&&(t>=nx||t>=tot)){out.push([t,s+l,l/(s+l),w*30/Math.PI]);nx=t+Math.max(.004,(t<tS?t:t-tS)*.03)}}
  return{s,S:l/(s+l),dry:s/.96,drift:T>2?(prev-s)/s:1,tr:out}}
 const HT=v=>10*Math.pow(360,v/100),HV=t=>100*Math.log(t/10)/Math.log(360),AT=v=>100*Math.pow(100,v/100),AV=a=>100*Math.log(a/100)/Math.log(100);
 const need=(R,h,T)=>R.need(h)*Math.pow(2,(R.T0-T)/15);
@@ -212,27 +212,30 @@ const LUT=[];{const g=(x,m,a,b)=>Math.exp(-.5*((x-m)/(x<m?a:b))**2),n=1.6,ns2=3.
 function paint(st){ // st:{h,p,cover,bare,bk,tan}
  const ab=R.abs,hc=Math.min(st.h,14),T=[Math.exp(-ab[0]*hc),Math.exp(-ab[1]*hc),Math.exp(-ab[2]*hc)],fin=M.cov<9,px=img.data,liq=cl(Math.log10(st.h/12)),rc=RS[P.r].col,CR=[1,3,5].map(i=>parseInt(rc.substr(i,2),16));
  for(let i=0;i<G*G;i++){if(!In[i]){buf[i]=0;continue}
-  let v=0;const lim=st.cover*(1+.035*Th[i]);
-  if(Ds[i]<lim&&(!fin||Ds[i]<mix(1.4,M.cov*(1+.2*Th[i]),sm((st.cover-.6)/.5)))&&!(In[i]===2&&st.ebr>0&&(st.ebr>=1||(Math.atan2(((i/G)|0)-G/2,i%G-G/2)+Math.PI)/6.283<st.ebr)))v=(1+st.p*(Dm[i]-1)+Bd[i]*st.b*(st.ebr>=1||!P.ebr?1:0))*mix(1,Hr[i],st.p)+Bb[i]*st.bk;buf[i]=v}
+  let v=0;const lim=fin?Math.min(st.cover,M.cov)*(1+.2*Th[i]*sm(st.cover/M.cov*2-1)):st.cover*(1+.035*Th[i]);
+  if(Ds[i]<lim&&!(In[i]===2&&st.ebr>0&&(st.ebr>=1||(Math.atan2(((i/G)|0)-G/2,i%G-G/2)+Math.PI)/6.283<st.ebr)))v=(1+st.p*(Dm[i]-1)+Bd[i]*st.b*(st.ebr>=1||!P.ebr?1:0))*mix(1,Hr[i],st.p)+Bb[i]*st.bk;buf[i]=v}
  for(let i=0;i<G*G;i++){const k=i*4;if(!In[i]){px[k+3]=0;continue}px[k+3]=255;const v=buf[i];
   if(v<=.02){px[k]=150;px[k+1]=158;px[k+2]=170;continue}
   const c=LUT[Math.min(LUT.length-1,Math.round(st.h*v/.005))],g=cl(1+((buf[i+1]||v)-(buf[i-1]||v)+(buf[i+G]||v)-(buf[i-G]||v))*1.4,.45,1.5);
   for(let q=0;q<3;q++){let z=c[q]*T[q];if(st.h>3)z=mix(z,CR[q],.55*cl((st.h-3)/5));z=mix(z,CR[q],liq*.75);if(q>0)z*=1-.45*st.tan*(q/2);px[k+q]=z*g}}
  tcx.putImageData(img,0,0)}
 /* ---------- timeline ---------- */
-const ST=()=>[['Pour',2.5],['Spread',3],['Spin',6.5],...(P.ebr?[['Edge clean',2.2]]:[]),['Soft bake',4.5],['Inspect',1.5]];
+const ST=()=>[['Pour',1.8],['Spread',R.tS>5?2.6:1.8],['Spin',5],...(P.ebr?[['Edge clean',2.2]]:[]),['Soft bake',4.5],['Inspect',1.5]];
 let cur=0,u=0,play=true,last=0,ang=0;
 function at(t){const a=M.s.tr;let i=1,lo=0,hi=a.length-1;while(hi-lo>1){const m=(lo+hi)>>1;a[m][0]<=t?lo=m:hi=m}const f=cl((t-a[lo][0])/(a[hi][0]-a[lo][0]||1)),A=a[lo],B=a[hi];return{h:Math.exp(mix(Math.log(A[1]),Math.log(B[1]),f)),S:mix(A[2],B[2],f),N:mix(A[3],B[3],f)}}
+/* the clock follows the thinning: fast moments are slowed, slow ones shortened */
+function warp(a,b,u){const l=t=>Math.log(at(t).h),A=l(a),D=A-l(b)||1,g=t=>.65*(A-l(t))/D+.35*(t-a)/(b-a);let x=a,y=b;for(let i=0;i<22;i++){const m=(x+y)/2;g(m)<u?x=m:y=m}return u>=1?b:(x+y)/2}
 function state(){const s=ST(),n=s[cur][0],o={n,h:M.h,S:M.Se,N:0,p:1,b:1,cover:9,ebr:P.ebr?1:0,bk:M.boil?1:0,tan:(P.r==='az'||P.r==='th')&&M.hot?1:0,t:0,vol:P.V},pud=Math.sqrt(P.V/(P.r==='su'?.28:P.r==='th'?.2:.13)/Math.PI)*10/RW;
- const e=at(5+P.T),pre={p:0,b:0,ebr:0,bk:0,tan:0};
- if(n==='Pour')Object.assign(o,pre,{h:P.V*1000/(Math.PI*(pud*RW)**2)*1000,S:1-R.c0,cover:pud*Math.sqrt(cl(u*1.25)),t:0});
- else if(n==='Spread'||n==='Spin'){const t=n==='Spread'?5*u*u:5+P.T*Math.pow(u,1.8),a=at(t),c=Math.sqrt(P.V*1000/(Math.PI*a.h/1000))/RW;const fr=n==='Spin'?sm(u*1.15):0;Object.assign(o,pre,{h:a.h,S:a.S,N:a.N,t,cover:Math.max(pud,c>1.15?9:c),p:fr,b:fr})}
+ const e=at(R.tS+P.T),h0=P.V*1000/(Math.PI*(pud*RW)**2)*1000,pre={p:0,b:0,ebr:0,bk:0,tan:0};
+ if(n==='Pour')Object.assign(o,pre,{h:h0,S:1-R.c0,cover:pud*Math.sqrt(cl(u*1.25)),t:0});
+ else if(n==='Spread'||n==='Spin'){const t=n==='Spread'?warp(0,R.tS,u):warp(R.tS,R.tS+P.T,u),a=at(t);a.h=Math.min(a.h,h0);const c=Math.sqrt(P.V*1000/(Math.PI*a.h/1000))/RW;const fr=n==='Spin'?sm(u*1.15):0;Object.assign(o,pre,{h:a.h,S:a.S,N:a.N,t,cover:Math.max(pud,c>1.06?9:c),p:fr,b:fr})}
  else if(n==='Edge clean')Object.assign(o,pre,{h:e.h,S:e.S,N:500*sm(u*6)*sm((1-u)*8),p:1,b:1,ebr:cl((u-.12)/.75)});
  else if(n==='Soft bake'){const t=P.H*u;const S=solv(R,e.S,M.s.dry,P.B,t);Object.assign(o,{S,h:M.s.s/(1-S),t,bk:M.boil?sm(u*1.3):0,tan:o.tan*u})}
  return o}
+const LOW=()=>M.cov<9?'<b style="color:#c0392b">Not enough resist: the edge will stay bare.</b> '+P.V.toFixed(1)+' mL poured, at least '+M.vn.toFixed(1)+' mL needed with these settings. ':'';
 const SAY={Pour:o=>'<b>Pour.</b> '+P.V.toFixed(1)+' mL of '+R.name+' on the wafer held by vacuum. More than 95 % of it will be thrown away.',
-Spread:()=>'<b>Spread, 500 rpm for 5 s.</b> A slow rotation pushes the puddle to the edge. '+(P.r==='su'?'SU-8 is as thick as honey, so it needs the whole step.':'A fluid resist covers the wafer almost at once.'),
-Spin:o=>'<b>Spin, '+P.N+' rpm for '+P.T+' s.</b> '+(o.S>1-R.c0-.03&&P.r!=='su'?'The resist flows outwards and leaves the wafer as droplets.':P.r==='su'?'The film keeps flowing until the wafer stops. It hardly dries.':o.S>.3?'The solvent evaporates and the resist gets more and more viscous.':'The film is almost dry. It does not flow any more: its thickness is frozen.'),
+Spread:()=>LOW()+'<b>Spread, 500 rpm for '+R.tS+' s.</b> A slow rotation pushes the puddle to the edge. '+(P.r==='su'?'SU-8 is as thick as honey, so it needs the whole step.':'A fluid resist covers the wafer almost at once.'),
+Spin:o=>LOW()+'<b>Spin, '+P.N+' rpm for '+P.T+' s.</b> '+(o.S>1-R.c0-.03&&P.r!=='su'?'The resist flows outwards and leaves the wafer as droplets.':P.r==='su'?'The film keeps flowing until the wafer stops. It hardly dries.':o.S>.3?'The solvent evaporates and the resist gets more and more viscous.':'The film is almost dry. It does not flow any more: its thickness is frozen.'),
 'Edge clean':()=>'<b>Edge bead removal.</b> A fine jet of solvent dissolves the outer 3 mm while the wafer turns slowly.',
 'Soft bake':()=>'<b>Soft bake, '+P.B+' °C for '+ft(P.H)+'.</b> The remaining solvent leaves and the film shrinks a little. Here about '+ft(M.nd)+' is needed at this temperature.',
 Inspect:()=>'<b>Inspect.</b> '+(M.D.length?'Look at the wafer: '+M.D.map(d=>d.t.split(',')[0].toLowerCase()).join(', ')+'.':'A clean, uniform film, ready for the exposure.')};
@@ -264,12 +267,12 @@ function coater(o){const[x,w,h]=fit($('cv'),.72),f=w/560;x.scale(f,f);const z=Ma
  x.fillStyle=P.cold?'#8fa9c4':'#4a4a52';x.beginPath();x.ellipse(cx,cy+22,68,20,0,0,7);x.fill();x.fillRect(cx-68,cy+8,136,14);
  arr(x,cx,cy+48,cx,cy+78,'#2a6fb4',2.5);tx(x,'vacuum',cx+24,cy+72,{z,c:'#1d4f86',halo:1});if(P.cold)tx(x,'cold metal chuck',cx-24,cy+72,{z,c:'#8f2015',a:'right',b:1,halo:1});
  // solvent vapour and air
- const ev=o.n==='Pour'?.25:cl(o.S/(1-R.c0))*LK[P.lid]*(P.r==='su'?.35:1),nv=Math.round(70*Math.min(1,ev+(shut?.35:0)));
+ const ev=o.n==='Pour'?0:cl(o.S/(1-R.c0))*LK[P.lid]*(P.r==='su'?.35:1),nv=Math.round(70*Math.min(1,ev+(shut&&o.cover>=1?.35:0)));
  // droplets thrown from the edge
  const flow=(o.n==='Spin'||o.n==='Spread')&&o.cover>=1?cl(Math.log10(o.h/M.s.dry)*1.3)*cl(spin*2+.2):0;
  wafer(x,cx,cy,165,.33,spin);
  x.fillStyle=R.col;for(let i=0;i<60*flow;i++){const p=fr(clock*1.6+hs(i)),a=hs(i+99)*6.283+clock*.4,d=p*62,X=cx+Math.cos(a)*(165+d)-Math.sin(a)*d*.8,Y=cy+(Math.sin(a)*(165+d)+Math.cos(a)*d*.8)*.33+p*p*40;if(Math.abs(X-cx)<Rx-4){x.globalAlpha=1-p*.5;x.beginPath();x.ellipse(X,Y,3.2,2.2,0,0,7);x.fill()}}x.globalAlpha=1;
- x.fillStyle='#2f8f9d';for(let i=0;i<nv;i++){const p=fr(clock*(shut?.12:.32)+hs(i+7)),a=hs(i+31)*6.283,q=Math.sqrt(hs(i+55))*150;let X=cx+Math.cos(a)*q+Math.sin(clock+i)*5,Y=cy+Math.sin(a)*q*.33-8-p*(shut?62:120);x.globalAlpha=(shut?.75:.7*(1-p))*(p<.1?p*10:1);if(shut&&Y<rim-2)Y=rim+4+hs(i)*14;x.beginPath();x.arc(X,Y,2.3,0,7);x.fill()}x.globalAlpha=1;
+ x.fillStyle='#2f8f9d';for(let i=0;i<nv;i++){const p=fr(clock*(shut?.12:.32)+hs(i+7)),a=hs(i+31)*6.283,q=Math.sqrt(hs(i+55))*150*Math.min(1,o.cover,M.cov);let X=cx+Math.cos(a)*q+Math.sin(clock+i)*5,Y=cy+Math.sin(a)*q*.33-8-p*(shut?62:120);x.globalAlpha=(shut?.75:.7*(1-p))*(p<.1?p*10:1);if(shut&&Y<rim-2)Y=rim+4+hs(i)*14;x.beginPath();x.arc(X,Y,2.3,0,7);x.fill()}x.globalAlpha=1;
  if(!shut&&o.N>0){const n=P.lid==='strong'?6:3;for(let i=0;i<n;i++){const X=cx+(i-(n-1)/2)*(330/n),p=fr(clock*(ex*1.4)+i*.37);x.globalAlpha=Math.sin(p*3.14);arr(x,X,28+p*46,X,56+p*46,'#7aa9cf',P.lid==='strong'?3:1.8)}x.globalAlpha=1}
  for(const s of[-1,1]){const p=fr(clock*ex*1.5);x.globalAlpha=.25+.75*ex;arr(x,cx+s*205,flo-60+p*20,cx+s*172,flo-8+p*8,'#7aa9cf',1+3*ex);x.globalAlpha=1}
  // front wall, transparent
@@ -282,11 +285,11 @@ function coater(o){const[x,w,h]=fit($('cv'),.72),f=w/560;x.scale(f,f);const z=Ma
  if(o.n==='Pour'){const dx=P.off?41:0,dy=P.off?-8:0,X=cx+dx;x.fillStyle='#e7eef3';x.strokeStyle='#5b6470';x.lineWidth=2;x.fillRect(X-15,20,30,74);x.strokeRect(X-15,20,30,74);x.fillStyle=R.col;const l=62*(1-cl(u*1.2));x.fillRect(X-13,92-l,26,l);x.fillStyle='#5b6470';x.beginPath();x.moveTo(X-15,94);x.lineTo(X+15,94);x.lineTo(X+4,114);x.lineTo(X-4,114);x.fill();if(u<.82){x.fillStyle=R.col;const e=mix(114,cy+dy,cl(u*9));x.fillRect(X-3.5,114,7,e-114);if(P.bub){x.fillStyle='#fff';for(let i=0;i<4;i++){x.beginPath();x.arc(X,114+fr(clock*1.4+i/4)*(e-116),2.4,0,7);x.fill()}}}tx(x,R.name,X+24,64,{z,b:1})}
  if(o.n==='Edge clean'){const X=cx+158;x.strokeStyle='#5b6470';x.lineWidth=7;x.beginPath();x.moveTo(X+70,60);x.lineTo(X+22,120);x.stroke();x.strokeStyle='#2f8f9d';x.lineWidth=3;x.beginPath();x.moveTo(X+20,123);x.lineTo(X-2,cy+6);x.stroke();tx(x,'solvent',X-16,105,{z,c:'#1d6a78',a:'right',b:1,halo:1})}
  if(P.dust&&o.n==='Pour')tx(x,'dust on the wafer',cx-150,cy-50,{z,c:'#a03020',halo:1});
- tx(x,o.N>1?Math.round(o.N/10)*10+' rpm':'0 rpm',18,30,{z:z+6,b:1,c:PU});if(o.t>0)tx(x,'t = '+(o.t<5?o.t.toFixed(1):(o.t-5).toFixed(o.t<15?1:0))+' s'+(o.t<5?' (spread)':' (spin)'),18,52,{z,c:MU});
+ tx(x,o.N>1?Math.round(o.N/10)*10+' rpm':'0 rpm',18,30,{z:z+6,b:1,c:PU});if(o.t>0)tx(x,'t = '+(o.n==='Spread'?o.t.toFixed(1):(o.t-R.tS).toFixed(o.t<R.tS+10?1:0))+' s'+(o.n==='Spread'?' (spread)':' (spin)'),18,52,{z,c:MU});
  tx(x,'exhaust',18,H-12,{z,c:'#3c78a5'});}
 function hotplate(x,o,z,H){const cx=280,cy=205;const q=cl((P.B-60)/160);x.fillStyle='#59606a';x.beginPath();x.moveTo(60,262);x.lineTo(500,262);x.lineTo(530,350);x.lineTo(30,350);x.fill();
  x.fillStyle='#3d434b';x.fillRect(30,350,500,22);x.fillStyle=`rgb(${mix(150,232,q)|0},${mix(120,70,q)|0},${mix(100,40,q)|0})`;x.beginPath();x.ellipse(cx,cy+52,232,82,0,0,7);x.fill();x.strokeStyle='#2c3036';x.lineWidth=2;x.stroke();
- wafer(x,cx,cy+34,175,.35,0);const S0=Math.max(.08,at(5+P.T).S),n=Math.round(60*cl(o.S/S0*(.4+q)));
+ wafer(x,cx,cy+34,175,.35,0);const S0=Math.max(.08,at(R.tS+P.T).S),n=Math.round(60*cl(o.S/S0*(.4+q)));
  x.fillStyle='#2f8f9d';for(let i=0;i<n;i++){const p=fr(clock*(.3+.5*q)+hs(i)),a=hs(i+31)*6.283,r=Math.sqrt(hs(i+55))*155;x.globalAlpha=.75*(1-p);x.beginPath();x.arc(cx+Math.cos(a)*r+8*Math.sin(p*7+i),cy+30+Math.sin(a)*r*.35-p*150,2.4,0,7);x.fill()}x.globalAlpha=1;
  tx(x,P.B+' °C',18,32,{z:z+8,b:1,c:'#b3401f'});tx(x,'t = '+ft(o.t),18,54,{z,c:MU});tx(x,'solvent left ≈ '+Math.round(o.S*100)+' %',542,32,{a:'right',z,b:1,c:'#1d6a78'})}
 function topview(o){const[x,w,h]=fit($('top'),1.115),f=w/340;x.scale(f,f);const z=Math.max(14,11.5/f),r=146,cx=170,cy=192;
@@ -295,10 +298,11 @@ function topview(o){const[x,w,h]=fit($('top'),1.115),f=w/340;x.scale(f,f);const 
  if(o.n==='Inspect'){const L={com:['comet',DU[1][0],DU[1][1],-.78,.62],pin:['pinhole',PI[2][0],PI[2][1],.55,-.86],str:['striations',.55,.35,.7,.86],swi:['swirl',-.2,-.35,-.75,-.8],chu:['chuck mark',.3,.3,.5,.93],unc:['bare silicon',0,0,.45,-.93],bea:['edge bead',-.69,.69,-.7,.98],boi:['bubbles',BO[3][0],BO[3][1],-.6,-.92]};
   M.D.forEach(d=>{const a=L[d.id];if(!a)return;let[t,X,Y,U,V]=a;if(d.id==='unc'){let bs=9;for(let i=0;i<G*G;i+=7)if(In[i]===1&&buf[i]===0){const px=(i%G)/G*2.04-1.02,py=((i/G)|0)/G*2.04-1.02,q=Math.hypot(px-.4,py+.75);if(q<bs){bs=q;X=px;Y=py}}}if(d.id==='bea'){const c=M.sq?HS-.03:.695;X=-c;Y=c}
    const ax=cx+X*r,ay=cy+Y*r,bx=cx+U*r,by=cy+V*r;x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();x.strokeStyle=INK;x.lineWidth=1.4;x.stroke();x.beginPath();x.arc(ax,ay,5,0,7);x.stroke();tx(x,t,cl(bx,45,295),by+(V>0?14:-4),{a:'center',z:z+1,b:1,c:'#8f2015',halo:1})})}
- else tx(x,o.cover<1?'puddle spreading':'film ≈ '+fmt(o.h),cx,cy+r+28,{a:'center',z,b:1})}
-function section(o){const[x,w,h]=fit($('sec'),.3,235),z=14,l=12,ww=w-24,yS=h-58,bx=l+ww*.36;
+ else{const low=M.cov<9&&o.cover>=M.cov;tx(x,low?'not enough resist: edge left bare':o.cover<1?'resist still spreading (grey: bare silicon)':'film ≈ '+fmt(o.h),cx,cy+r+28,{a:'center',z,b:1,c:low?'#c0392b':INK})}
+ if(P.ebr&&(o.n==='Edge clean'||o.n==='Soft bake'||o.n==='Inspect'))tx(x,'grey rim: resist removed on purpose',cx,cy+r+(o.n==='Inspect'?28:46),{a:'center',z,c:MU})}
+function section(o){const[x,w,h]=fit($('sec'),.4,300),z=14,l=12,ww=w-24,yS=h-58,bx=l+ww*.36;
  const X=r=>r<38?l+(bx-l)*r/38:bx+(l+ww*.94-bx)*(r-38)/12;
- const hf=M.h,ref=R.pts.length>1?R.pts[Math.floor(R.pts.length/2)][1]:R.pts[0][1],pk=hf*(1+(P.ebr&&!M.sq?0:M.bead)),yM=Math.max(ref*2.5,pk*1.3),Y=v=>yS-(yS-46)*Math.min(1.04,v/yM);
+ const hf=M.h,ref=R.pts.length>1?R.pts[Math.floor(R.pts.length/2)][1]:R.pts[0][1],pk=hf*(1+(P.ebr&&!M.sq?0:M.bead)),yM=Math.max(ref*1.7,pk*1.25),yT=40,yB=yS-(yS-yT)*.46,/* true scale up to yM, compressed (log) above, up to 4 mm */Y=v=>v<=yM?yS-(yS-yB)*v/yM:yB-(yB-yT)*Math.min(1,Math.log(v/yM)/Math.log(4000/yM));
  const eb=o.ebr>=1?1:0,ed=RW-.12,bare=eb&&!M.sq?3:0;
  // silicon
  x.fillStyle='#bfcdd6';x.beginPath();x.moveTo(l,yS);x.lineTo(X(ed)-7,yS);x.quadraticCurveTo(X(ed)+7,yS+16,X(ed)-7,yS+32);x.lineTo(l,yS+32);x.fill();tx(x,M.sq?'glass or silicon plate':'silicon wafer',l+8,yS+22,{z,c:PU});
@@ -308,20 +312,20 @@ function section(o){const[x,w,h]=fit($('sec'),.3,235),z=14,l=12,ww=w-24,yS=h-58,
   if(d-bare<.35)v*=Math.sqrt(cl((d-bare)/.35));if(cv<RW)v*=Math.sqrt(cl((cv-r)/2));if(un<99)v*=Math.sqrt(cl((un-r)/1));
   if(P.cold)v+=o.p*(.05*(r<21)+.09*Math.exp(-(((r-21)/1)**2)));if(P.dust){if(r>14)v-=.4*o.p*Math.exp(-(r-14)/12);v+=.5*o.p*Math.exp(-(((r-14)/.8)**2))}
   if(P.bub&&o.p>.4&&Math.abs(r-28)<.7)v=0;if(M.boil)for(const q of[6,24,33,42,45.5])v+=o.bk*.4*Math.sqrt(cl(1-((r-q)/(r>38?.5:1.3))**2));return v*o.h};
- x.beginPath();x.moveTo(l,yS);let clip=false;for(let i=0;i<=600;i++){const px=l+(X(RW)-l)*i/600,r=px<bx?(px-l)/(bx-l)*38:38+(px-bx)/(X(RW)-bx)*12,v=H(r);if(v>yM)clip=true;x.lineTo(px,Y(v))}x.lineTo(X(RW),yS);x.closePath();
+ x.beginPath();x.moveTo(l,yS);for(let i=0;i<=600;i++){const px=l+(X(RW)-l)*i/600,r=px<bx?(px-l)/(bx-l)*38:38+(px-bx)/(X(RW)-bx)*12,v=H(r);x.lineTo(px,Y(v))}x.lineTo(X(RW),yS);x.closePath();
  const wet=cl(o.S/(1-R.c0));x.globalAlpha=1-.45*wet;x.fillStyle=R.col;x.fill();x.globalAlpha=1;x.strokeStyle='#5a3a2a';x.lineWidth=1.2;x.stroke();
  // solvent dots in the film
- x.save();x.clip();x.fillStyle='#2f8f9d';for(let i=0;i<180*cl(o.S*1.2);i++){const px=l+hs(i)*(X(RW)-l),py=yS-hs(i+500)*(yS-46);x.beginPath();x.arc(px,py,2,0,7);x.fill()}x.restore();
+ x.save();x.clip();x.fillStyle='#2f8f9d';for(let i=0;i<180*cl(o.S*1.2);i++){const px=l+hs(i)*(X(RW)-l),py=yS-hs(i+500)*(yS-yT);x.beginPath();x.arc(px,py,2,0,7);x.fill()}x.restore();
  // evaporation above the film
  const act=o.n==='Spin'||o.n==='Spread'||o.n==='Soft bake',lid=P.lid==='closed'&&o.n!=='Soft bake',rate=act?cl(o.S*1.6)*(o.n==='Soft bake'?1:LK[P.lid])*(P.r==='su'&&o.n!=='Soft bake'?.3:1):0;
- x.fillStyle='#2f8f9d';for(let i=0;i<70*rate;i++){const p=fr(clock*.45+hs(i+12)),px=l+hs(i+77)*(X(49)-l),y0=Math.max(50,Y(o.h)),y1=lid?Math.max(28,y0-45):28;x.globalAlpha=1-p;x.beginPath();x.arc(px,y0-4-p*Math.max(0,y0-4-y1),2,0,7);x.fill()}x.globalAlpha=1;
- const fl=act&&o.n!=='Soft bake'&&o.N>50?cl(Math.log10(o.h/M.s.dry)*1.1):0;if(fl>.04&&!clip){for(let i=0;i<4;i++){const X0=l+30+i*(ww-140)/4;arr(x,X0,Y(o.h*.55),X0+14+60*fl,Y(o.h*.55),PU,2)}}
+ x.fillStyle='#2f8f9d';for(let i=0;i<70*rate;i++){const p=fr(clock*.45+hs(i+12)),px=l+hs(i+77)*(X(Math.min(49,cv,un))-l),y0=Math.max(46,Y(o.h)),y1=lid?Math.max(28,y0-45):28;x.globalAlpha=1-p;x.beginPath();x.arc(px,y0-4-p*Math.max(0,y0-4-y1),2,0,7);x.fill()}x.globalAlpha=1;
+ const fl=act&&o.n!=='Soft bake'&&o.N>50?cl(Math.log10(o.h/M.s.dry)*1.1):0;if(fl>.04){for(let i=0;i<4;i++){const X0=l+30+i*(ww-140)/4;if(X0+80>X(Math.min(cv,un,RW)))continue;arr(x,X0,Y(o.h*.55),X0+14+60*fl,Y(o.h*.55),PU,2)}}
  // break and axis
  x.fillStyle='#fff';x.fillRect(bx-3,40,6,yS-4);for(const q of[-3,3]){x.strokeStyle='#999';x.lineWidth=1;x.beginPath();x.moveTo(bx+q,40);x.lineTo(bx+q,yS+34);x.stroke()}
  tx(x,'centre',l,h-8,{z,c:MU});tx(x,'last 12 mm, magnified',(bx+X(RW))/2,h-8,{z,c:MU,a:'center'});tx(x,M.sq?'corner':'edge',w-10,h-8,{z,c:MU,a:'right'});
- tx(x,clip?'film ≈ '+fmt(o.h)+(w<560?'':' (taller than the drawing)'):'film ≈ '+fmt(o.h),l,20,{z:16,b:1,c:PU});tx(x,'solvent ≈ '+Math.round(o.S*100)+' %',l+(clip&&w>=560?290:135),20,{z,c:'#1d6a78',b:1});
+ tx(x,'film ≈ '+fmt(o.h),l,20,{z:16,b:1,c:PU});tx(x,'solvent ≈ '+Math.round(o.S*100)+' %',l+135,20,{z,c:'#1d6a78',b:1});
  // scale bar
- const bars=[.1,.2,.5,1,2,5,10,20,50,100,200],bv=bars.filter(b=>b<yM*.55).pop()||.1;{const X0=bx+16,a=Y(0),b=Y(bv);x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(X0-4,a);x.lineTo(X0+4,a);x.moveTo(X0,a);x.lineTo(X0,b);x.moveTo(X0-4,b);x.lineTo(X0+4,b);x.stroke();tx(x,bv<1?bv*1000+' nm':bv+' µm',X0+8,(a+b)/2+4,{z,b:1,halo:1})}
+ const bars=[.1,.2,.5,1,2,5,10,20,50,100,200],bv=bars.filter(b=>b<yM*.55).pop()||.1;{const X0=bx+16,a=Y(0),b=Y(bv);x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(X0-4,a);x.lineTo(X0+4,a);x.moveTo(X0,a);x.lineTo(X0,b);x.moveTo(X0-4,b);x.lineTo(X0+4,b);x.stroke();tx(x,bv<1?bv*1000+' nm':bv+' µm',X0+8,(a+b)/2+4,{z,b:1,halo:1});if(o.n!=='Inspect'){x.lineWidth=1;x.strokeStyle='#777';x.setLineDash([2,3]);x.beginPath();x.moveTo(X0,b);x.lineTo(X0,yT);x.stroke();x.setLineDash([]);for(const v of[10,100,1000])if(v>yM*1.5){x.beginPath();x.moveTo(X0-4,Y(v));x.lineTo(X0+4,Y(v));x.stroke();tx(x,v===1000?'1 mm':v+' µm',X0+8,Y(v)+4,{z:12,c:MU,halo:1})}x.strokeStyle='#bbb';x.setLineDash([6,5]);x.beginPath();x.moveTo(bx+75,yB);x.lineTo(X(RW)+8,yB);x.stroke();x.setLineDash([]);if(w>560)tx(x,'compressed scale above this line',X(RW)+4,yB-6,{z:12,a:'right',c:MU,halo:1})}}
  if(o.n==='Inspect'&&M.cov>=9){const g=P.ebr&&!M.sq?0:M.bead*M.res*M.h,top=M.h+g;if(!R.ebeam){const yb=Y(top);x.fillStyle='#cfe7f3';x.strokeStyle='#5b8ea0';x.lineWidth=1;x.fillRect(bx+70,yb-20,X(RW)-bx-58,17);x.strokeRect(bx+70,yb-20,X(RW)-bx-58,17);x.fillStyle='#3a3a3a';for(let i=0;i<9;i+=1)x.fillRect(bx+78+i*(X(RW)-bx-70)/9,yb-3,(X(RW)-bx-70)/18,3);tx(x,'photomask',X(RW)+4,yb-26,{z,a:'right',b:1,c:'#2f6a80'});
    if(Y(M.h)-yb>22){const X0=bx+(X(RW)-bx)*.42;arr(x,X0,(yb+Y(M.h))/2,X0,Y(M.h),'#c0392b',2);arr(x,X0,(yb+Y(M.h))/2,X0,yb,'#c0392b',2);tx(x,'gap ≈ '+fmt(g),X0+10,(yb+Y(M.h))/2+5,{z,b:1,c:'#c0392b',halo:1})}
    else tx(x,g>.03?'mask held up by the edge bead, gap ≈ '+fmt(g):'the mask touches the film everywhere',bx+72,yb-26,{z,c:g>1?'#c0392b':'#2c7a41',b:1,halo:1})}
@@ -329,13 +333,13 @@ function section(o){const[x,w,h]=fit($('sec'),.3,235),z=14,l=12,ww=w-24,yS=h-58,
  else if(un<99)tx(x,'bare silicon, not protected',X(RW)-20,yS-14,{z,a:'right',b:1,c:'#8f2015'});
  else if(o.b>.5&&!(P.ebr&&eb)&&M.bead*M.h/yM>.06)tx(x,'edge bead',X(RW-M.bw*.35)-10,Y(o.h*(1+M.bead*o.b))-10,{z,a:'right',b:1,c:'#8f2015',halo:1})}
 function curves(){const T=P.T,k=LK[P.lid];M.cv={};for(const n in RS){M.cv[n]=[];for(let N=1000;N<=6000;N+=500)M.cv[n].push([N,sim(RS[n],N,n===P.r?T:RS[n].def.T,k,n===P.r?P.A:RS[n].def.A).dry])}}
-function chartT(o){const[x,w,h]=fit($('ct'),.72,270),l=62,r=w-14,tt=5+P.T,X=t=>l+(r-l)*t/tt,a1=30,b1=84,a2=116,b2=h-34;const YN=n=>b1-(b1-a1)*n/6000,YH=v=>b2-(b2-a2)*(Math.log10(v)-lo)/(hi-lo),lo=Math.floor(Math.log10(M.s.s/1)),hi=3;
+function chartT(o){const[x,w,h]=fit($('ct'),.72,270),l=62,r=w-14,tt=R.tS+P.T,X=t=>l+(r-l)*t/tt,a1=30,b1=84,a2=116,b2=h-34;const YN=n=>b1-(b1-a1)*n/6000,YH=v=>b2-(b2-a2)*(Math.log10(v)-lo)/(hi-lo),lo=Math.floor(Math.log10(M.s.s/1)),hi=3;
  const ax=(a,b)=>{x.strokeStyle='#8a8a92';x.lineWidth=1;x.beginPath();x.moveTo(l,a);x.lineTo(l,b);x.lineTo(r,b);x.stroke()};ax(a1,b1);ax(a2,b2);
  tx(x,'Speed (rpm)',6,18,{b:1,c:OR});for(const n of[0,3000,6000])tx(x,''+n,l-5,YN(n)+4,{z:12,a:'right',c:MU});tx(x,'Thickness (log scale)',6,a2-10,{b:1,c:PU});
  for(let e=lo;e<=hi;e++){x.strokeStyle='#e6e6ea';x.beginPath();x.moveTo(l,YH(10**e));x.lineTo(r,YH(10**e));x.stroke();tx(x,e<0?Math.round(10**e*1000)+' nm':e===3?'1 mm':10**e+' µm',l-5,YH(10**e)+4,{z:12,a:'right',c:MU})}
  const st=tt>60?20:tt>30?10:5;for(let t=0;t<=tt;t+=st)tx(x,t+(t?'':' s'),X(t),b2+15,{z:12,a:'center',c:MU});tx(x,'time (s)',r,h-4,{z:12,a:'right',c:MU});
  const pl=(Y,i,c)=>{x.strokeStyle=c;x.lineWidth=2.4;x.beginPath();M.s.tr.forEach((q,j)=>{const y=Y(i===1?Math.min(1000,q[1]):q[3]);j?x.lineTo(X(q[0]),y):x.moveTo(X(q[0]),y)});x.stroke()};pl(YN,3,OR);pl(YH,1,PU);
- const now=o.n==='Pour'?0:o.n==='Spread'||o.n==='Spin'?o.t:tt;x.strokeStyle='#0006';x.lineWidth=1;x.setLineDash([4,3]);x.beginPath();x.moveTo(X(now),a1);x.lineTo(X(now),b2);x.stroke();x.setLineDash([]);const q=at(now);x.fillStyle=PU;x.beginPath();x.arc(X(now),YH(Math.min(1000,q.h)),5,0,7);x.fill();tx(x,'spread',X(2.5),YN(500)-6,{z:12,a:'center',c:MU,halo:1})}
+ const now=o.n==='Pour'?0:o.n==='Spread'||o.n==='Spin'?o.t:tt;x.strokeStyle='#0006';x.lineWidth=1;x.setLineDash([4,3]);x.beginPath();x.moveTo(X(now),a1);x.lineTo(X(now),b2);x.stroke();x.setLineDash([]);const q=at(now);x.fillStyle=PU;x.beginPath();x.arc(X(now),YH(Math.min(1000,q.h)),5,0,7);x.fill();tx(x,'spread',X(R.tS/2),YN(500)-6,{z:12,a:'center',c:MU,halo:1})}
 function chartC(){const[x,w,h]=fit($('cc'),.72,270),l=62,r=w-96,a=30,b=h-34,X=n=>l+(r-l)*Math.log(n/1000)/Math.log(6),Y=v=>b-(b-a)*(Math.log10(v)+1)/3.4;
  tx(x,'Final thickness (log scale)',6,18,{b:1,c:PU});x.strokeStyle='#8a8a92';x.lineWidth=1;x.beginPath();x.moveTo(l,a);x.lineTo(l,b);x.lineTo(r,b);x.stroke();
  for(const v of[.1,1,10,100]){x.strokeStyle='#e6e6ea';x.beginPath();x.moveTo(l,Y(v));x.lineTo(r,Y(v));x.stroke();tx(x,v<1?'100 nm':v+' µm',l-5,Y(v)+4,{z:12,a:'right',c:MU})}
