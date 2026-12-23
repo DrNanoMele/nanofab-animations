@@ -114,7 +114,7 @@ details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px
 <svg id="req" class="stage" viewBox="0 0 900 265" aria-label="Small-signal equivalent circuit with the coplanar access"></svg>
 <div class="ctl"><label for="rF">Signal frequency</label><input id="rF" type="range" min="0" max="400" value="200"><output id="rFv"></output></div>
 <p style="margin:6px 0 2px"><label><input type="checkbox" id="rMt"> <b>Add matching networks</b> (input and output, tuned at the signal frequency)</label></p>
-<p class="note" style="margin:0 0 6px">Without them, the 50 Ω source sees the bare gate: almost a capacitor, so most of a₁ bounces back as b₁ and little power gets in. A matching network is a small lossless L–C circuit placed in front of the gate (and after the drain) that makes the transistor look like 50 Ω at one frequency. Then nothing is reflected, all the incident power enters, and the output wave b₂ is as large as it can be. The transistor itself does not change. If it could oscillate (stability factor k &lt; 1), a resistor on the drain stabilises it first, at the cost of some gain.</p>
+<p class="note" style="margin:0 0 6px">The gate is almost a capacitor, so most of the incoming wave bounces back. One L and one C on each side (blue on the equivalent circuit) make the transistor look like 50 Ω at the chosen frequency: nothing bounces back and b₂ gets bigger. Like the pads, these L and C come from geometry (a spiral, a small capacitor, a piece of line). If the transistor could oscillate (k &lt; 1), a resistor on the drain calms it first.</p>
 <svg id="rq" class="stage" viewBox="0 0 900 270" role="img" aria-label="Two-port with incident, reflected and transmitted waves"></svg>
 <svg id="rsm" class="stage" viewBox="0 0 620 300" aria-label="Smith chart of S11 and S22 and polar plot of S21 and S12"></svg>
 <div><svg id="rs" class="stage" viewBox="0 0 620 290" aria-label="S-parameters versus frequency"></svg></div>
@@ -590,7 +590,7 @@ function eqRF(p){const P=$('req');P.replaceChildren();const C0='#0b3d91',CA=ACC?
  const capV=(x,y1,y2,c=C0)=>{const m=(y1+y2)/2;L(x,y1,x,m-4,c);L(x,m+4,x,y2,c);L(x-10,m-4,x+10,m-4,c);L(x-10,m+4,x+10,m+4,c)};
  const capH=(x1,x2,yy,c=C0)=>{const m=(x1+x2)/2;L(x1,yy,m-4,yy,c);L(m+4,yy,x2,yy,c);L(m-4,yy-10,m-4,yy+10,c);L(m+4,yy-10,m+4,yy+10,c)};
  const gnd=(x,yy,c=C0)=>{L(x-12,yy,x+12,yy,c);L(x-8,yy+4,x+8,yy+4,c);L(x-4,yy+8,x+4,yy+8,c)};
- const term=(x,t)=>{el('circle',{cx:x,cy:y,r:7,fill:'#fff',stroke:'#3f2a56','stroke-width':2.2},P);tx(P,x,y-14,t,{anchor:'middle',size:13,bold:true,fill:'#3f2a56'})};
+ const term=(x,t)=>{if(MT&&!MT.unstable){el('circle',{cx:x,cy:y,r:5,fill:'#3f2a56'},P);tx(P,x,y-14,t==='port 1'?'gate pad':'drain pad',{anchor:'middle',size:12,bold:true,fill:'#3f2a56'});return}el('circle',{cx:x,cy:y,r:7,fill:'#fff',stroke:'#3f2a56','stroke-width':2.2},P);tx(P,x,y-14,t,{anchor:'middle',size:13,bold:true,fill:'#3f2a56'})};
  el('rect',{x:30,y:30,width:205,height:205,rx:8,fill:'none',stroke:CA,'stroke-dasharray':'5 4'},P);el('rect',{x:665,y:30,width:205,height:205,rx:8,fill:'none',stroke:CA,'stroke-dasharray':'5 4'},P);
  tx(P,132,50,'GSG pad + coplanar line',{anchor:'middle',size:12,bold:true,fill:CA});tx(P,768,50,'coplanar line + GSG pad',{anchor:'middle',size:12,bold:true,fill:CA});
  el('rect',{x:250,y:30,width:400,height:205,rx:8,fill:'#f4eefa',stroke:'#3f2a56','stroke-dasharray':'5 4'},P);tx(P,450,50,'transistor (dual gate)',{anchor:'middle',size:12,bold:true,fill:'#3f2a56'});
@@ -607,7 +607,20 @@ function eqRF(p){const P=$('req');P.replaceChildren();const C0='#0b3d91',CA=ACC?
  res(540,600,y);lab(570,y-32,'R_D',p.Rd.toFixed(1)+' Ω');L(600,y,690,y,CA);
  // output access
  ind(690,750,y,CA);lab(720,y-32,'L_line',ACC?'≈ 40 pH':'',CA);res(750,800,y,CA);lab(775,y+25,'R_line',ACC?'≈ 0.8 Ω':'',CA);L(800,y,820,y,CA);dot(820,y,CA);capV(820,y,yG-10,CA);gnd(820,yG-10,CA);lab(800,165,'C_pad',ACC?'≈ 25 fF':'(off)',CA,'end');L(820,y,848,y,CA);term(855,'port 2');
- tx(P,450,255,ACC?'S-parameters given at the probe pads: the access elements (gold) are included.':'S-parameters given at the transistor (access removed, "de-embedded"): grey elements ignored.',{anchor:'middle',size:12,bold:true,fill:ACC?'#a5841b':'#6b7480'})}
+ tx(P,450,255,ACC?'S-parameters given at the probe pads: the access elements (gold) are included.':'S-parameters given at the transistor (access removed, "de-embedded"): grey elements ignored.',{anchor:'middle',size:12,bold:true,fill:ACC?'#a5841b':'#6b7480'})
+ if(MT&&!MT.unstable){const CM='#1f5fbf',ys=yG-10;P.setAttribute('viewBox','-200 0 1300 290');
+  const indV=(x,y1,y2,c)=>{let q=`M${x} ${y1}`;const n=4,h=(y2-y1)/n;for(let i=0;i<n;i++)q+=` a${h/2} ${h/2} 0 0 1 0 ${h}`;el('path',{d:q,fill:'none',stroke:c,'stroke-width':2.2},P)};
+  const tm=(x,t)=>{el('circle',{cx:x,cy:y,r:7,fill:'#fff',stroke:'#3f2a56','stroke-width':2.2},P);tx(P,x,y-14,t,{anchor:'middle',size:13,bold:true,fill:'#3f2a56'})};
+  const put=(c,x1,x2)=>{const xm=(x1+x2)/2,v=cv(c);if(c.s==='series'){if(c.t==='L')ind(x1,x2,y,CM);else capH(x1,x2,y,CM);lab(xm,y-32,c.t==='L'?'L_m':'C_m',v,CM)}else{L(x1,y,x2,y,CM);dot(xm,y,CM);if(c.t==='C')capV(xm,y,ys,CM);else indV(xm,y+4,ys,CM);gnd(xm,ys,CM);lab(xm+14,165,c.t==='L'?'L_m':'C_m',v,CM,'start')}};
+  const box=(x,w,t)=>{el('rect',{x,y:30,width:w,height:205,rx:8,fill:'none',stroke:CM,'stroke-dasharray':'5 4'},P);tx(P,x+w/2,50,t,{anchor:'middle',size:12,bold:true,fill:CM})};
+  const keep=n=>n.filter(c=>c.t==='L'?c.v<1e-6:c.v>0.5e-15);
+  box(-185,205,'input matching');tm(-175,'port 1');L(-168,y,-150,y,CM);const a=keep(MT.inN);[[-150,-90],[-80,-20]].forEach(([x1,x2],i)=>{if(a[i])put(a[i],x1,x2);else L(x1,y,x2,y,CM);if(i===0)L(-90,y,-80,y,CM)});L(-20,y,38,y,CM);
+  box(880,215,MT.Rst?'stabilisation + output matching':'output matching');const b=keep(MT.outN);L(862,y,880,y,CM);
+  if(MT.Rst){dot(900,y,'#c0392b');resV(900,y,ys,'#c0392b');gnd(900,ys,'#c0392b');lab(912,165,'R_stab',MT.Rst.toFixed(0)+' Ω','#c0392b','start')}
+  L(880,y,960,y,CM);[[1020,1080],[960,1015]].forEach(([x1,x2],i)=>{if(b[i])put(b[i],x1,x2);else L(x1,y,x2,y,CM)});L(1015,y,1020,y,CM);L(1080,y,1083,y,CM);tm(1088,'port 2');
+  tx(P,450,275,'Blue: matching L and C added at '+fmt(FQ)+'. Like the pads, they are set by geometry: a spiral, a small metal-insulator-metal capacitor or a piece of line.',{anchor:'middle',size:12,bold:true,fill:CM})}
+ else P.setAttribute('viewBox','0 0 900 265');
+}
 
 let ACC=true;
 function two(p,fr){const w=2*Math.PI*fr,j=x=>C(0,x);const Y=[j(w*(p.Cgs+p.Cgd)),j(-w*p.Cgd),C(p.gm,-w*p.Cgd),add(C(p.gds),j(w*p.Cgd))];
