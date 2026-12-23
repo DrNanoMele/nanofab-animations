@@ -99,7 +99,8 @@ details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px
 <svg id="rv" class="stage" viewBox="0 0 900 480" role="img" aria-label="Top view of the RF transistor with coplanar access pads and gate fingers"></svg>
 <div class="rgrid">
 <div class="ctl"><label for="rL">Gate length L</label><input id="rL" type="range" min="20" max="250" value="40"><output id="rLv"></output></div>
-<div class="ctl"><label for="rN">Width of each gate finger W<sub>f</sub></label><input id="rN" type="range" min="1" max="20" value="2"><output id="rNv"></output></div>
+<div class="ctl"><label for="rN">Width of each gate finger W<sub>f</sub></label><input id="rN" type="range" min="1" max="20" value="3"><output id="rNv"></output></div>
+<div class="ctl"><label for="rK">Dual-gate cells in parallel M</label><input id="rK" type="range" min="1" max="10" value="4"><output id="rKv"></output></div>
 <div class="ctl"><label for="rV">Bias: V<sub>GS</sub> − V<sub>T</sub></label><input id="rV" type="range" min="0" max="60" value="30"><output id="rVv"></output></div>
 <div class="ctl"><label for="rC">Gate–drain overlap C<sub>GD</sub> (spacer, LDD)</label><input id="rC" type="range" min="10" max="60" value="30"><output id="rCv"></output></div>
 <div class="ctl"><label for="rM">Gate material</label><select id="rM"><option value="poly">poly-Si, no silicide (≈ 100 Ω/□)</option><option value="sil" selected>silicided poly-Si (≈ 8 Ω/□)</option><option value="metal">metal gate (≈ 2 Ω/□)</option></select></div>
@@ -114,7 +115,7 @@ details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px
 <svg id="rsm" class="stage" viewBox="0 0 620 300" aria-label="Smith chart of S11 and S22 and polar plot of S21 and S12"></svg>
 <div><svg id="rs" class="stage" viewBox="0 0 620 290" aria-label="S-parameters versus frequency"></svg></div>
 <p class="note">A wave a<sub>1</sub> is sent into port 1 (gate) from a 50 Ω source, port 2 (drain) ends on a 50 Ω load (a<sub>2</sub> = 0). Part of it bounces back: b<sub>1</sub> = S<sub>11</sub>a<sub>1</sub>. Part comes out amplified at the drain: b<sub>2</sub> = S<sub>21</sub>a<sub>1</sub>. S<sub>12</sub> is the reverse leakage through C<sub>GD</sub>, S<sub>22</sub> the reflection seen from the output. The Smith chart shows the complex S<sub>11</sub> and S<sub>22</sub> from 100 MHz to 1 THz. S<sub>21</sub> and S<sub>12</sub> go on a polar plot: an amplifier has |S<sub>21</sub>| &gt; 1, outside the passive Smith chart. Changing L, W<sub>f</sub>, the bias or the gate material changes the impedance of the device, so every curve moves. Access elements: C<sub>pad</sub> ≈ 25 fF, L<sub>line</sub> ≈ 40 pH, R<sub>line</sub> ≈ 0.8 Ω per side (typical orders of magnitude for small GSG pads). f<sub>T</sub> and f<sub>max</sub> above are always given for the transistor alone, as after de-embedding.</p>
-<p class="note">Formulas: f<sub>T</sub> ≈ g<sub>m</sub> / [2π(C<sub>GS</sub> + C<sub>GD</sub>)] and f<sub>max</sub> ≈ f<sub>T</sub> / [2√(g<sub>ds</sub>(R<sub>G</sub> + R<sub>S</sub>) + 2πf<sub>T</sub>R<sub>G</sub>C<sub>GD</sub>)]. The curves come from a small-signal model (C<sub>GS</sub>, C<sub>GD</sub>, g<sub>m</sub>, g<sub>ds</sub>, R<sub>G</sub>, R<sub>S</sub>, R<sub>D</sub>), so f<sub>T</sub> and f<sub>max</sub> read on the curves differ slightly from the formulas. R<sub>G</sub> ≈ R<sub>□</sub>W<sub>f</sub>/(3NL) with N = 2 fingers fed from one end, plus ≈ 2 Ω of contacts and vias. Illustrative values for a 40–65 nm class bulk NMOS (EOT ≈ 1.2 nm, W = 2W<sub>f</sub>): orders of magnitude only. Noise is left out.</p>
+<p class="note">Formulas: f<sub>T</sub> ≈ g<sub>m</sub> / [2π(C<sub>GS</sub> + C<sub>GD</sub>)] and f<sub>max</sub> ≈ f<sub>T</sub> / [2√(g<sub>ds</sub>(R<sub>G</sub> + R<sub>S</sub>) + 2πf<sub>T</sub>R<sub>G</sub>C<sub>GD</sub>)]. The curves come from a small-signal model (C<sub>GS</sub>, C<sub>GD</sub>, g<sub>m</sub>, g<sub>ds</sub>, R<sub>G</sub>, R<sub>S</sub>, R<sub>D</sub>), so f<sub>T</sub> and f<sub>max</sub> read on the curves differ slightly from the formulas. R<sub>G</sub> ≈ R<sub>□</sub>W<sub>f</sub>/(3NL) with N = 2M fingers fed from one end, plus ≈ 2 Ω of contacts and vias. Illustrative values for a 40–65 nm class bulk NMOS (EOT ≈ 1.2 nm, W = 2MW<sub>f</sub>): orders of magnitude only. Noise is left out.</p>
 </section>
 <section id="secOpto" hidden>
 <style>
@@ -572,10 +573,10 @@ const C=(re,im=0)=>({re,im}),add=(a,b)=>C(a.re+b.re,a.im+b.im),sub=(a,b)=>C(a.re
  dv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)},ab=a=>Math.hypot(a.re,a.im);
 const inv2=M=>{const det=sub(mul(M[0],M[3]),mul(M[1],M[2]));return[dv(M[3],det),dv(C(-M[1].re,-M[1].im),det),dv(C(-M[2].re,-M[2].im),det),dv(M[0],det)]};
 const W=20,RSH={poly:100,sil:8,metal:2},Z0=50;// total width µm; gate sheet resistance Ω/sq (typical)
-function par(){const L=+$('rL').value/1000,N=2,Wf=+$('rN').value,W=2*Wf,mat=$('rM').value,vov=+$('rV').value/100,cgdW=+$('rC').value/100;
+function par(){const L=+$('rL').value/1000,M=+$('rK').value,N=2*M,Wf=+$('rN').value,W=N*Wf,mat=$('rM').value,vov=+$('rV').value/100,cgdW=+$('rC').value/100;
  const f=Math.tanh(vov/0.25),gm=1.6e-3*Math.pow(0.04/L,0.6)*f*W,Ai=8*Math.sqrt(L/0.04),gds=Math.max(gm,1e-6)/Ai+1e-6,
   cox=29e-15,Cgs=(2/3*cox*L+0.25e-15)*W,Cgd=cgdW*1e-15*W,Rg=2+RSH[mat]*Wf/(3*L*N),Rs=150/W,Rd=150/W;
- return{L,N,Wf,W,mat,vov,gm,gds,Cgs,Cgd,Rg,Rs,Rd,Ai}}
+ return{L,N,M,Wf,W,mat,vov,gm,gds,Cgs,Cgd,Rg,Rs,Rd,Ai}}
 function eqRF(p){const P=$('req');P.replaceChildren();const C0='#0b3d91',CA=ACC?'#a5841b':'#c9ccd3',y=95,yG=215;
  const L=(x1,y1,x2,y2,c=C0)=>el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':2.2},P);const dot=(x,yy,c=C0)=>el('circle',{cx:x,cy:yy,r:3.5,fill:c},P);
  const lab=(x,yy,t,v,c=C0,a='middle')=>{tx(P,x,yy,t,{anchor:a,size:13,bold:true,fill:c});if(v)tx(P,x,yy+15,v,{anchor:a,size:11,fill:'#2b3440'})};
@@ -642,7 +643,7 @@ function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a
  el('line',{x1:ax1+4,y1:132-gt/2,x2:ax1+4,y2:132+gt/2,stroke:'#ff6140','stroke-width':2},P);
  el('line',{x1:450,y1:86,x2:450,y2:224,stroke:'#ff6140','stroke-width':1.4,'stroke-dasharray':'6 4'},P);tx(P,458,90,'A',{size:13,bold:true,fill:'#ff6140'});tx(P,458,226,'A′',{size:13,bold:true,fill:'#ff6140'});
  tx(P,450,40,'top view: dual-gate transistor between coplanar G-Sig-G pads (G = ground, Sig = signal, probe pitch ≈ 100–150 µm)',{anchor:'middle',size:13,bold:true,fill:'#5a4500'});
- tx(P,450,280,'finger length drawn to W_f · gate length L exaggerated (tens of nm) · pads not to scale',{anchor:'middle',size:12,fill:'#5a4500'});
+ tx(P,450,280,'one dual-gate cell drawn, '+p.M+' identical cells in parallel (total W = '+p.W+' µm) · L exaggerated · pads not to scale',{anchor:'middle',size:12,fill:'#5a4500'});
  // cross-section A-A' (perpendicular to the fingers): gate width follows L
  const y0=330,yS=400,gw=24+Ln*0.45,Sw=110,Dw=130,tot=2*Sw+Dw+2*gw,xa=420-tot/2,segs=[['S',Sw],['G',gw],['D',Dw],['G',gw],['S',Sw]];
  tx(P,60,y0-6,"cross-section A–A′: source | gate 1 | drain | gate 2 | source (gate length to scale with L, not with the rest)",{size:13,bold:true,fill:'#3f2a56'});
@@ -656,7 +657,7 @@ function topView(p){const P=$('rv');P.replaceChildren();const g='#c9a227',gd='#a
    el('line',{x1:a,y1:yS+50,x2:b,y2:yS+50,stroke:'#ff6140','stroke-width':1.5},P);[a,b].forEach(q=>el('line',{x1:q,y1:yS+44,x2:q,y2:yS+56,stroke:'#ff6140','stroke-width':1.5},P));tx(P,(a+b)/2,yS+66,'L = '+Ln.toFixed(0)+' nm',{anchor:'middle',size:12,bold:true,fill:'#ff6140'})}});
  tx(P,xa+tot+50,yS+20,'p-Si',{size:13,bold:true,fill:'#2b3440'});tx(P,xa+tot+50,y0+28,'metal 1',{size:12,fill:'#2b3440'});tx(P,xa+tot+50,y0+52,'W plugs',{size:12,fill:'#2b3440'})}
 
-function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm';$('rNv').textContent=p.Wf+' µm';$('rVv').textContent=p.vov.toFixed(2)+' V';$('rCv').textContent=(+$('rC').value/100).toFixed(2)+' fF/µm';
+function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm';$('rNv').textContent=p.Wf+' µm';$('rKv').textContent=p.M+' (W = '+p.W+' µm)';$('rVv').textContent=p.vov.toFixed(2)+' V';$('rCv').textContent=(+$('rC').value/100).toFixed(2)+' fF/µm';
  const r=FS.map(f=>two(p,f)),H=r.map(o=>db(o.h21)),U=r.map(o=>10*Math.log10(o.U));const fT=cross(H),fM=cross(U);
  const fTa=p.gm/(2*Math.PI*(p.Cgs+p.Cgd)),fMa=fTa/(2*Math.sqrt(p.gds*(p.Rg+p.Rs)+2*Math.PI*fTa*p.Rg*p.Cgd));
  topView(p);plot('rp',[['|h₂₁|² (current gain)',H,'#1f5fbf'],['U (Mason unilateral gain)',U,'#d9261f']],-10,60,[[fT,'f_T','#1f5fbf'],[fM,'f_max','#d9261f']],true);
@@ -667,15 +668,15 @@ function rfDraw(){const p=par();$('rLv').textContent=(p.L*1000).toFixed(0)+' nm'
  else if(fM<0.8*fT)m=`f<sub>max</sub> is below f<sub>T</sub>: the gate resistance R<sub>G</sub> = ${p.Rg.toFixed(0)} Ω and C<sub>GD</sub> eat the power gain. Use narrower fingers (or more of them) or a lower-resistance gate (silicide, metal gate).`;
  else m=`f<sub>max</sub> above f<sub>T</sub>: the access is good. Shrinking L raises f<sub>T</sub> (more g<sub>m</sub>, less C<sub>GS</sub>), but only a low R<sub>G</sub> and a small C<sub>GD</sub> keep f<sub>max</sub> up.`;
  $('rmsg').innerHTML=m+` <span class="note">(Approximation: f<sub>T</sub> ≈ ${fmt(fTa)}, f<sub>max</sub> ≈ ${fmt(fMa)})</span>`}
-['rL','rN','rV','rC','rM','rF'].forEach(id=>$(id).addEventListener('input',rfDraw));$('rEq').onchange=()=>{$('req').style.display=$('rEq').checked?'':'none';rfDraw()};$('rAcc').onchange=()=>{ACC=$('rAcc').checked;rfDraw()};
+['rL','rN','rK','rV','rC','rM','rF'].forEach(id=>$(id).addEventListener('input',rfDraw));$('rEq').onchange=()=>{$('req').style.display=$('rEq').checked?'':'none';rfDraw()};$('rAcc').onchange=()=>{ACC=$('rAcc').checked;rfDraw()};
 let qr=0,SQc=[{re:0,im:0},{re:0,im:0},{re:1,im:0},{re:0,im:0}];
-function quad(){const P=$('rq');P.replaceChildren();const T=performance.now()/1000,Sc=SQc,[s11,s12,s21,s22]=Sc.map(ab),ph=Sc.map(c=>Math.atan2(c.im,c.re)),y=135,A=24,K=1/22,W=5,dg=r=>(r*180/Math.PI).toFixed(0)+'°';
+function quad(){const P=$('rq');P.replaceChildren();const T=performance.now()/1000,Sc=SQc,[s11,s12,s21,s22]=Sc.map(ab),ph=Sc.map(c=>Math.atan2(c.im,c.re)),y=135,A=20,lam=260-210*(+$('rF').value/400),K=2*Math.PI/lam,W=5,dg=r=>(r*180/Math.PI).toFixed(0)+'°';
  const curve=(x0,x1,fn,c,o={})=>{let d='';for(let x=x0;x<=x1;x+=3)d+=(d?' L':'M')+x+' '+(y-A*fn(x)).toFixed(1);el('path',{d,fill:'none',stroke:c,'stroke-width':o.w||2.6,opacity:o.op||1,'stroke-dasharray':o.da||''},P)};
  const arrow=(x,yy,dir,c)=>el('path',{d:dir>0?`M${x} ${yy} l-12 -7 l0 14 z`:`M${x} ${yy} l12 -7 l0 14 z`,fill:c},P);
  el('line',{x1:30,y1:y,x2:330,y2:y,stroke:'#c9d3dc','stroke-width':1.5},P);el('line',{x1:570,y1:y,x2:870,y2:y,stroke:'#c9d3dc','stroke-width':1.5},P);
  el('rect',{x:340,y:y-75,width:220,height:150,rx:8,fill:'#f4eefa',stroke:'#3f2a56','stroke-width':2.5},P);tx(P,450,y-45,'two-port (DUT)',{anchor:'middle',size:15,bold:true,fill:'#3f2a56'});tx(P,450,y-27,'transistor + access',{anchor:'middle',size:12,fill:'#3f2a56'});
  tx(P,350,y+6,'port 1: gate',{size:13,bold:true,fill:'#3f2a56'});tx(P,550,y+6,'port 2: drain',{anchor:'end',size:13,bold:true,fill:'#3f2a56'});tx(P,450,y+55,'source = common ground',{anchor:'middle',size:12,fill:'#6b7480'});
- const a1=x=>Math.cos(K*(x-330)-W*T),b1=x=>s11*Math.cos(-K*(x-330)-W*T+ph[0]),b2=x=>s21/3*Math.cos(K*(x-570)-W*T+ph[2]),ref=x=>Math.cos(K*(x-330)-W*T);
+ const a1=x=>Math.cos(K*(x-330)-W*T),b1=x=>s11*Math.cos(-K*(x-330)-W*T+ph[0]),b2=x=>Math.min(s21,2.8)*Math.cos(K*(x-570)-W*T+ph[2]),ref=x=>Math.cos(K*(x-330)-W*T);
  curve(30,330,a1,'#2b3440');curve(30,330,b1,'#8648aa');curve(30,330,x=>a1(x)+b1(x),'#ff6140',{w:3.5,op:0.55,da:'7 5'});arrow(330,y-A*a1(330),1,'#2b3440');arrow(30,y-A*b1(30),-1,'#8648aa');
  curve(570,870,ref,'#9aa0aa',{w:1.4,da:'3 4'});curve(570,870,b2,'#2fad66');arrow(870,y-A*b2(870),1,'#2fad66');
  const L=(x,yy,t,c)=>tx(P,x,yy,t,{size:13,bold:true,fill:c});
@@ -683,7 +684,7 @@ function quad(){const P=$('rq');P.replaceChildren();const T=performance.now()/10
  L(570,22,'b₂ = S₂₁·a₁ transmitted, into a 50 Ω load','#2fad66');L(570,40,'|S₂₁| = '+s21.toFixed(2)+' ('+(20*Math.log10(s21)).toFixed(1)+' dB), phase '+dg(ph[2]),'#2fad66');tx(P,570,58,'grey dots: a₁ without the DUT, to compare the phase',{size:12,fill:'#6b7480'});
  el('path',{d:`M555 ${y+32} H345`,stroke:'#ff6140','stroke-width':Math.max(0.8,8*s12),'stroke-dasharray':'6 4',fill:'none',opacity:0.9},P);
  tx(P,450,y+95,'reverse leakage via C_GD: |S₁₂| = '+s12.toFixed(3)+'  ·  output reflection |S₂₂| = '+s22.toFixed(2)+', phase '+dg(ph[3]),{anchor:'middle',size:13,bold:true,fill:'#3f2a56'});
- tx(P,30,y+118,'b₂ drawn at one third of its size. The real wavelength on the lines (mm to cm) is much longer than the transistor: only amplitudes and phases at the ports are meaningful.',{size:11,fill:'#6b7480'});
+ tx(P,30,y+118,(s21>2.8?'b₂ clipped to fit. ':'')+'Wavelength drawn shorter when f rises, not to scale: the real wavelength on the lines (mm to cm) is much longer than the transistor: only amplitudes and phases at the ports are meaningful.',{size:11,fill:'#6b7480'});
  if(!$('sec3').hidden)qr=requestAnimationFrame(quad)}
 function smith(p,fq){const P=$('rsm');P.replaceChildren();const R=120,cx=160,cy=150,sx=g=>cx+R*g.re,sy=g=>cy-R*g.im;
  el('circle',{cx,cy,r:R,fill:'#fff',stroke:'#3f2a56','stroke-width':1.5},P);const cp=el('clipPath',{id:'smc'},P);el('circle',{cx,cy,r:R},cp);const G=el('g',{'clip-path':'url(#smc)'},P);el('line',{x1:cx-R,y1:cy,x2:cx+R,y2:cy,stroke:'#c9ccd3'},G);
