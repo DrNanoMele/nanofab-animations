@@ -72,7 +72,8 @@ header{padding-left:max(max(4vw,16px),calc((100% - 1080px)/2 + max(4vw,16px)));p
 #dock{position:fixed;right:12px;top:70px;width:310px;max-height:calc(100vh - 90px);overflow:auto;background:#fff;border:1px solid var(--rule);border-radius:10px;box-shadow:0 6px 22px #0003;padding:6px 12px 10px;z-index:50}
 #dock h4{margin:4px 0 2px;font-size:14px;color:#3f2a56;display:flex;justify-content:space-between;align-items:center}#dock .ctl{grid-template-columns:minmax(0,1fr) 6.8em;gap:2px 8px;margin:4px 0}#dock .ctl label{grid-column:1/-1;font-size:14px}#dock .ctl input,#dock .ctl select{grid-column:1}
 body.docked main{max-width:min(1080px,calc(100vw - 370px));margin-left:max(16px,calc((100vw - 340px - 1080px)/2))}
-#dock select{max-width:100%}#rsm{max-width:760px;display:block}
+#dock select{max-width:100%}#rsm{max-width:760px;display:block;margin:0 auto}#dock .dockme{margin:6px 0 10px}#dock #gsel button,#dock #gview button{font-size:13px;padding:5px 9px}#dock #tt{width:100%}body.docked #sec2 .gwrap{grid-template-columns:1fr}
+@media(min-width:1101px){body.docked header{padding-left:calc(max(16px,(100vw - 1420px)/2) + max(4vw,16px));padding-right:calc(max(16px,(100vw - 1420px)/2) + 340px + max(4vw,16px))}}
 @media(max-width:1100px){#dock{left:0;right:0;top:auto;bottom:0;width:auto;max-height:40vh;border-radius:10px 10px 0 0}#dock .ctl{grid-template-columns:10em minmax(0,1fr) 4.5em}#dock .ctl label{grid-column:auto}#dock .ctl input,#dock .ctl select{grid-column:auto}body.docked main{max-width:none;margin-left:auto;padding-bottom:42vh}}
 details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px;margin:6px 0 2px}details.fold:not([open])>summary::after{content:'  (hidden, click to show)';font-weight:400;color:#6b7480}
 .bar{height:4px;background:var(--rule);margin-top:-1px}.bar i{display:block;height:100%;background:#ff6140;width:0}
@@ -85,12 +86,12 @@ details.fold>summary{cursor:pointer;color:#3f2a56;font-weight:700;font-size:14px
 <p>Finished devices in operation: a MOSFET (channel, pinch-off, failure), CMOS logic gates, an RF transistor, and an LED and a laser diode with their electrons and holes in the heterostructure.</p>
 </header>
 <main>
-<div class="tabs" role="group" aria-label="View"><button id="tab1" aria-pressed="true">Single transistor</button><button id="tab2" aria-pressed="false">Logic gates (CMOS)</button><button id="tab3" aria-pressed="false">RF transistor</button><button id="tab4" aria-pressed="false">LED &amp; laser diode</button><button id="pin" aria-pressed="false" style="margin-left:auto">📌 Keep the sliders in view</button></div>
+<div class="tabs" role="group" aria-label="View"><button id="tab1" aria-pressed="true">Single transistor</button><button id="tab2" aria-pressed="false">Logic gates (CMOS)</button><button id="tab3" aria-pressed="false">RF transistor</button><button id="tab4" aria-pressed="false">LED &amp; laser diode</button></div>
 <section id="sec2" hidden>
 <p>Assemble MOSFETs into logic gates. CMOS gates need a second kind of transistor, the <b>PMOS</b>: the mirror of the NMOS of the first tab, with p⁺ source/drain in an n-well. It conducts with holes and is ON when its gate is <b>low</b>. Click the inputs A and B.</p>
-<div id="gsel" role="group" aria-label="Gate"><button data-g="NOT" aria-pressed="false">NOT</button><button data-g="NAND" aria-pressed="true">NAND</button><button data-g="NOR" aria-pressed="false">NOR</button><button data-g="OR" aria-pressed="false">OR (NOR + NOT)</button>
-</div><div id="gview" role="group" aria-label="View" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px"><button data-v="layout" aria-pressed="true">Architecture (layout + cross-sections)</button><button data-v="schem" aria-pressed="false">Transistor schematic</button><button data-v="switch" aria-pressed="false">Equivalent circuit (switches, R<sub>on</sub>, C<sub>L</sub>)</button></div>
-<div class="gwrap"><div><svg id="gp" class="stage" viewBox="0 0 900 805" role="img" aria-label="Layout and cross-sections of the selected CMOS gate"></svg><svg id="gv" class="stage" viewBox="0 0 900 470" role="img" aria-label="Transistor-level schematic of the selected CMOS gate"></svg></div><div><table id="tt" aria-label="Truth table"></table><p class="note">The current input row is highlighted.</p></div></div>
+<div id="gsel" class="dockme" role="group" aria-label="Gate"><button data-g="NOT" aria-pressed="false">NOT</button><button data-g="NAND" aria-pressed="true">NAND</button><button data-g="NOR" aria-pressed="false">NOR</button><button data-g="OR" aria-pressed="false">OR (NOR + NOT)</button>
+</div><div id="gview" class="dockme" role="group" aria-label="View" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px"><button data-v="layout" aria-pressed="true">Architecture (layout + cross-sections)</button><button data-v="schem" aria-pressed="false">Transistor schematic</button><button data-v="switch" aria-pressed="false">Equivalent circuit (switches, R<sub>on</sub>, C<sub>L</sub>)</button></div>
+<div class="gwrap"><div><svg id="gp" class="stage" viewBox="0 0 900 805" role="img" aria-label="Layout and cross-sections of the selected CMOS gate"></svg><svg id="gv" class="stage" viewBox="0 0 900 470" role="img" aria-label="Transistor-level schematic of the selected CMOS gate"></svg></div><div class="dockme"><table id="tt" aria-label="Truth table"></table><p class="note">The current input row is highlighted.</p></div></div>
 <p id="gwhy"></p>
 <p class="note">Equivalent circuit: an ON transistor is a resistor R<sub>on</sub> (≈ 1–10 kΩ for a minimum-size device, typical), an OFF one an open switch. The output drives a load capacitance C<sub>L</sub> (a few fF). The switching time is ≈ R<sub>on</sub>C<sub>L</sub>, a few ps: the animation is slowed down about 10<sup>11</sup> times. V<sub>DD</sub> = 1 V is a typical modern supply.</p>
 </section>
@@ -732,13 +733,12 @@ window.drawRF=rfDraw;
  // docked sliders
  let dock=null,moved=[];const cur=()=>[1,2,3,4].find(q=>$('tab'+q).getAttribute('aria-pressed')==='true');
  const undock=()=>{moved.forEach(([e,ph])=>{ph.parentNode.insertBefore(e,ph);ph.remove()});moved=[];if(dock){dock.remove();dock=null}document.body.classList.remove('docked')};
- const docks=()=>{undock();if($('pin').getAttribute('aria-pressed')!=='true')return;const sec=[null,'sec1','sec2','sec3','secOpto'][cur()];const ctls=[...$(sec).querySelectorAll('.ctl')];if(!ctls.length)return;
-  dock=document.createElement('div');dock.id='dock';dock.innerHTML='<h4><span>Sliders</span><button id="unpin" style="font-size:12px;padding:2px 8px">✕</button></h4>';document.body.appendChild(dock);document.body.classList.add('docked');
+ const docks=()=>{undock();const sec=[null,'sec1','sec2','sec3','secOpto'][cur()];const ctls=[...$(sec).querySelectorAll('.ctl,.dockme')];if(!ctls.length)return;
+  dock=document.createElement('div');dock.id='dock';dock.innerHTML='<h4><span>Controls</span></h4>';document.body.appendChild(dock);document.body.classList.add('docked');
   const hd=document.querySelector('header'),place=()=>{if(dock&&innerWidth>1100)dock.style.top=Math.max(12,hd.getBoundingClientRect().bottom+12)+'px'};place();addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
-  ctls.forEach(e=>{const ph=document.createComment('ctl');e.parentNode.insertBefore(ph,e);dock.appendChild(e);moved.push([e,ph])});$('unpin').onclick=()=>{$('pin').setAttribute('aria-pressed','false');docks()}};
- $('pin').onclick=()=>{$('pin').setAttribute('aria-pressed',$('pin').getAttribute('aria-pressed')==='true'?'false':'true');docks()};
+  ctls.forEach(e=>{const ph=document.createComment('ctl');e.parentNode.insertBefore(ph,e);dock.appendChild(e);moved.push([e,ph])})};
  [1,2,3,4].forEach(q=>$('tab'+q).addEventListener('click',docks));
- $('pin').setAttribute('aria-pressed','true');docks()}
+ docks()}
 </script>
 <script>
 {
